@@ -9,6 +9,7 @@ import { storageGet } from "./storage";
 import { createCheckoutSession, stripe } from "./stripe";
 import { users as usersTable } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
+import { calculateTier, getTierConfig, getNextTier, getReferralsToNextTier, getTierProgress, getAllTierBenefits, TierName } from "../shared/tiers";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -439,18 +440,61 @@ export const appRouter = router({
 
   // Referral Program
   referrals: router({
-    // Get or create user's referral code
+    // Get or create user's referral code with tier info
     getMyReferral: protectedProcedure.query(async ({ ctx }) => {
       let referral = await db.getUserReferral(ctx.user.id);
       if (!referral) {
         referral = await db.createReferral(ctx.user.id);
       }
-      return referral;
+      
+      // Add tier progression info
+      const currentTier = referral.tier as TierName || calculateTier(referral.totalReferrals);
+      const tierConfig = getTierConfig(currentTier);
+      const nextTier = getNextTier(currentTier);
+      const nextTierConfig = nextTier ? getTierConfig(nextTier) : null;
+      const referralsToNext = getReferralsToNextTier(referral.totalReferrals);
+      const progress = getTierProgress(referral.totalReferrals);
+      
+      return {
+        ...referral,
+        tierInfo: {
+          current: tierConfig,
+          next: nextTierConfig,
+          referralsToNext,
+          progress,
+        },
+      };
     }),
 
-    // Get referral stats for dashboard
+    // Get referral stats for dashboard with tier info
     getStats: protectedProcedure.query(async ({ ctx }) => {
-      return db.getUserReferralStats(ctx.user.id);
+      const stats = await db.getUserReferralStats(ctx.user.id);
+      
+      if (!stats.referral) {
+        return {
+          ...stats,
+          tierInfo: null,
+          allTiers: getAllTierBenefits(),
+        };
+      }
+      
+      const currentTier = stats.referral.tier as TierName || calculateTier(stats.totalReferrals);
+      const tierConfig = getTierConfig(currentTier);
+      const nextTier = getNextTier(currentTier);
+      const nextTierConfig = nextTier ? getTierConfig(nextTier) : null;
+      const referralsToNext = getReferralsToNextTier(stats.totalReferrals);
+      const progress = getTierProgress(stats.totalReferrals);
+      
+      return {
+        ...stats,
+        tierInfo: {
+          current: tierConfig,
+          next: nextTierConfig,
+          referralsToNext,
+          progress,
+        },
+        allTiers: getAllTierBenefits(),
+      };
     }),
 
     // Validate a referral code (for checkout)

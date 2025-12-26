@@ -1,4 +1,5 @@
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql, gte, lte, inArray } from "drizzle-orm";
+import { calculateTier, getTierConfig, TierName } from "../shared/tiers";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -454,11 +455,15 @@ export async function createReferral(userId: number): Promise<Referral> {
     attempts++;
   }
   
+  // New users start at bronze tier
+  const tierConfig = getTierConfig("bronze");
+  
   await db.insert(referrals).values({
     userId,
     code,
-    referrerDiscount: 10, // 10% off for referrer's next purchase
-    refereeDiscount: 15, // 15% off for new customer
+    tier: "bronze",
+    referrerDiscount: tierConfig.referrerDiscount,
+    refereeDiscount: tierConfig.refereeDiscount,
   });
   
   return (await getUserReferral(userId))!;
@@ -509,12 +514,22 @@ export async function completeReferralUsage(usageId: number, orderId: number): P
     referralUsageId: usageId,
   });
   
-  // Update referral stats
+  // Update referral stats and recalculate tier
   const referral = await db.select().from(referrals).where(eq(referrals.id, usage[0].referralId)).limit(1);
   if (referral[0]) {
+    const newTotalReferrals = referral[0].totalReferrals + 1;
+    const newTotalEarnings = parseFloat(referral[0].totalEarnings) + parseFloat(usage[0].rewardEarned);
+    
+    // Calculate new tier based on total referrals
+    const newTier = calculateTier(newTotalReferrals);
+    const tierConfig = getTierConfig(newTier);
+    
     await db.update(referrals).set({
-      totalReferrals: referral[0].totalReferrals + 1,
-      totalEarnings: (parseFloat(referral[0].totalEarnings) + parseFloat(usage[0].rewardEarned)).toFixed(2),
+      totalReferrals: newTotalReferrals,
+      totalEarnings: newTotalEarnings.toFixed(2),
+      tier: newTier,
+      referrerDiscount: tierConfig.referrerDiscount,
+      refereeDiscount: tierConfig.refereeDiscount,
     }).where(eq(referrals.id, referral[0].id));
   }
 }

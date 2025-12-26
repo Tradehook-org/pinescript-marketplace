@@ -201,7 +201,10 @@ export const referrals = mysqlTable("referrals", {
   code: varchar("code", { length: 20 }).notNull().unique(), // Unique referral code
   totalReferrals: int("totalReferrals").default(0).notNull(), // Number of successful referrals
   totalEarnings: decimal("totalEarnings", { precision: 10, scale: 2 }).default("0").notNull(), // Total earnings from referrals
-  referrerDiscount: int("referrerDiscount").default(10).notNull(), // % discount for referrer on next purchase
+  // Tiered rewards - tier determines discount percentages
+  tier: mysqlEnum("tier", ["bronze", "silver", "gold", "platinum"]).default("bronze").notNull(),
+  // Dynamic discounts based on tier (updated when tier changes)
+  referrerDiscount: int("referrerDiscount").default(10).notNull(), // % credit for referrer
   refereeDiscount: int("refereeDiscount").default(15).notNull(), // % discount for new customer
   isActive: boolean("isActive").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

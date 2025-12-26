@@ -104,3 +104,12 @@
 - [x] Create referral dashboard for users to view stats and earnings
 - [x] Add share buttons for bundles with referral links
 - [x] Test referral tracking and reward distribution
+
+## Tiered Rewards System
+- [x] Define tier structure (Bronze, Silver, Gold, Platinum)
+- [x] Add tier field to referrals table
+- [x] Update referral API to calculate tier based on successful referrals
+- [x] Implement dynamic reward percentages based on tier
+- [x] Update referral dashboard to show tier progress
+- [x] Display tier benefits and next tier requirements
+- [x] Test tiered rewards calculations

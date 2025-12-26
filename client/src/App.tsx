@@ -100,7 +100,7 @@ function Navigation() {
                   </Link>
                   <Link href="/admin/bundles">
                     <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                      Bundles
+                      Manage Bundles
                     </span>
                   </Link>
                 </>
