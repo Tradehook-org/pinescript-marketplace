@@ -1,35 +1,141 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Link, Route, Switch, useLocation } from "wouter";
+import { ShoppingCart, User, LogOut } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { getLoginUrl } from "@/const";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
+import Products from "./pages/Products";
+import ProductDetail from "./pages/ProductDetail";
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import Success from "./pages/Success";
+import Orders from "./pages/Orders";
+import AdminProducts from "./pages/AdminProducts";
+import NotFound from "./pages/NotFound";
 
-function Router() {
-  // make sure to consider if you need authentication for certain routes
+function Navigation() {
+  const [, setLocation] = useLocation();
+  const { user, isAuthenticated } = useAuth();
+  const [cartCount, setCartCount] = useState(0);
+  const logoutMutation = trpc.auth.logout.useMutation();
+
+  useEffect(() => {
+    updateCartCount();
+    window.addEventListener('cartUpdated', updateCartCount);
+    return () => window.removeEventListener('cartUpdated', updateCartCount);
+  }, []);
+
+  const updateCartCount = () => {
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    setCartCount(cart.length);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logoutMutation.mutateAsync();
+      toast.success("Logged out successfully");
+      setLocation('/products');
+    } catch (error) {
+      toast.error("Failed to logout");
+    }
+  };
+
   return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
+    <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+      <div className="container">
+        <div className="flex h-16 items-center justify-between">
+          <div className="flex items-center gap-8">
+            <Link href="/products">
+              <a className="text-xl font-bold hover:text-primary transition-colors">
+                PineScript Market
+              </a>
+            </Link>
+            <div className="hidden md:flex items-center gap-6">
+              <Link href="/products">
+                <a className="text-sm font-medium hover:text-primary transition-colors">
+                  Products
+                </a>
+              </Link>
+              {isAuthenticated && (
+                <Link href="/orders">
+                  <a className="text-sm font-medium hover:text-primary transition-colors">
+                    My Orders
+                  </a>
+                </Link>
+              )}
+              {user?.role === 'admin' && (
+                <Link href="/admin/products">
+                  <a className="text-sm font-medium hover:text-primary transition-colors">
+                    Admin
+                  </a>
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <Link href="/cart">
+              <Button variant="ghost" size="icon" className="relative">
+                <ShoppingCart className="w-5 h-5" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
+              </Button>
+            </Link>
+
+            {isAuthenticated ? (
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="icon" title={user?.name || 'User'}>
+                  <User className="w-5 h-5" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout">
+                  <LogOut className="w-5 h-5" />
+                </Button>
+              </div>
+            ) : (
+              <Button onClick={() => window.location.href = getLoginUrl()}>
+                Log In
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+    </nav>
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
+function Router() {
+  return (
+    <>
+      <Navigation />
+      <Switch>
+        <Route path="/" component={Products} />
+        <Route path="/products" component={Products} />
+        <Route path="/products/:slug" component={ProductDetail} />
+        <Route path="/cart" component={Cart} />
+        <Route path="/checkout" component={Checkout} />
+        <Route path="/success" component={Success} />
+        <Route path="/orders" component={Orders} />
+        <Route path="/admin/products" component={AdminProducts} />
+        <Route path="/404" component={NotFound} />
+        <Route component={NotFound} />
+      </Switch>
+    </>
+  );
+}
 
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
           <Router />

@@ -1,0 +1,46 @@
+# Pine Script Marketplace TODO
+
+## Database & Schema
+- [x] Design database schema for products, orders, and purchases
+- [x] Add Stripe integration feature
+- [x] Seed initial product data for 4 algorithms
+
+## Product Catalog
+- [x] Create product listing page with grid layout
+- [x] Build individual product detail pages
+- [x] Display algorithm information and parameters
+- [ ] Show Pine Script code preview
+
+## Shopping Cart
+- [x] Implement cart state management
+- [x] Create cart UI with add/remove functionality
+- [x] Build checkout page
+
+## Payment Integration
+- [x] Integrate Stripe payment processing
+- [x] Handle payment success/failure webhooks
+- [x] Implement secure checkout flow
+
+## Admin Dashboard
+- [x] Create admin-only product management interface
+- [x] Build forms for editing product pricing and descriptions
+- [x] Add role-based access control
+
+## Order Management
+- [x] Create order history page for customers
+- [x] Implement file download system
+- [x] Store purchased algorithms per user
+- [x] Generate download links for purchased files
+
+## Email & Delivery
+- [ ] Set up automated email delivery system
+- [ ] Send purchase confirmation emails
+- [ ] Include download links in emails
+
+## Testing & Polish
+- [x] Test complete purchase flow
+- [x] Verify file delivery system
+- [x] Test admin dashboard functionality
+
+## Bug Fixes
+- [x] Fix webhook to return valid JSON response for verification

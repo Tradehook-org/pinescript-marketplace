@@ -1,0 +1,192 @@
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Link } from "wouter";
+import { Trash2, ArrowLeft, ShoppingBag } from "lucide-react";
+import { toast } from "sonner";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { getLoginUrl } from "@/const";
+
+interface CartItem {
+  id: number;
+  name: string;
+  price: string;
+  slug: string;
+}
+
+export default function Cart() {
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const { isAuthenticated } = useAuth();
+
+  useEffect(() => {
+    loadCart();
+    
+    // Listen for cart updates
+    const handleCartUpdate = () => loadCart();
+    window.addEventListener('cartUpdated', handleCartUpdate);
+    return () => window.removeEventListener('cartUpdated', handleCartUpdate);
+  }, []);
+
+  const loadCart = () => {
+    const savedCart = JSON.parse(localStorage.getItem('cart') || '[]');
+    setCart(savedCart);
+  };
+
+  const removeFromCart = (productId: number) => {
+    const updatedCart = cart.filter(item => item.id !== productId);
+    localStorage.setItem('cart', JSON.stringify(updatedCart));
+    setCart(updatedCart);
+    toast.success("Removed from cart");
+    window.dispatchEvent(new Event('cartUpdated'));
+  };
+
+  const clearCart = () => {
+    localStorage.setItem('cart', '[]');
+    setCart([]);
+    toast.success("Cart cleared");
+    window.dispatchEvent(new Event('cartUpdated'));
+  };
+
+  const calculateTotal = () => {
+    return cart.reduce((sum, item) => sum + parseFloat(item.price), 0).toFixed(2);
+  };
+
+  const handleCheckout = () => {
+    if (!isAuthenticated) {
+      toast.error("Please log in to continue");
+      window.location.href = getLoginUrl();
+      return;
+    }
+    
+    // Store cart in localStorage for checkout page
+    localStorage.setItem('checkoutCart', JSON.stringify(cart));
+    window.location.href = '/checkout';
+  };
+
+  if (cart.length === 0) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="container py-16">
+          <div className="max-w-2xl mx-auto text-center">
+            <ShoppingBag className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+            <h1 className="text-3xl font-bold mb-4">Your cart is empty</h1>
+            <p className="text-muted-foreground mb-8">
+              Browse our collection of Pine Script algorithms to get started
+            </p>
+            <Link href="/products">
+              <Button size="lg">
+                Browse Products
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="container py-8">
+        <Link href="/products">
+          <Button variant="ghost" className="mb-6">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Continue Shopping
+          </Button>
+        </Link>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Cart Items */}
+          <div className="lg:col-span-2">
+            <h1 className="text-3xl font-bold mb-6">Shopping Cart</h1>
+            
+            <div className="space-y-4">
+              {cart.map((item) => (
+                <Card key={item.id}>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <Link href={`/products/${item.slug}`}>
+                          <h3 className="font-semibold text-lg hover:text-primary transition-colors">
+                            {item.name}
+                          </h3>
+                        </Link>
+                        <p className="text-muted-foreground text-sm mt-1">
+                          Pine Script Algorithm
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-6">
+                        <span className="text-2xl font-bold">${item.price}</span>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => removeFromCart(item.id)}
+                          className="text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            <div className="mt-6">
+              <Button variant="outline" onClick={clearCart}>
+                Clear Cart
+              </Button>
+            </div>
+          </div>
+
+          {/* Order Summary */}
+          <div className="lg:col-span-1">
+            <Card className="sticky top-8">
+              <CardHeader>
+                <CardTitle>Order Summary</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Subtotal</span>
+                    <span>${calculateTotal()}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Items</span>
+                    <span>{cart.length}</span>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="flex justify-between text-lg font-bold">
+                  <span>Total</span>
+                  <span>${calculateTotal()}</span>
+                </div>
+              </CardContent>
+              <CardFooter>
+                <Button 
+                  className="w-full" 
+                  size="lg"
+                  onClick={handleCheckout}
+                >
+                  Proceed to Checkout
+                </Button>
+              </CardFooter>
+            </Card>
+
+            <div className="mt-6 p-4 bg-muted/50 rounded-lg">
+              <h3 className="font-semibold mb-2 text-sm">What you get:</h3>
+              <ul className="text-sm text-muted-foreground space-y-1">
+                <li>✓ Instant download access</li>
+                <li>✓ Full Pine Script source code</li>
+                <li>✓ Lifetime access</li>
+                <li>✓ Personal use license</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
