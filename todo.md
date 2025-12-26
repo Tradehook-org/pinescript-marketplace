@@ -55,3 +55,11 @@
 - [x] Upload converted algorithms to S3
 - [x] Add new products to database
 - [x] Update marketplace with new algorithms
+
+## Coupon Code System
+- [x] Add coupons table to database schema
+- [x] Create Stripe coupon management API
+- [x] Build admin UI for creating/managing coupons
+- [x] Add coupon code input to checkout page
+- [x] Integrate coupon validation and discount application
+- [x] Test coupon code functionality

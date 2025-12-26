@@ -15,6 +15,13 @@
       "when": 1766733530204,
       "tag": "0001_natural_maelstrom",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1766736629798,
+      "tag": "0002_perpetual_black_tom",
+      "breakpoints": true
     }
   ]
 }

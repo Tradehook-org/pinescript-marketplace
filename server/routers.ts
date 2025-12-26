@@ -6,7 +6,7 @@ import { z } from "zod";
 import * as db from "./db";
 import { TRPCError } from "@trpc/server";
 import { storageGet } from "./storage";
-import { createCheckoutSession } from "./stripe";
+import { createCheckoutSession, stripe } from "./stripe";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -124,6 +124,7 @@ export const appRouter = router({
     createSession: protectedProcedure
       .input(z.object({
         productIds: z.array(z.number()),
+        couponCode: z.string().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         if (!ctx.user.email) {
@@ -137,10 +138,96 @@ export const appRouter = router({
           ctx.user.email,
           ctx.user.name || 'Customer',
           input.productIds,
-          origin
+          origin,
+          input.couponCode
         );
 
         return { checkoutUrl };
+      }),
+  }),
+
+  coupons: router({
+    // Admin: List all coupons
+    list: adminProcedure.query(async () => {
+      return db.getAllCoupons();
+    }),
+
+    // Admin: Create coupon
+    create: adminProcedure
+      .input(z.object({
+        code: z.string().min(3).max(50),
+        discountType: z.enum(['percentage', 'fixed']),
+        discountValue: z.string(),
+        maxUses: z.number().optional(),
+        expiresAt: z.date().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        // Create Stripe coupon
+        const stripeCoupon = await stripe.coupons.create({
+          name: input.code.toUpperCase(),
+          ...(input.discountType === 'percentage' 
+            ? { percent_off: parseFloat(input.discountValue) }
+            : { amount_off: Math.round(parseFloat(input.discountValue) * 100), currency: 'usd' }
+          ),
+          ...(input.expiresAt && { redeem_by: Math.floor(input.expiresAt.getTime() / 1000) }),
+          ...(input.maxUses && { max_redemptions: input.maxUses }),
+        });
+
+        // Save to database
+        const couponId = await db.createCoupon({
+          code: input.code.toUpperCase(),
+          discountType: input.discountType,
+          discountValue: input.discountValue,
+          stripeCouponId: stripeCoupon.id,
+          maxUses: input.maxUses,
+          expiresAt: input.expiresAt,
+          isActive: true,
+        });
+
+        return { success: true, couponId };
+      }),
+
+    // Admin: Toggle coupon active status
+    toggleActive: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        isActive: z.boolean(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateCoupon(input.id, { isActive: input.isActive });
+        return { success: true };
+      }),
+
+    // Public: Validate coupon code
+    validate: publicProcedure
+      .input(z.object({
+        code: z.string(),
+      }))
+      .query(async ({ input }) => {
+        const coupon = await db.getCouponByCode(input.code);
+
+        if (!coupon) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Invalid coupon code' });
+        }
+
+        if (!coupon.isActive) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Coupon is no longer active' });
+        }
+
+        if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Coupon has expired' });
+        }
+
+        if (coupon.maxUses && coupon.usedCount >= coupon.maxUses) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Coupon usage limit reached' });
+        }
+
+        return {
+          valid: true,
+          code: coupon.code,
+          discountType: coupon.discountType,
+          discountValue: coupon.discountValue,
+        };
       }),
   }),
 });

@@ -95,3 +95,23 @@ export const userPurchases = mysqlTable("userPurchases", {
 
 export type UserPurchase = typeof userPurchases.$inferSelect;
 export type InsertUserPurchase = typeof userPurchases.$inferInsert;
+
+/**
+ * Coupons table - discount codes for checkout
+ */
+export const coupons = mysqlTable("coupons", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 50 }).notNull().unique(),
+  discountType: mysqlEnum("discountType", ["percentage", "fixed"]).notNull(),
+  discountValue: decimal("discountValue", { precision: 10, scale: 2 }).notNull(),
+  stripeCouponId: varchar("stripeCouponId", { length: 255 }),
+  maxUses: int("maxUses"),
+  usedCount: int("usedCount").default(0).notNull(),
+  expiresAt: timestamp("expiresAt"),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Coupon = typeof coupons.$inferSelect;
+export type InsertCoupon = typeof coupons.$inferInsert;

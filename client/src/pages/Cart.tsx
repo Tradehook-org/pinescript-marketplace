@@ -2,11 +2,14 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Link } from "wouter";
 import { Trash2, ArrowLeft, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
+import { trpc } from "@/lib/trpc";
 
 interface CartItem {
   id: number;
@@ -17,7 +20,14 @@ interface CartItem {
 
 export default function Cart() {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
   const { isAuthenticated } = useAuth();
+  
+  const validateCoupon = trpc.coupons.validate.useQuery(
+    { code: couponCode },
+    { enabled: false }
+  );
 
   useEffect(() => {
     loadCart();
@@ -52,6 +62,27 @@ export default function Cart() {
     return cart.reduce((sum, item) => sum + parseFloat(item.price), 0).toFixed(2);
   };
 
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) return;
+    
+    try {
+      const result = await validateCoupon.refetch();
+      if (result.data) {
+        setAppliedCoupon(result.data);
+        toast.success(`Coupon ${result.data.code} applied!`);
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Invalid coupon code");
+      setAppliedCoupon(null);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setCouponCode("");
+    setAppliedCoupon(null);
+    toast.success("Coupon removed");
+  };
+
   const handleCheckout = () => {
     if (!isAuthenticated) {
       toast.error("Please log in to continue");
@@ -59,8 +90,11 @@ export default function Cart() {
       return;
     }
     
-    // Store cart in localStorage for checkout page
+    // Store cart and coupon in localStorage for checkout page
     localStorage.setItem('checkoutCart', JSON.stringify(cart));
+    if (appliedCoupon) {
+      localStorage.setItem('checkoutCoupon', appliedCoupon.code);
+    }
     window.location.href = '/checkout';
   };
 
@@ -147,6 +181,44 @@ export default function Cart() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
+                  <Label htmlFor="coupon">Coupon Code</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="coupon"
+                      placeholder="Enter code"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                      disabled={!!appliedCoupon}
+                    />
+                    {appliedCoupon ? (
+                      <Button
+                        variant="outline"
+                        onClick={handleRemoveCoupon}
+                      >
+                        Remove
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        onClick={handleApplyCoupon}
+                        disabled={!couponCode.trim()}
+                      >
+                        Apply
+                      </Button>
+                    )}
+                  </div>
+                  {appliedCoupon && (
+                    <p className="text-sm text-green-600">
+                      ✓ {appliedCoupon.discountType === "percentage"
+                        ? `${appliedCoupon.discountValue}% off`
+                        : `$${appliedCoupon.discountValue} off`} applied
+                    </p>
+                  )}
+                </div>
+                
+                <Separator />
+                
+                <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Subtotal</span>
                     <span>${calculateTotal()}</span>
@@ -155,6 +227,16 @@ export default function Cart() {
                     <span className="text-muted-foreground">Items</span>
                     <span>{cart.length}</span>
                   </div>
+                  {appliedCoupon && (
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>Discount</span>
+                      <span>
+                        -{appliedCoupon.discountType === "percentage"
+                          ? `${appliedCoupon.discountValue}%`
+                          : `$${appliedCoupon.discountValue}`}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <Separator />
@@ -163,6 +245,11 @@ export default function Cart() {
                   <span>Total</span>
                   <span>${calculateTotal()}</span>
                 </div>
+                {appliedCoupon && (
+                  <p className="text-xs text-muted-foreground">
+                    Final discount will be calculated at checkout
+                  </p>
+                )}
               </CardContent>
               <CardFooter>
                 <Button 

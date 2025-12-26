@@ -1,6 +1,6 @@
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase } from "../drizzle/schema";
+import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -218,4 +218,42 @@ export async function updateUserStripeCustomerId(userId: number, stripeCustomerI
   if (!db) throw new Error("Database not available");
   
   await db.update(users).set({ stripeCustomerId }).where(eq(users.id, userId));
+}
+
+// Coupon queries
+export async function getCouponByCode(code: string): Promise<Coupon | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(coupons).where(eq(coupons.code, code.toUpperCase())).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getAllCoupons(): Promise<Coupon[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(coupons).orderBy(desc(coupons.createdAt));
+}
+
+export async function createCoupon(coupon: InsertCoupon): Promise<number> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(coupons).values(coupon);
+  return Number(result[0].insertId);
+}
+
+export async function updateCoupon(id: number, updates: Partial<InsertCoupon>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(coupons).set(updates).where(eq(coupons.id, id));
+}
+
+export async function incrementCouponUsage(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.execute(sql`UPDATE coupons SET usedCount = usedCount + 1 WHERE id = ${id}`);
 }

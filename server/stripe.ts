@@ -15,7 +15,8 @@ export async function createCheckoutSession(
   userEmail: string,
   userName: string,
   productIds: number[],
-  origin: string
+  origin: string,
+  couponCode?: string
 ): Promise<string> {
   // Fetch products
   const products = await Promise.all(
@@ -62,6 +63,26 @@ export async function createCheckoutSession(
     });
   }
 
+  // Apply coupon if provided
+  let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
+  if (couponCode) {
+    const coupon = await db.getCouponByCode(couponCode);
+    if (coupon && coupon.isActive && coupon.stripeCouponId) {
+      // Validate coupon
+      if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
+        throw new Error('Coupon has expired');
+      }
+      if (coupon.maxUses && coupon.usedCount >= coupon.maxUses) {
+        throw new Error('Coupon usage limit reached');
+      }
+      
+      discounts = [{ coupon: coupon.stripeCouponId }];
+      
+      // Increment usage count
+      await db.incrementCouponUsage(coupon.id);
+    }
+  }
+
   // Create Stripe checkout session
   const session = await stripe.checkout.sessions.create({
     payment_method_types: ["card"],
@@ -76,7 +97,9 @@ export async function createCheckoutSession(
       order_id: orderId.toString(),
       customer_email: userEmail,
       customer_name: userName,
+      ...(couponCode && { coupon_code: couponCode }),
     },
+    ...(discounts && { discounts }),
     allow_promotion_codes: true,
   });
 

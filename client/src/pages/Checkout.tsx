@@ -20,6 +20,7 @@ export default function Checkout() {
   const [, setLocation] = useLocation();
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [couponCode, setCouponCode] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   
   const createSessionMutation = trpc.checkout.createSession.useMutation();
@@ -38,6 +39,12 @@ export default function Checkout() {
       return;
     }
     setCart(checkoutCart);
+    
+    // Load coupon from localStorage if exists
+    const savedCoupon = localStorage.getItem('checkoutCoupon');
+    if (savedCoupon) {
+      setCouponCode(savedCoupon);
+    }
   }, [authLoading, isAuthenticated, setLocation]);
 
   const calculateTotal = () => {
@@ -55,14 +62,18 @@ export default function Checkout() {
 
     try {
       const productIds = cart.map(item => item.id);
-      const result = await createSessionMutation.mutateAsync({ productIds });
+      const result = await createSessionMutation.mutateAsync({ 
+        productIds,
+        couponCode: couponCode || undefined
+      });
       
       // Open Stripe Checkout in new tab
       window.open(result.checkoutUrl, '_blank');
       toast.success("Redirecting to checkout...");
       
-      // Clear checkout cart after opening Stripe
+      // Clear checkout cart and coupon after opening Stripe
       localStorage.removeItem('checkoutCart');
+      localStorage.removeItem('checkoutCoupon');
     } catch (error: any) {
       toast.error(error.message || "Failed to create checkout session");
       setIsProcessing(false);

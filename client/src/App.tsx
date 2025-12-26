@@ -17,6 +17,7 @@ import Checkout from "./pages/Checkout";
 import Success from "./pages/Success";
 import Orders from "./pages/Orders";
 import AdminProducts from "./pages/AdminProducts";
+import AdminCoupons from "./pages/AdminCoupons";
 import NotFound from "./pages/NotFound";
 
 function Navigation() {
@@ -70,11 +71,18 @@ function Navigation() {
                 </Link>
               )}
               {user?.role === 'admin' && (
-                <Link href="/admin/products">
-                  <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                    Admin
-                  </span>
-                </Link>
+                <>
+                  <Link href="/admin/products">
+                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
+                      Admin
+                    </span>
+                  </Link>
+                  <Link href="/admin/coupons">
+                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
+                      Coupons
+                    </span>
+                  </Link>
+                </>
               )}
             </div>
           </div>
@@ -125,6 +133,7 @@ function Router() {
         <Route path="/success" component={Success} />
         <Route path="/orders" component={Orders} />
         <Route path="/admin/products" component={AdminProducts} />
+        <Route path="/admin/coupons" component={AdminCoupons} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
