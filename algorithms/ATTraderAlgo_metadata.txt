@@ -1,0 +1,3 @@
+Name: ATTraderAlgo
+Description: This strategy automatically detects non-repainting swing points to draw dynamic trendlines and trades either breakouts (momentum) or bounces (reversal) with an ATR-based stop loss and take profit.
+Features: Non-repainting swing point detection, Dynamic trendline drawing, Breakout and bounce trading modes, ATR-based Stop Loss and Take Profit, Comprehensive input parameters

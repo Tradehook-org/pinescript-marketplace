@@ -1,0 +1,3 @@
+Name: ThrustBreakoutAlgo
+Description: This algorithm identifies strong momentum thrusts using the Rate of Change (ROC) and enters a trade on a subsequent pullback towards a moving average. It uses the Relative Strength Index (RSI) for confirmation and employs volatility-based Stop Loss and Take Profit levels derived from the Average True Range (ATR).
+Features: Momentum Thrust Detection (ROC),Pullback Entry Logic,RSI Confirmation Filter,ATR-based Stop Loss and Take Profit,Visual Signals and Alerts

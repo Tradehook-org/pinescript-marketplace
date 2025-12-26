@@ -1,0 +1,3 @@
+Name: NRBOAlgo
+Description: The Narrow Range Breakout (NRBO) algorithm detects periods of low volatility by identifying bars with a range smaller than the average. It then enters a trade in the direction of the breakout when the price moves beyond the defined narrow range, managing risk with dynamic ATR-based stop loss and take profit levels.
+Features: Narrow Range Bar Detection, Breakout Entry Logic, Customizable Range Multiplier, ATR-based Stop Loss/Take Profit, Visual Signals and Alerts

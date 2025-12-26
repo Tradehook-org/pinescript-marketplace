@@ -1,0 +1,3 @@
+Name: VolDivAlgo
+Description: Detects classic volume-price divergences (Bullish: Price LL, Volume HL; Bearish: Price HH, Volume LH) using pivot points for robust, non-repainting signals.
+Features: Pivot-based Divergence Detection, ATR-based SL/TP, Customizable Pivot Parameters, Visual Signals and Background, Pine Script v5

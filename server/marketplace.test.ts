@@ -60,11 +60,11 @@ describe("Products API", () => {
     const ctx = createTestContext();
     const caller = appRouter.createCaller(ctx);
 
-    const product = await caller.products.getBySlug({ slug: "vmalgo" });
+    const product = await caller.products.getBySlug({ slug: "nrboalgo" });
 
     expect(product).toBeDefined();
-    expect(product.name).toBe("VMAlgo");
-    expect(product.slug).toBe("vmalgo");
+    expect(product.name).toBe("NRBOAlgo");
+    expect(product.slug).toBe("nrboalgo");
     expect(product.price).toBeDefined();
   });
 
@@ -235,10 +235,10 @@ describe("Database Operations", () => {
   });
 
   it("should retrieve product by slug", async () => {
-    const product = await db.getProductBySlug("vmalgo");
+    const product = await db.getProductBySlug("nrboalgo");
 
     expect(product).toBeDefined();
-    expect(product?.name).toBe("VMAlgo");
+    expect(product?.name).toBe("NRBOAlgo");
   });
 
   it("should return undefined for non-existent slug", async () => {

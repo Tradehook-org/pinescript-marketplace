@@ -1,0 +1,3 @@
+Name: IBOBAlgo
+Description: A volatility expansion strategy that trades the combination of one or more consecutive Inside Bars followed by an Outside Bar, with entry direction determined by the Outside Bar's close.
+Features: Inside Bar/Outside Bar pattern detection, ATR-based Stop Loss and Take Profit, Customizable Inside Bar lookback, Visual signals and background, Alert conditions

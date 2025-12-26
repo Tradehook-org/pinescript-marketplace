@@ -1,0 +1,3 @@
+Name: SpringboardAlgo
+Description: A trend-reversal strategy that identifies bounces off dynamic support and resistance levels, confirmed by a rejection candle and a subsequent confirmation bar.
+Features: Swing-based S/R detection, Rejection candle pattern filter, ATR-based Stop Loss and Take Profit, Non-repainting logic, Customizable inputs
