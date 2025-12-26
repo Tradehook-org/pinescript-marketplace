@@ -52,28 +52,28 @@ function Navigation() {
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-8">
             <Link href="/products">
-              <a className="text-xl font-bold hover:text-primary transition-colors">
+              <span className="text-xl font-bold hover:text-primary transition-colors cursor-pointer">
                 PineScript Market
-              </a>
+              </span>
             </Link>
             <div className="hidden md:flex items-center gap-6">
               <Link href="/products">
-                <a className="text-sm font-medium hover:text-primary transition-colors">
+                <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
                   Products
-                </a>
+                </span>
               </Link>
               {isAuthenticated && (
                 <Link href="/orders">
-                  <a className="text-sm font-medium hover:text-primary transition-colors">
+                  <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
                     My Orders
-                  </a>
+                  </span>
                 </Link>
               )}
               {user?.role === 'admin' && (
                 <Link href="/admin/products">
-                  <a className="text-sm font-medium hover:text-primary transition-colors">
+                  <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
                     Admin
-                  </a>
+                  </span>
                 </Link>
               )}
             </div>

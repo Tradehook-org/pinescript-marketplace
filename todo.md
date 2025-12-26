@@ -44,3 +44,5 @@
 
 ## Bug Fixes
 - [x] Fix webhook to return valid JSON response for verification
+
+- [x] Fix nested anchor tags in navigation
