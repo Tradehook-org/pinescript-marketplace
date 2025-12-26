@@ -22,6 +22,13 @@
       "when": 1766736629798,
       "tag": "0002_perpetual_black_tom",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1766737253403,
+      "tag": "0003_slow_starjammers",
+      "breakpoints": true
     }
   ]
 }

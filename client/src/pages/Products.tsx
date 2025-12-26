@@ -2,11 +2,85 @@ import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Label } from "@/components/ui/label";
 import { Link } from "wouter";
-import { Loader2, TrendingUp, BarChart3 } from "lucide-react";
+import { Loader2, TrendingUp, BarChart3, Star, TrendingDown, DollarSign, Filter, ShoppingCart } from "lucide-react";
+import { useState, useMemo } from "react";
+import { toast } from "sonner";
 
 export default function Products() {
   const { data: products, isLoading } = trpc.products.list.useQuery();
+  const [sortBy, setSortBy] = useState<string>("name");
+  const [filterComplexity, setFilterComplexity] = useState<string>("all");
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 300]);
+  const [minWinRate, setMinWinRate] = useState<number>(0);
+  const [minRating, setMinRating] = useState<number>(0);
+
+  const addToCart = (productId: number) => {
+    const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+    if (!cart.includes(productId)) {
+      cart.push(productId);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      toast.success("Added to cart!");
+    } else {
+      toast.info("Already in cart");
+    }
+  };
+
+  // Filter and sort products
+  const filteredAndSortedProducts = useMemo(() => {
+    if (!products) return [];
+
+    let filtered = products.filter(product => {
+      // Filter by complexity
+      if (filterComplexity !== "all" && product.complexity !== filterComplexity) {
+        return false;
+      }
+
+      // Filter by price range
+      const price = parseFloat(product.price);
+      if (price < priceRange[0] || price > priceRange[1]) {
+        return false;
+      }
+
+      // Filter by win rate
+      const winRate = product.winRate ? parseFloat(product.winRate) : 0;
+      if (winRate < minWinRate) {
+        return false;
+      }
+
+      // Filter by rating
+      const rating = product.averageRating ? parseFloat(product.averageRating) : 0;
+      if (rating < minRating) {
+        return false;
+      }
+
+      return true;
+    });
+
+    // Sort products
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case "price-asc":
+          return parseFloat(a.price) - parseFloat(b.price);
+        case "price-desc":
+          return parseFloat(b.price) - parseFloat(a.price);
+        case "rating":
+          return parseFloat(b.averageRating || "0") - parseFloat(a.averageRating || "0");
+        case "winrate":
+          return parseFloat(b.winRate || "0") - parseFloat(a.winRate || "0");
+        case "profitfactor":
+          return parseFloat(b.profitFactor || "0") - parseFloat(a.profitFactor || "0");
+        case "name":
+        default:
+          return a.name.localeCompare(b.name);
+      }
+    });
+
+    return filtered;
+  }, [products, sortBy, filterComplexity, priceRange, minWinRate, minRating]);
 
   if (isLoading) {
     return (
@@ -31,54 +105,194 @@ export default function Products() {
         </div>
       </section>
 
-      {/* Products Grid */}
+      {/* Products Section */}
       <section className="py-16">
         <div className="container">
-          <div className="mb-12">
+          <div className="mb-8">
             <h2 className="text-3xl font-bold mb-2">Available Algorithms</h2>
             <p className="text-muted-foreground">
               Choose from our collection of professional Pine Script algorithms
             </p>
           </div>
 
+          {/* Filters and Sort */}
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Filter className="h-5 w-5" />
+                Filter & Sort
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {/* Sort By */}
+                <div className="space-y-2">
+                  <Label>Sort By</Label>
+                  <Select value={sortBy} onValueChange={setSortBy}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="name">Name (A-Z)</SelectItem>
+                      <SelectItem value="price-asc">Price (Low to High)</SelectItem>
+                      <SelectItem value="price-desc">Price (High to Low)</SelectItem>
+                      <SelectItem value="rating">Highest Rated</SelectItem>
+                      <SelectItem value="winrate">Best Win Rate</SelectItem>
+                      <SelectItem value="profitfactor">Best Profit Factor</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Complexity Filter */}
+                <div className="space-y-2">
+                  <Label>Complexity</Label>
+                  <Select value={filterComplexity} onValueChange={setFilterComplexity}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Levels</SelectItem>
+                      <SelectItem value="low">Low</SelectItem>
+                      <SelectItem value="medium">Medium</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Min Rating Filter */}
+                <div className="space-y-2">
+                  <Label>Minimum Rating</Label>
+                  <Select value={minRating.toString()} onValueChange={(v) => setMinRating(parseFloat(v))}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="0">Any Rating</SelectItem>
+                      <SelectItem value="3">3+ Stars</SelectItem>
+                      <SelectItem value="4">4+ Stars</SelectItem>
+                      <SelectItem value="4.5">4.5+ Stars</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Price Range */}
+                <div className="space-y-2">
+                  <Label>Price Range: ${priceRange[0]} - ${priceRange[1]}</Label>
+                  <Slider
+                    min={0}
+                    max={300}
+                    step={10}
+                    value={priceRange}
+                    onValueChange={(value) => setPriceRange(value as [number, number])}
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Min Win Rate */}
+                <div className="space-y-2">
+                  <Label>Minimum Win Rate: {minWinRate}%</Label>
+                  <Slider
+                    min={0}
+                    max={80}
+                    step={5}
+                    value={[minWinRate]}
+                    onValueChange={(value) => setMinWinRate(value[0])}
+                    className="w-full"
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="mb-4 text-sm text-muted-foreground">
+            Showing {filteredAndSortedProducts.length} of {products?.length || 0} algorithms
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {products?.map((product) => (
+            {filteredAndSortedProducts.map((product) => (
               <Card key={product.id} className="flex flex-col hover:shadow-lg transition-shadow">
                 <CardHeader>
                   <div className="flex items-start justify-between mb-2">
                     <div className="p-2 bg-primary/10 rounded-lg">
-                      {product.category === "Strategies" ? (
-                        <TrendingUp className="w-6 h-6 text-primary" />
-                      ) : (
-                        <BarChart3 className="w-6 h-6 text-primary" />
+                      <BarChart3 className="w-6 h-6 text-primary" />
+                    </div>
+                    <div className="flex flex-col items-end gap-2">
+                      <Badge variant={product.complexity === "high" ? "destructive" : product.complexity === "medium" ? "default" : "secondary"}>
+                        {product.complexity}
+                      </Badge>
+                      {product.reviewCount > 0 && (
+                        <div className="flex items-center gap-1 text-sm">
+                          <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                          <span className="font-medium">{parseFloat(product.averageRating || "0").toFixed(1)}</span>
+                          <span className="text-muted-foreground">({product.reviewCount})</span>
+                        </div>
                       )}
                     </div>
-                    <Badge variant={product.complexity === "low" ? "secondary" : product.complexity === "high" ? "destructive" : "default"}>
-                      {product.complexity}
-                    </Badge>
                   </div>
                   <CardTitle className="text-xl">{product.name}</CardTitle>
                   <CardDescription className="line-clamp-2">{product.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1">
+                  {/* Performance Metrics */}
+                  {product.winRate && (
+                    <div className="grid grid-cols-2 gap-3 mb-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <TrendingUp className="h-4 w-4 text-green-600" />
+                        <div>
+                          <div className="font-medium">{parseFloat(product.winRate).toFixed(1)}%</div>
+                          <div className="text-xs text-muted-foreground">Win Rate</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <BarChart3 className="h-4 w-4 text-blue-600" />
+                        <div>
+                          <div className="font-medium">{parseFloat(product.profitFactor || "0").toFixed(2)}</div>
+                          <div className="text-xs text-muted-foreground">Profit Factor</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <TrendingDown className="h-4 w-4 text-red-600" />
+                        <div>
+                          <div className="font-medium">{parseFloat(product.maxDrawdown || "0").toFixed(1)}%</div>
+                          <div className="text-xs text-muted-foreground">Max Drawdown</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <DollarSign className="h-4 w-4 text-green-600" />
+                        <div>
+                          <div className="font-medium">${parseFloat(product.avgTrade || "0").toFixed(0)}</div>
+                          <div className="text-xs text-muted-foreground">Avg Trade</div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
                   <div className="flex items-baseline gap-2 mb-4">
                     <span className="text-3xl font-bold">${product.price}</span>
                     <span className="text-muted-foreground">one-time</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Badge variant="outline">{product.category}</Badge>
-                  </div>
                 </CardContent>
-                <CardFooter>
-                  <Link href={`/products/${product.slug}`} className="w-full">
-                    <Button className="w-full" size="lg">
+                <CardFooter className="flex gap-2">
+                  <Link href={`/products/${product.slug}`} className="flex-1">
+                    <Button className="w-full" variant="outline">
                       View Details
                     </Button>
                   </Link>
+                  <Button onClick={() => addToCart(product.id)} size="icon">
+                    <ShoppingCart className="h-4 w-4" />
+                  </Button>
                 </CardFooter>
               </Card>
             ))}
           </div>
+
+          {filteredAndSortedProducts.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">No algorithms match your filters. Try adjusting your criteria.</p>
+            </div>
+          )}
         </div>
       </section>
 

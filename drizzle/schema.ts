@@ -42,6 +42,15 @@ export const products = mysqlTable("products", {
   fileName: varchar("fileName", { length: 255 }).notNull(),
   category: varchar("category", { length: 100 }),
   complexity: mysqlEnum("complexity", ["low", "medium", "high"]).default("medium"),
+  // Performance metrics
+  winRate: decimal("winRate", { precision: 5, scale: 2 }), // e.g., 65.50
+  profitFactor: decimal("profitFactor", { precision: 5, scale: 2 }), // e.g., 2.30
+  maxDrawdown: decimal("maxDrawdown", { precision: 5, scale: 2 }), // e.g., 15.20
+  avgTrade: decimal("avgTrade", { precision: 10, scale: 2 }), // e.g., 125.50
+  totalTrades: int("totalTrades"), // e.g., 450
+  // Ratings
+  averageRating: decimal("averageRating", { precision: 3, scale: 2 }).default("0"), // e.g., 4.50
+  reviewCount: int("reviewCount").default(0).notNull(),
   isActive: boolean("isActive").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -115,3 +124,21 @@ export const coupons = mysqlTable("coupons", {
 
 export type Coupon = typeof coupons.$inferSelect;
 export type InsertCoupon = typeof coupons.$inferInsert;
+
+/**
+ * Reviews table - user ratings and feedback for products
+ */
+export const reviews = mysqlTable("reviews", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  productId: int("productId").notNull(),
+  rating: int("rating").notNull(), // 1-5 stars
+  title: varchar("title", { length: 200 }),
+  comment: text("comment"),
+  isVerifiedPurchase: boolean("isVerifiedPurchase").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Review = typeof reviews.$inferSelect;
+export type InsertReview = typeof reviews.$inferInsert;

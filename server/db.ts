@@ -1,6 +1,6 @@
 import { eq, and, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon } from "../drizzle/schema";
+import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -256,4 +256,47 @@ export async function incrementCouponUsage(id: number): Promise<void> {
   if (!db) throw new Error("Database not available");
 
   await db.execute(sql`UPDATE coupons SET usedCount = usedCount + 1 WHERE id = ${id}`);
+}
+
+// Review queries
+export async function createReview(review: InsertReview): Promise<number> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(reviews).values(review);
+  return Number(result[0].insertId);
+}
+
+export async function getProductReviews(productId: number): Promise<Review[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(reviews).where(eq(reviews.productId, productId)).orderBy(desc(reviews.createdAt));
+}
+
+export async function getUserReview(userId: number, productId: number): Promise<Review | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(reviews).where(
+    and(eq(reviews.userId, userId), eq(reviews.productId, productId))
+  ).limit(1);
+  
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateProductRating(productId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Calculate average rating and count
+  const productReviews = await getProductReviews(productId);
+  const reviewCount = productReviews.length;
+  const averageRating = reviewCount > 0
+    ? (productReviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(2)
+    : "0";
+
+  await db.update(products)
+    .set({ averageRating, reviewCount })
+    .where(eq(products.id, productId));
 }

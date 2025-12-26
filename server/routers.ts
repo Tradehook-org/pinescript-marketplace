@@ -1,12 +1,14 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
 import { TRPCError } from "@trpc/server";
 import { storageGet } from "./storage";
 import { createCheckoutSession, stripe } from "./stripe";
+import { users as usersTable } from "../drizzle/schema";
+import { eq } from "drizzle-orm";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -227,6 +229,88 @@ export const appRouter = router({
           code: coupon.code,
           discountType: coupon.discountType,
           discountValue: coupon.discountValue,
+        };
+      }),
+  }),
+
+  reviews: router({
+    // Get reviews for a product
+    list: publicProcedure
+      .input(z.object({ productId: z.number() }))
+      .query(async ({ input }) => {
+        const productReviews = await db.getProductReviews(input.productId);
+        const database = await db.getDb();
+        
+        if (!database) {
+          return productReviews.map(review => ({
+            ...review,
+            userName: "Anonymous",
+          }));
+        }
+        
+        // Get user info for each review
+        const reviewsWithUsers = await Promise.all(
+          productReviews.map(async (review) => {
+            const userResult = await database.select().from(usersTable).where(eq(usersTable.id, review.userId)).limit(1);
+            const user = userResult[0];
+            return {
+              ...review,
+              userName: user?.name || "Anonymous",
+            };
+          })
+        );
+        
+        return reviewsWithUsers;
+      }),
+
+    // Create a review (must have purchased the product)
+    create: protectedProcedure
+      .input(z.object({
+        productId: z.number(),
+        rating: z.number().min(1).max(5),
+        title: z.string().optional(),
+        comment: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        // Check if user has purchased the product
+        const hasPurchased = await db.hasUserPurchasedProduct(ctx.user.id, input.productId);
+        if (!hasPurchased) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You must purchase this product before reviewing it' });
+        }
+
+        // Check if user already reviewed this product
+        const existingReview = await db.getUserReview(ctx.user.id, input.productId);
+        if (existingReview) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'You have already reviewed this product' });
+        }
+
+        // Create review
+        const reviewId = await db.createReview({
+          userId: ctx.user.id,
+          productId: input.productId,
+          rating: input.rating,
+          title: input.title,
+          comment: input.comment,
+          isVerifiedPurchase: true,
+        });
+
+        // Update product rating
+        await db.updateProductRating(input.productId);
+
+        return { success: true, reviewId };
+      }),
+
+    // Check if user can review a product
+    canReview: protectedProcedure
+      .input(z.object({ productId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        const hasPurchased = await db.hasUserPurchasedProduct(ctx.user.id, input.productId);
+        const hasReviewed = await db.getUserReview(ctx.user.id, input.productId);
+        
+        return {
+          canReview: hasPurchased && !hasReviewed,
+          hasPurchased,
+          hasReviewed: !!hasReviewed,
         };
       }),
   }),

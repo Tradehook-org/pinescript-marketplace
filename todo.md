@@ -63,3 +63,14 @@
 - [x] Add coupon code input to checkout page
 - [x] Integrate coupon validation and discount application
 - [x] Test coupon code functionality
+
+## Performance Metrics & Filtering System
+- [x] Add performance metrics fields to products table (winRate, profitFactor, maxDrawdown, avgTrade)
+- [x] Create reviews table for user ratings and feedback
+- [x] Seed performance data for all algorithms
+- [x] Build rating/review API endpoints
+- [x] Create filter UI component (price range, complexity, performance)
+- [x] Implement sort functionality (price, rating, performance)
+- [x] Add review submission form on product detail pages
+- [x] Display average ratings and review count on product cards
+- [x] Test filtering and sorting functionality
