@@ -191,3 +191,60 @@ export const userBundlePurchases = mysqlTable("user_bundle_purchases", {
 
 export type UserBundlePurchase = typeof userBundlePurchases.$inferSelect;
 export type InsertUserBundlePurchase = typeof userBundlePurchases.$inferInsert;
+
+/**
+ * Referrals table - tracks user referral codes and their usage
+ */
+export const referrals = mysqlTable("referrals", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(), // The user who owns this referral code
+  code: varchar("code", { length: 20 }).notNull().unique(), // Unique referral code
+  totalReferrals: int("totalReferrals").default(0).notNull(), // Number of successful referrals
+  totalEarnings: decimal("totalEarnings", { precision: 10, scale: 2 }).default("0").notNull(), // Total earnings from referrals
+  referrerDiscount: int("referrerDiscount").default(10).notNull(), // % discount for referrer on next purchase
+  refereeDiscount: int("refereeDiscount").default(15).notNull(), // % discount for new customer
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Referral = typeof referrals.$inferSelect;
+export type InsertReferral = typeof referrals.$inferInsert;
+
+/**
+ * Referral usage - tracks when a referral code is used
+ */
+export const referralUsage = mysqlTable("referral_usage", {
+  id: int("id").autoincrement().primaryKey(),
+  referralId: int("referralId").notNull(), // The referral code used
+  referrerId: int("referrerId").notNull(), // The user who referred (code owner)
+  refereeId: int("refereeId").notNull(), // The new customer who used the code
+  orderId: int("orderId"), // The order where the referral was applied
+  discountApplied: decimal("discountApplied", { precision: 10, scale: 2 }).notNull(), // Amount saved by referee
+  rewardEarned: decimal("rewardEarned", { precision: 10, scale: 2 }).notNull(), // Credit earned by referrer
+  status: mysqlEnum("status", ["pending", "completed", "cancelled"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ReferralUsage = typeof referralUsage.$inferSelect;
+export type InsertReferralUsage = typeof referralUsage.$inferInsert;
+
+/**
+ * Referral rewards - store credit earned from referrals
+ */
+export const referralRewards = mysqlTable("referral_rewards", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(), // User who earned the reward
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(), // Credit amount
+  source: mysqlEnum("source", ["referral", "bonus", "adjustment"]).default("referral").notNull(),
+  referralUsageId: int("referralUsageId"), // Link to the referral that generated this reward
+  isUsed: boolean("isUsed").default(false).notNull(),
+  usedInOrderId: int("usedInOrderId"), // Order where this credit was applied
+  expiresAt: timestamp("expiresAt"), // Optional expiration
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ReferralReward = typeof referralRewards.$inferSelect;
+export type InsertReferralReward = typeof referralRewards.$inferInsert;

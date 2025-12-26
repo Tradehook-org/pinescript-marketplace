@@ -436,6 +436,102 @@ export const appRouter = router({
         return { success: true };
       }),
   }),
+
+  // Referral Program
+  referrals: router({
+    // Get or create user's referral code
+    getMyReferral: protectedProcedure.query(async ({ ctx }) => {
+      let referral = await db.getUserReferral(ctx.user.id);
+      if (!referral) {
+        referral = await db.createReferral(ctx.user.id);
+      }
+      return referral;
+    }),
+
+    // Get referral stats for dashboard
+    getStats: protectedProcedure.query(async ({ ctx }) => {
+      return db.getUserReferralStats(ctx.user.id);
+    }),
+
+    // Validate a referral code (for checkout)
+    validateCode: publicProcedure
+      .input(z.object({ code: z.string() }))
+      .query(async ({ input }) => {
+        const referral = await db.getReferralByCode(input.code);
+        if (!referral) {
+          return { valid: false, discount: 0, message: 'Invalid referral code' };
+        }
+        return {
+          valid: true,
+          discount: referral.refereeDiscount,
+          message: `${referral.refereeDiscount}% discount will be applied!`,
+        };
+      }),
+
+    // Apply referral code at checkout (called before Stripe session)
+    applyCode: protectedProcedure
+      .input(z.object({
+        code: z.string(),
+        orderTotal: z.number(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const referral = await db.getReferralByCode(input.code);
+        if (!referral) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Invalid referral code' });
+        }
+
+        // Can't use your own referral code
+        if (referral.userId === ctx.user.id) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Cannot use your own referral code' });
+        }
+
+        const discountAmount = (input.orderTotal * referral.refereeDiscount) / 100;
+        const rewardAmount = (input.orderTotal * 0.10); // 10% reward for referrer
+
+        // Record the referral usage (pending until order completes)
+        const usage = await db.recordReferralUsage(
+          referral.id,
+          referral.userId,
+          ctx.user.id,
+          discountAmount,
+          rewardAmount
+        );
+
+        return {
+          usageId: usage.id,
+          discountAmount,
+          discountPercentage: referral.refereeDiscount,
+          newTotal: input.orderTotal - discountAmount,
+        };
+      }),
+
+    // Get available credit balance
+    getCredit: protectedProcedure.query(async ({ ctx }) => {
+      return { credit: await db.getUserAvailableCredit(ctx.user.id) };
+    }),
+
+    // Generate shareable link for a bundle
+    getShareLink: protectedProcedure
+      .input(z.object({ bundleSlug: z.string().optional() }))
+      .query(async ({ ctx, input }) => {
+        let referral = await db.getUserReferral(ctx.user.id);
+        if (!referral) {
+          referral = await db.createReferral(ctx.user.id);
+        }
+
+        const baseUrl = process.env.VITE_APP_URL || '';
+        let shareUrl = `${baseUrl}/bundles?ref=${referral.code}`;
+        if (input.bundleSlug) {
+          shareUrl = `${baseUrl}/bundles/${input.bundleSlug}?ref=${referral.code}`;
+        }
+
+        return {
+          code: referral.code,
+          shareUrl,
+          discount: referral.refereeDiscount,
+        };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

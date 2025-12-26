@@ -1,6 +1,6 @@
 import { eq, and, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase } from "../drizzle/schema";
+import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -404,4 +404,202 @@ export async function getUserBundlePurchases(userId: number): Promise<number[]> 
     .from(userBundlePurchases)
     .where(eq(userBundlePurchases.userId, userId));
   return result.map(r => r.bundleId);
+}
+
+
+// ==================== Referral Helpers ====================
+
+function generateReferralCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Removed confusing chars like 0, O, 1, I
+  let code = '';
+  for (let i = 0; i < 8; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
+export async function getUserReferral(userId: number): Promise<Referral | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db.select().from(referrals).where(eq(referrals.userId, userId)).limit(1);
+  return result[0] || null;
+}
+
+export async function getReferralByCode(code: string): Promise<Referral | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db.select().from(referrals)
+    .where(and(eq(referrals.code, code.toUpperCase()), eq(referrals.isActive, true)))
+    .limit(1);
+  return result[0] || null;
+}
+
+export async function createReferral(userId: number): Promise<Referral> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Check if user already has a referral code
+  const existing = await getUserReferral(userId);
+  if (existing) return existing;
+  
+  // Generate unique code
+  let code = generateReferralCode();
+  let attempts = 0;
+  while (attempts < 10) {
+    const existingCode = await getReferralByCode(code);
+    if (!existingCode) break;
+    code = generateReferralCode();
+    attempts++;
+  }
+  
+  await db.insert(referrals).values({
+    userId,
+    code,
+    referrerDiscount: 10, // 10% off for referrer's next purchase
+    refereeDiscount: 15, // 15% off for new customer
+  });
+  
+  return (await getUserReferral(userId))!;
+}
+
+export async function recordReferralUsage(
+  referralId: number,
+  referrerId: number,
+  refereeId: number,
+  discountApplied: number,
+  rewardEarned: number
+): Promise<ReferralUsage> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(referralUsage).values({
+    referralId,
+    referrerId,
+    refereeId,
+    discountApplied: discountApplied.toFixed(2),
+    rewardEarned: rewardEarned.toFixed(2),
+    status: 'pending',
+  });
+  
+  const usageId = (result as any)[0].insertId;
+  const usage = await db.select().from(referralUsage).where(eq(referralUsage.id, usageId)).limit(1);
+  return usage[0];
+}
+
+export async function completeReferralUsage(usageId: number, orderId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Get the usage record
+  const usage = await db.select().from(referralUsage).where(eq(referralUsage.id, usageId)).limit(1);
+  if (!usage[0]) throw new Error("Referral usage not found");
+  
+  // Update usage status
+  await db.update(referralUsage)
+    .set({ status: 'completed', orderId })
+    .where(eq(referralUsage.id, usageId));
+  
+  // Create reward for referrer
+  await db.insert(referralRewards).values({
+    userId: usage[0].referrerId,
+    amount: usage[0].rewardEarned,
+    source: 'referral',
+    referralUsageId: usageId,
+  });
+  
+  // Update referral stats
+  const referral = await db.select().from(referrals).where(eq(referrals.id, usage[0].referralId)).limit(1);
+  if (referral[0]) {
+    await db.update(referrals).set({
+      totalReferrals: referral[0].totalReferrals + 1,
+      totalEarnings: (parseFloat(referral[0].totalEarnings) + parseFloat(usage[0].rewardEarned)).toFixed(2),
+    }).where(eq(referrals.id, referral[0].id));
+  }
+}
+
+export async function getUserReferralStats(userId: number): Promise<{
+  referral: Referral | null;
+  totalReferrals: number;
+  totalEarnings: number;
+  availableCredit: number;
+  recentReferrals: ReferralUsage[];
+}> {
+  const db = await getDb();
+  if (!db) return { referral: null, totalReferrals: 0, totalEarnings: 0, availableCredit: 0, recentReferrals: [] };
+  
+  const referral = await getUserReferral(userId);
+  if (!referral) {
+    return { referral: null, totalReferrals: 0, totalEarnings: 0, availableCredit: 0, recentReferrals: [] };
+  }
+  
+  // Get available credit (unused rewards)
+  const rewards = await db.select().from(referralRewards)
+    .where(and(eq(referralRewards.userId, userId), eq(referralRewards.isUsed, false)));
+  const availableCredit = rewards.reduce((sum, r) => sum + parseFloat(r.amount), 0);
+  
+  // Get recent referrals
+  const recentReferrals = await db.select().from(referralUsage)
+    .where(eq(referralUsage.referrerId, userId))
+    .orderBy(desc(referralUsage.createdAt))
+    .limit(10);
+  
+  return {
+    referral,
+    totalReferrals: referral.totalReferrals,
+    totalEarnings: parseFloat(referral.totalEarnings),
+    availableCredit,
+    recentReferrals,
+  };
+}
+
+export async function getUserAvailableCredit(userId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  const rewards = await db.select().from(referralRewards)
+    .where(and(eq(referralRewards.userId, userId), eq(referralRewards.isUsed, false)));
+  
+  return rewards.reduce((sum, r) => sum + parseFloat(r.amount), 0);
+}
+
+export async function useReferralCredit(userId: number, amount: number, orderId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Get unused rewards
+  const rewards = await db.select().from(referralRewards)
+    .where(and(eq(referralRewards.userId, userId), eq(referralRewards.isUsed, false)))
+    .orderBy(referralRewards.createdAt);
+  
+  let remaining = amount;
+  for (const reward of rewards) {
+    if (remaining <= 0) break;
+    
+    const rewardAmount = parseFloat(reward.amount);
+    if (rewardAmount <= remaining) {
+      // Use entire reward
+      await db.update(referralRewards).set({
+        isUsed: true,
+        usedInOrderId: orderId,
+      }).where(eq(referralRewards.id, reward.id));
+      remaining -= rewardAmount;
+    } else {
+      // Partial use - mark as used and create new reward for remainder
+      await db.update(referralRewards).set({
+        isUsed: true,
+        usedInOrderId: orderId,
+        amount: remaining.toFixed(2),
+      }).where(eq(referralRewards.id, reward.id));
+      
+      // Create new reward for the remainder
+      await db.insert(referralRewards).values({
+        userId,
+        amount: (rewardAmount - remaining).toFixed(2),
+        source: 'adjustment',
+      });
+      remaining = 0;
+    }
+  }
 }

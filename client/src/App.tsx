@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Link, Route, Switch, useLocation } from "wouter";
-import { ShoppingCart, User, LogOut } from "lucide-react";
+import { ShoppingCart, User, LogOut, Gift } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
@@ -21,6 +21,7 @@ import AdminCoupons from "./pages/AdminCoupons";
 import AdminBundles from "./pages/AdminBundles";
 import Bundles from "./pages/Bundles";
 import BundleDetail from "./pages/BundleDetail";
+import Referrals from "./pages/Referrals";
 import NotFound from "./pages/NotFound";
 
 function Navigation() {
@@ -72,11 +73,18 @@ function Navigation() {
                 </span>
               </Link>
               {isAuthenticated && (
-                <Link href="/orders">
-                  <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                    My Orders
-                  </span>
-                </Link>
+                <>
+                  <Link href="/orders">
+                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
+                      My Orders
+                    </span>
+                  </Link>
+                  <Link href="/referrals">
+                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
+                      Referrals
+                    </span>
+                  </Link>
+                </>
               )}
               {user?.role === 'admin' && (
                 <>
@@ -147,6 +155,7 @@ function Router() {
         <Route path="/checkout" component={Checkout} />
         <Route path="/success" component={Success} />
         <Route path="/orders" component={Orders} />
+        <Route path="/referrals" component={Referrals} />
         <Route path="/admin/products" component={AdminProducts} />
         <Route path="/admin/coupons" component={AdminCoupons} />
         <Route path="/admin/bundles" component={AdminBundles} />

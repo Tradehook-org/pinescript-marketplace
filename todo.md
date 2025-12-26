@@ -94,3 +94,13 @@
 - [x] Create Complete Suite Bundle with all algorithms
 - [x] Seed bundle templates to database
 - [x] Test bundle templates and pricing
+
+
+## Referral Program
+- [x] Create referrals table to track referral codes and usage
+- [x] Create referral_rewards table for tracking earned rewards
+- [x] Build referral API endpoints (generate code, track usage, claim rewards)
+- [x] Integrate referral discounts into checkout flow
+- [x] Create referral dashboard for users to view stats and earnings
+- [x] Add share buttons for bundles with referral links
+- [x] Test referral tracking and reward distribution

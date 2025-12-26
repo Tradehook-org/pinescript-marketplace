@@ -36,6 +36,13 @@
       "when": 1766737719439,
       "tag": "0004_polite_sprite",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1766739545984,
+      "tag": "0005_yummy_the_leader",
+      "breakpoints": true
     }
   ]
 }

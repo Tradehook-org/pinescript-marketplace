@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "wouter";
-import { Trash2, ArrowLeft, ShoppingBag } from "lucide-react";
+import { Trash2, ArrowLeft, ShoppingBag, Gift } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
@@ -23,10 +23,17 @@ export default function Cart() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+  const [referralCode, setReferralCode] = useState("");
+  const [appliedReferral, setAppliedReferral] = useState<any>(null);
   const { isAuthenticated } = useAuth();
   
   const validateCoupon = trpc.coupons.validate.useQuery(
     { code: couponCode },
+    { enabled: false }
+  );
+
+  const validateReferral = trpc.referrals.validateCode.useQuery(
+    { code: referralCode },
     { enabled: false }
   );
 
@@ -84,6 +91,30 @@ export default function Cart() {
     toast.success("Coupon removed");
   };
 
+  const handleApplyReferral = async () => {
+    if (!referralCode.trim()) return;
+    
+    try {
+      const result = await validateReferral.refetch();
+      if (result.data?.valid) {
+        setAppliedReferral(result.data);
+        toast.success(result.data.message);
+      } else {
+        toast.error(result.data?.message || "Invalid referral code");
+        setAppliedReferral(null);
+      }
+    } catch (error: any) {
+      toast.error("Invalid referral code");
+      setAppliedReferral(null);
+    }
+  };
+
+  const handleRemoveReferral = () => {
+    setReferralCode("");
+    setAppliedReferral(null);
+    toast.success("Referral code removed");
+  };
+
   const handleCheckout = () => {
     if (!isAuthenticated) {
       toast.error("Please log in to continue");
@@ -95,6 +126,11 @@ export default function Cart() {
     localStorage.setItem('checkoutCart', JSON.stringify(cart));
     if (appliedCoupon) {
       localStorage.setItem('checkoutCoupon', appliedCoupon.code);
+    }
+    if (appliedReferral) {
+      localStorage.setItem('checkoutReferral', referralCode);
+    } else {
+      localStorage.removeItem('checkoutReferral');
     }
     window.location.href = '/checkout';
   };
@@ -213,6 +249,43 @@ export default function Cart() {
                       ✓ {appliedCoupon.discountType === "percentage"
                         ? `${appliedCoupon.discountValue}% off`
                         : `$${appliedCoupon.discountValue} off`} applied
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="referral" className="flex items-center gap-2">
+                    <Gift className="w-4 h-4" />
+                    Referral Code
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="referral"
+                      placeholder="Friend's code"
+                      value={referralCode}
+                      onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                      disabled={!!appliedReferral}
+                    />
+                    {appliedReferral ? (
+                      <Button
+                        variant="outline"
+                        onClick={handleRemoveReferral}
+                      >
+                        Remove
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        onClick={handleApplyReferral}
+                        disabled={!referralCode.trim()}
+                      >
+                        Apply
+                      </Button>
+                    )}
+                  </div>
+                  {appliedReferral && (
+                    <p className="text-sm text-green-600">
+                      ✓ {appliedReferral.discount}% referral discount applied!
                     </p>
                   )}
                 </div>

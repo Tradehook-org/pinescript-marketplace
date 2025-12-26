@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Package, Check, ArrowLeft, ShoppingCart } from "lucide-react";
+import { Loader2, Package, Check, ArrowLeft, ShoppingCart, Share2, Copy } from "lucide-react";
+import { useState } from "react";
 import { Link, useParams, useLocation } from "wouter";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -12,6 +13,12 @@ export default function BundleDetail() {
   const { slug } = useParams();
   const [, setLocation] = useLocation();
   const { isAuthenticated } = useAuth();
+  const [showShareMenu, setShowShareMenu] = useState(false);
+  
+  const { data: shareLink } = trpc.referrals.getShareLink.useQuery(
+    { bundleSlug: slug },
+    { enabled: isAuthenticated }
+  );
   const { data: bundle, isLoading } = trpc.bundles.getBySlug.useQuery({ slug: slug! });
   const { data: isOwned } = trpc.bundles.checkOwnership.useQuery(
     { bundleId: bundle?.id || 0 },
@@ -218,6 +225,45 @@ export default function BundleDetail() {
                     <ShoppingCart className="w-5 h-5 mr-2" />
                     Add to Cart
                   </Button>
+                )}
+
+                {/* Share & Referral Section */}
+                {isAuthenticated && shareLink && (
+                  <div className="pt-4 border-t">
+                    <p className="text-sm font-medium mb-2">Share & Earn</p>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Share this bundle and earn 10% credit when friends purchase!
+                    </p>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => {
+                          navigator.clipboard.writeText(shareLink.shareUrl);
+                          toast.success("Referral link copied!");
+                        }}
+                      >
+                        <Copy className="w-4 h-4 mr-1" />
+                        Copy Link
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => {
+                          const text = `Check out this ${bundle.name}! Use my code ${shareLink.code} for ${shareLink.discount}% off!`;
+                          window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareLink.shareUrl)}`, '_blank');
+                        }}
+                      >
+                        <Share2 className="w-4 h-4 mr-1" />
+                        Tweet
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2 text-center">
+                      Your code: <span className="font-mono font-bold">{shareLink.code}</span>
+                    </p>
+                  </div>
                 )}
               </CardContent>
             </Card>
