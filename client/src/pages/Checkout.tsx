@@ -11,9 +11,10 @@ import { getLoginUrl } from "@/const";
 
 interface CartItem {
   id: number;
+  type?: 'product' | 'bundle';
   name: string;
   price: string;
-  slug: string;
+  slug?: string;
 }
 
 export default function Checkout() {
@@ -61,9 +62,12 @@ export default function Checkout() {
     setIsProcessing(true);
 
     try {
-      const productIds = cart.map(item => item.id);
+      const items = cart.map(item => ({
+        type: item.type || 'product',
+        id: item.id
+      }));
       const result = await createSessionMutation.mutateAsync({ 
-        productIds,
+        items,
         couponCode: couponCode || undefined
       });
       

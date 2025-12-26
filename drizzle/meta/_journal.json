@@ -29,6 +29,13 @@
       "when": 1766737253403,
       "tag": "0003_slow_starjammers",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1766737719439,
+      "tag": "0004_polite_sprite",
+      "breakpoints": true
     }
   ]
 }

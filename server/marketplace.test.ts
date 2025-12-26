@@ -203,7 +203,7 @@ describe("Checkout API", () => {
     const caller = appRouter.createCaller(ctx);
 
     await expect(
-      caller.checkout.createSession({ productIds: [1] })
+      caller.checkout.createSession({ items: [{ type: 'product', id: 1 }] })
     ).rejects.toThrow("Email is required");
   });
 
@@ -214,10 +214,10 @@ describe("Checkout API", () => {
 
     // Get valid product IDs
     const products = await db.getAllProducts();
-    const productIds = products.slice(0, 2).map(p => p.id);
+    const items = products.slice(0, 2).map(p => ({ type: 'product' as const, id: p.id }));
 
-    if (productIds.length > 0) {
-      const result = await caller.checkout.createSession({ productIds });
+    if (items.length > 0) {
+      const result = await caller.checkout.createSession({ items });
 
       expect(result).toHaveProperty("checkoutUrl");
       expect(result.checkoutUrl).toContain("checkout.stripe.com");

@@ -125,7 +125,10 @@ export const appRouter = router({
   checkout: router({
     createSession: protectedProcedure
       .input(z.object({
-        productIds: z.array(z.number()),
+        items: z.array(z.object({
+          type: z.enum(['product', 'bundle']),
+          id: z.number(),
+        })),
         couponCode: z.string().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
@@ -139,7 +142,7 @@ export const appRouter = router({
           ctx.user.id,
           ctx.user.email,
           ctx.user.name || 'Customer',
-          input.productIds,
+          input.items,
           origin,
           input.couponCode
         );
@@ -312,6 +315,125 @@ export const appRouter = router({
           hasPurchased,
           hasReviewed: !!hasReviewed,
         };
+      }),
+  }),
+
+  bundles: router({
+    // List all active bundles
+    list: publicProcedure.query(async () => {
+      const bundlesList = await db.getAllBundles();
+      // Fetch products for each bundle
+      const bundlesWithProducts = await Promise.all(
+        bundlesList.map(async (bundle) => {
+          const products = await db.getBundleProducts(bundle.id);
+          return { ...bundle, products };
+        })
+      );
+      return bundlesWithProducts;
+    }),
+
+    // Get bundle by slug
+    getBySlug: publicProcedure
+      .input(z.object({ slug: z.string() }))
+      .query(async ({ input }) => {
+        const bundle = await db.getBundleBySlug(input.slug);
+        if (!bundle) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Bundle not found' });
+        }
+        const products = await db.getBundleProducts(bundle.id);
+        return { ...bundle, products };
+      }),
+
+    // Check bundle ownership
+    checkOwnership: protectedProcedure
+      .input(z.object({ bundleId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        return db.checkBundleOwnership(ctx.user.id, input.bundleId);
+      }),
+
+    // Admin: Create bundle
+    create: adminProcedure
+      .input(z.object({
+        name: z.string(),
+        slug: z.string(),
+        description: z.string(),
+        longDescription: z.string().optional(),
+        price: z.number(),
+        originalPrice: z.number(),
+        discountPercentage: z.number(),
+        productIds: z.array(z.number()),
+      }))
+      .mutation(async ({ input }) => {
+        const { productIds, ...bundleData } = input;
+        
+        // Create bundle
+        const bundle = await db.createBundle({
+          ...bundleData,
+          price: input.price.toString(),
+          originalPrice: input.originalPrice.toString(),
+        });
+
+        // Add products to bundle
+        for (const productId of productIds) {
+          await db.addProductToBundle(bundle.id, productId);
+        }
+
+        return bundle;
+      }),
+
+    // Admin: Update bundle
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        description: z.string().optional(),
+        longDescription: z.string().optional(),
+        price: z.number().optional(),
+        originalPrice: z.number().optional(),
+        discountPercentage: z.number().optional(),
+        isActive: z.boolean().optional(),
+        productIds: z.array(z.number()).optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, productIds, price, originalPrice, ...updateData } = input;
+        
+        // Update bundle
+        const bundleUpdate: any = { ...updateData };
+        if (price !== undefined) bundleUpdate.price = price.toString();
+        if (originalPrice !== undefined) bundleUpdate.originalPrice = originalPrice.toString();
+        
+        await db.updateBundle(id, bundleUpdate);
+
+        // Update products if provided
+        if (productIds) {
+          // Get current products
+          const currentProducts = await db.getBundleProducts(id);
+          const currentProductIds = currentProducts.map(p => p.id);
+
+          // Remove products not in new list
+          for (const productId of currentProductIds) {
+            if (!productIds.includes(productId)) {
+              await db.removeProductFromBundle(id, productId);
+            }
+          }
+
+          // Add new products
+          for (const productId of productIds) {
+            if (!currentProductIds.includes(productId)) {
+              await db.addProductToBundle(id, productId);
+            }
+          }
+        }
+
+        return { success: true };
+      }),
+
+    // Admin: Delete bundle (soft delete)
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteBundle(input.id);
+        return { success: true };
       }),
   }),
 });

@@ -142,3 +142,52 @@ export const reviews = mysqlTable("reviews", {
 
 export type Review = typeof reviews.$inferSelect;
 export type InsertReview = typeof reviews.$inferInsert;
+
+/**
+ * Bundles table for grouped product packages with discounts
+ */
+export const bundles = mysqlTable("bundles", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  description: text("description").notNull(),
+  longDescription: text("longDescription"),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  originalPrice: decimal("originalPrice", { precision: 10, scale: 2 }).notNull(),
+  discountPercentage: int("discountPercentage").notNull(),
+  stripePriceId: varchar("stripePriceId", { length: 255 }),
+  stripeProductId: varchar("stripeProductId", { length: 255 }),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Bundle = typeof bundles.$inferSelect;
+export type InsertBundle = typeof bundles.$inferInsert;
+
+/**
+ * Junction table linking bundles to products
+ */
+export const bundleProducts = mysqlTable("bundle_products", {
+  id: int("id").autoincrement().primaryKey(),
+  bundleId: int("bundleId").notNull(),
+  productId: int("productId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type BundleProduct = typeof bundleProducts.$inferSelect;
+export type InsertBundleProduct = typeof bundleProducts.$inferInsert;
+
+/**
+ * User bundle purchases - tracks which bundles a user owns
+ */
+export const userBundlePurchases = mysqlTable("user_bundle_purchases", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  bundleId: int("bundleId").notNull(),
+  orderId: int("orderId").notNull(),
+  purchasedAt: timestamp("purchasedAt").defaultNow().notNull(),
+});
+
+export type UserBundlePurchase = typeof userBundlePurchases.$inferSelect;
+export type InsertUserBundlePurchase = typeof userBundlePurchases.$inferInsert;

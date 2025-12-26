@@ -13,9 +13,10 @@ import { trpc } from "@/lib/trpc";
 
 interface CartItem {
   id: number;
+  type?: 'product' | 'bundle';
   name: string;
   price: string;
-  slug: string;
+  slug?: string;
 }
 
 export default function Cart() {

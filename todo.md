@@ -74,3 +74,15 @@
 - [x] Add review submission form on product detail pages
 - [x] Display average ratings and review count on product cards
 - [x] Test filtering and sorting functionality
+
+## Bundle Packages System
+- [x] Create bundles table and bundle_products junction table
+- [x] Add bundle database helpers
+- [x] Create bundle tRPC router with CRUD operations
+- [x] Build admin bundle management page
+- [x] Create bundle listing page on storefront
+- [x] Add bundle detail page with included products
+- [x] Integrate bundles into checkout flow
+- [x] Handle bundle purchases and ownership tracking
+- [x] Display bundle savings and discount percentage
+- [x] Test bundle creation and purchase flow

@@ -1,6 +1,6 @@
 import { eq, and, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview } from "../drizzle/schema";
+import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -299,4 +299,109 @@ export async function updateProductRating(productId: number): Promise<void> {
   await db.update(products)
     .set({ averageRating, reviewCount })
     .where(eq(products.id, productId));
+}
+
+// Bundle queries
+export async function getAllBundles(): Promise<Bundle[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(bundles).where(eq(bundles.isActive, true));
+}
+
+export async function getBundleById(id: number): Promise<Bundle | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(bundles).where(eq(bundles.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getBundleBySlug(slug: string): Promise<Bundle | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(bundles).where(eq(bundles.slug, slug)).limit(1);
+  return result[0];
+}
+
+export async function createBundle(bundle: InsertBundle): Promise<Bundle> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(bundles).values(bundle);
+  return getBundleById(Number(result[0].insertId)) as Promise<Bundle>;
+}
+
+export async function updateBundle(id: number, bundle: Partial<InsertBundle>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Filter out undefined values
+  const updateData: any = {};
+  for (const [key, value] of Object.entries(bundle)) {
+    if (value !== undefined) {
+      updateData[key] = value;
+    }
+  }
+  
+  // Only update if there are values to update
+  if (Object.keys(updateData).length > 0) {
+    await db.update(bundles).set(updateData).where(eq(bundles.id, id));
+  }
+}
+
+export async function deleteBundle(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(bundles).set({ isActive: false }).where(eq(bundles.id, id));
+}
+
+export async function getBundleProducts(bundleId: number): Promise<Product[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db
+    .select({ product: products })
+    .from(bundleProducts)
+    .innerJoin(products, eq(bundleProducts.productId, products.id))
+    .where(eq(bundleProducts.bundleId, bundleId));
+  
+  return result.map(r => r.product);
+}
+
+export async function addProductToBundle(bundleId: number, productId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(bundleProducts).values({ bundleId, productId });
+}
+
+export async function removeProductFromBundle(bundleId: number, productId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(bundleProducts)
+    .where(and(eq(bundleProducts.bundleId, bundleId), eq(bundleProducts.productId, productId)));
+}
+
+export async function checkBundleOwnership(userId: number, bundleId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const result = await db
+    .select()
+    .from(userBundlePurchases)
+    .where(and(eq(userBundlePurchases.userId, userId), eq(userBundlePurchases.bundleId, bundleId)))
+    .limit(1);
+  return result.length > 0;
+}
+
+export async function recordBundlePurchase(userId: number, bundleId: number, orderId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(userBundlePurchases).values({ userId, bundleId, orderId });
+}
+
+export async function getUserBundlePurchases(userId: number): Promise<number[]> {
+  const db = await getDb();
+  if (!db) return [];
+  const result = await db
+    .select({ bundleId: userBundlePurchases.bundleId })
+    .from(userBundlePurchases)
+    .where(eq(userBundlePurchases.userId, userId));
+  return result.map(r => r.bundleId);
 }

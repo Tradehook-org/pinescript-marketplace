@@ -14,37 +14,65 @@ export async function createCheckoutSession(
   userId: number,
   userEmail: string,
   userName: string,
-  productIds: number[],
+  items: Array<{ type: 'product' | 'bundle', id: number }>,
   origin: string,
   couponCode?: string
 ): Promise<string> {
-  // Fetch products
-  const products = await Promise.all(
-    productIds.map((id) => db.getProductById(id))
-  );
+  // Fetch products and bundles
+  const products: any[] = [];
+  const bundles: any[] = [];
+  let totalAmount = 0;
 
-  // Filter out any null products
-  const validProducts = products.filter((p) => p !== undefined);
-
-  if (validProducts.length === 0) {
-    throw new Error("No valid products found");
+  for (const item of items) {
+    if (item.type === 'product') {
+      const product = await db.getProductById(item.id);
+      if (product) {
+        products.push(product);
+        totalAmount += parseFloat(product.price);
+      }
+    } else if (item.type === 'bundle') {
+      const bundle = await db.getBundleById(item.id);
+      if (bundle) {
+        bundles.push(bundle);
+        totalAmount += parseFloat(bundle.price);
+      }
+    }
   }
 
-  // Create line items
-  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = validProducts.map((product) => ({
-    price_data: {
-      currency: "usd",
-      product_data: {
-        name: product.name,
-        description: product.description,
-      },
-      unit_amount: Math.round(parseFloat(product.price) * 100), // Convert to cents
-    },
-    quantity: 1,
-  }));
+  if (products.length === 0 && bundles.length === 0) {
+    throw new Error("No valid products or bundles found");
+  }
 
-  // Calculate total
-  const totalAmount = validProducts.reduce((sum, p) => sum + parseFloat(p.price), 0);
+  // Create line items for products and bundles
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
+  
+  for (const product of products) {
+    lineItems.push({
+      price_data: {
+        currency: "usd",
+        product_data: {
+          name: product.name,
+          description: product.description,
+        },
+        unit_amount: Math.round(parseFloat(product.price) * 100),
+      },
+      quantity: 1,
+    });
+  }
+
+  for (const bundle of bundles) {
+    lineItems.push({
+      price_data: {
+        currency: "usd",
+        product_data: {
+          name: bundle.name,
+          description: `Bundle: ${bundle.description}`,
+        },
+        unit_amount: Math.round(parseFloat(bundle.price) * 100),
+      },
+      quantity: 1,
+    });
+  }
 
   // Create pending order
   const orderId = await db.createOrder({
@@ -53,14 +81,19 @@ export async function createCheckoutSession(
     status: "pending",
   });
 
-  // Create order items
-  for (const product of validProducts) {
+  // Create order items for products
+  for (const product of products) {
     await db.createOrderItem({
       orderId,
       productId: product.id,
       productName: product.name,
       price: product.price,
     });
+  }
+
+  // Record bundle purchases
+  for (const bundle of bundles) {
+    await db.recordBundlePurchase(userId, bundle.id, orderId);
   }
 
   // Apply coupon if provided
@@ -77,7 +110,6 @@ export async function createCheckoutSession(
       }
       
       discounts = [{ coupon: coupon.stripeCouponId }];
-      
       // Increment usage count
       await db.incrementCouponUsage(coupon.id);
     }
