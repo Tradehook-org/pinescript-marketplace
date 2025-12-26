@@ -86,3 +86,11 @@
 - [x] Handle bundle purchases and ownership tracking
 - [x] Display bundle savings and discount percentage
 - [x] Test bundle creation and purchase flow
+
+
+## Pre-Built Bundle Templates
+- [x] Create Scalper Bundle with fast-moving algorithms
+- [x] Create Swing Trader Bundle with trend-following algorithms
+- [x] Create Complete Suite Bundle with all algorithms
+- [x] Seed bundle templates to database
+- [x] Test bundle templates and pricing
