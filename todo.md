@@ -262,3 +262,11 @@
 - [x] Check all 28 Pine Script algorithms are in database
 - [x] Add 4 missing algorithms (EngulfingAlgo, PinBarAlgo, TrendStepper, VMAlgo)
 - [x] Verify all 28 algorithms now in database
+
+
+## File Upload & Webhook Setup
+- [x] Read and parse algorithm descriptions from provided file
+- [x] Update all 28 algorithm descriptions in database
+- [x] Upload all 28 Pine Script files to S3
+- [x] Update database with correct S3 file keys
+- [x] Provide Stripe webhook setup instructions
