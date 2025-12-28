@@ -298,3 +298,9 @@
 
 - [x] Add 'Featured' tag to VMAlgo
 - [x] Place VMAlgo at top of Tier 1 list
+
+
+## Bug Fixes - Descriptions
+- [x] Investigate missing detailed algorithm descriptions
+- [x] Restore full descriptions for all 28 algorithms
+- [x] Implement Streamdown markdown rendering for descriptions

@@ -1,0 +1,22 @@
+{
+  "query": "SELECT name, slug, description, longDescription FROM products WHERE name LIKE '%AutoFib%' OR name LIKE '%Fib%' LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT name, slug, description, longDescription FROM products WHERE name LIKE '%AutoFib%' OR name LIKE '%Fib%' LIMIT 5;",
+  "rows": [
+    {
+      "name": "AutoFibAlgo",
+      "slug": "autofibalgo",
+      "description": "AUTOMATED FIBONACCI TRADING                             █",
+      "longDescription": "## AUTOMATED FIBONACCI TRADING                             █"
+    },
+    {
+      "name": "BOSFibAlgo",
+      "slug": "bosfibalgo",
+      "description": "BREAK OF STRUCTURE + FIBONACCI                           █",
+      "longDescription": "## BREAK OF STRUCTURE + FIBONACCI                           █"
+    }
+  ],
+  "messages": [],
+  "stdout": "name\tslug\tdescription\tlongDescription\nAutoFibAlgo\tautofibalgo\tAUTOMATED FIBONACCI TRADING                             █\t## AUTOMATED FIBONACCI TRADING                             █\nBOSFibAlgo\tbosfibalgo\tBREAK OF STRUCTURE + FIBONACCI                           █\t## BREAK OF STRUCTURE + FIBONACCI                           █\n",
+  "stderr": "",
+  "execution_time_ms": 52
+}

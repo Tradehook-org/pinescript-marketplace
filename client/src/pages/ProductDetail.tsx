@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useRoute, Link } from "wouter";
 import { Loader2, ArrowLeft, Check, Star, TrendingUp, TrendingDown, BarChart3, DollarSign, Lock, Crown, ExternalLink } from "lucide-react";
+import { Streamdown } from "streamdown";
 import { toast } from "sonner";
 import { useState } from "react";
 
@@ -203,10 +204,10 @@ export default function ProductDetail() {
 
             <Separator />
 
-            <div className="prose prose-slate max-w-none">
+            <div className="prose prose-slate max-w-none dark:prose-invert">
               <h2 className="text-2xl font-bold mb-4">About This Algorithm</h2>
-              <div className="whitespace-pre-line text-foreground/90 leading-relaxed">
-                {product.longDescription}
+              <div className="text-foreground/90 leading-relaxed [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:mt-5 [&_h3]:mb-2 [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_li]:mb-1 [&_strong]:font-semibold">
+                <Streamdown>{product.longDescription || ''}</Streamdown>
               </div>
             </div>
 

@@ -1,0 +1,9 @@
+{
+  "query": "SELECT name, description, longDescription FROM products WHERE slug IN ('autofib', 'autofib-algo', 'autofibago', 'autofib_algo', 'autofib-algo') LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT name, description, longDescription FROM products WHERE slug IN ('autofib', 'autofib-algo', 'autofibago', 'autofib_algo', 'autofib-algo') LIMIT 5;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 111
+}
