@@ -18,9 +18,6 @@ import Success from "./pages/Success";
 import Orders from "./pages/Orders";
 import AdminProducts from "./pages/AdminProducts";
 import AdminCoupons from "./pages/AdminCoupons";
-import AdminBundles from "./pages/AdminBundles";
-import Bundles from "./pages/Bundles";
-import BundleDetail from "./pages/BundleDetail";
 import Referrals from "./pages/Referrals";
 import FAQ from "./pages/FAQ";
 import Wishlist from "./pages/Wishlist";
@@ -85,11 +82,6 @@ function Navigation() {
                   Pricing
                 </span>
               </Link>
-              <Link href="/bundles">
-                <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                  Bundles
-                </span>
-              </Link>
               <Link href="/faq">
                 <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
                   Help
@@ -142,11 +134,6 @@ function Navigation() {
                       Coupons
                     </span>
                   </Link>
-                  <Link href="/admin/bundles">
-                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                      Manage Bundles
-                    </span>
-                  </Link>
                 </>
               )}
             </div>
@@ -193,8 +180,6 @@ function Router() {
         <Route path="/" component={Products} />
         <Route path="/products" component={Products} />
         <Route path="/products/:slug" component={ProductDetail} />
-        <Route path="/bundles" component={Bundles} />
-        <Route path="/bundles/:slug" component={BundleDetail} />
         <Route path="/pricing" component={Pricing} />
         <Route path="/subscription" component={Subscription} />
         <Route path="/subscription/success" component={SubscriptionSuccess} />
@@ -210,7 +195,6 @@ function Router() {
         <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/admin/products" component={AdminProducts} />
         <Route path="/admin/coupons" component={AdminCoupons} />
-        <Route path="/admin/bundles" component={AdminBundles} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

@@ -164,3 +164,11 @@
 - [x] Add getReferralLeaderboard database function
 - [x] Create leaderboard page UI
 - [x] Display top referrers with tier badges
+
+
+## Cleanup Tasks
+- [x] Remove support/community features from pricing tiers (24/7 support, Discord, custom requests, consultation)
+- [x] Remove Bundles navigation link
+- [x] Remove Bundles page
+- [x] Remove Manage Bundles admin page
+- [x] Clean up bundle-related routes from App.tsx

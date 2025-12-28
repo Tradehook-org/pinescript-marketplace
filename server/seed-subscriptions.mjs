@@ -11,7 +11,6 @@ const SUBSCRIPTION_PLANS = [
     features: JSON.stringify([
       '5 Pattern-Based Algorithms',
       'NRBOAlgo, MegaBarAlgo + 3 more',
-      'Basic email support',
       'TradingView integration guides',
       'Monthly updates'
     ]),
@@ -27,9 +26,7 @@ const SUBSCRIPTION_PLANS = [
       'All Tier 1 algorithms (5)',
       '9 Technical Indicator algorithms',
       'CloseFlipAlgo, FractalBreakoutAlgo, IBOBAlgo, ATTraderAlgo, VBandsAlgo',
-      'BOSFibAlgo, RSGAlgo, DivAlgo, SpringboardAlgo',
-      'Priority email support',
-      'Weekly strategy webinars'
+      'BOSFibAlgo, RSGAlgo, DivAlgo, SpringboardAlgo'
     ]),
     isActive: true,
   },
@@ -44,10 +41,7 @@ const SUBSCRIPTION_PLANS = [
       '9 Advanced Scalping algorithms',
       'ThrustBreakoutAlgo, HybridAlgo, MatrixScalperAlgo',
       'VP_ScalperAlgo, TSScalperAlgo, HFTAlgo',
-      'AutoFibAlgo, APSAlgo, VABOAlgo',
-      '24/7 priority support',
-      'Private Discord community',
-      'Custom indicator requests'
+      'AutoFibAlgo, APSAlgo, VABOAlgo'
     ]),
     isActive: true,
   },
@@ -61,9 +55,7 @@ const SUBSCRIPTION_PLANS = [
       'All 28 algorithms included',
       '5 Exclusive Specialty algorithms',
       'CWAPAlgo, UnizonesAlgo, VWapperAlgo, VolDivAlgo + more',
-      'One-on-one strategy consultation',
       'Early access to new algorithms',
-      'Custom algorithm development',
       'Lifetime updates guarantee'
     ]),
     isActive: true,
