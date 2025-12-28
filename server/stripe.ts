@@ -131,8 +131,9 @@ export async function createCheckoutSession(
       customer_name: userName,
       ...(couponCode && { coupon_code: couponCode }),
     },
-    ...(discounts && { discounts }),
-    allow_promotion_codes: true,
+    // Note: Stripe doesn't allow both discounts and allow_promotion_codes
+    // If a coupon is applied, use discounts; otherwise allow promotion codes
+    ...(discounts ? { discounts } : { allow_promotion_codes: true }),
   });
 
   // Update order with session ID

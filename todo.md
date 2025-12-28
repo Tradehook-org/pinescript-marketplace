@@ -239,3 +239,9 @@
 - [x] Update pricing page to show free tier option
 
 - [x] Fix missing key prop error in Checkout component
+
+
+## Bug Fixes - Payment
+- [x] Fix NaN$ price display issue in payment processing (prices showing correctly)
+- [x] Verify prices are showing correctly across all pages
+- [x] Fix Stripe error: allow_promotion_codes and discounts conflict

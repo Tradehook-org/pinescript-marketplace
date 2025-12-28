@@ -1,0 +1,60 @@
+{
+  "query": "SELECT id, name, price FROM products LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT id, name, price FROM products LIMIT 10;",
+  "rows": [
+    {
+      "id": "30001",
+      "name": "APSAlgo",
+      "price": "2250.00"
+    },
+    {
+      "id": "30002",
+      "name": "ATTraderAlgo",
+      "price": "1500.00"
+    },
+    {
+      "id": "30003",
+      "name": "AutoFibAlgo",
+      "price": "2250.00"
+    },
+    {
+      "id": "30004",
+      "name": "BOSFibAlgo",
+      "price": "1500.00"
+    },
+    {
+      "id": "30005",
+      "name": "CWAPAlgo",
+      "price": "3000.00"
+    },
+    {
+      "id": "30006",
+      "name": "CloseFlipAlgo",
+      "price": "1500.00"
+    },
+    {
+      "id": "30007",
+      "name": "DivAlgo",
+      "price": "1500.00"
+    },
+    {
+      "id": "30008",
+      "name": "FractalBreakoutAlgo",
+      "price": "1500.00"
+    },
+    {
+      "id": "30009",
+      "name": "HFTAlgo",
+      "price": "2250.00"
+    },
+    {
+      "id": "30010",
+      "name": "HybridAlgo",
+      "price": "2250.00"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tprice\n30001\tAPSAlgo\t2250.00\n30002\tATTraderAlgo\t1500.00\n30003\tAutoFibAlgo\t2250.00\n30004\tBOSFibAlgo\t1500.00\n30005\tCWAPAlgo\t3000.00\n30006\tCloseFlipAlgo\t1500.00\n30007\tDivAlgo\t1500.00\n30008\tFractalBreakoutAlgo\t1500.00\n30009\tHFTAlgo\t2250.00\n30010\tHybridAlgo\t2250.00\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}
