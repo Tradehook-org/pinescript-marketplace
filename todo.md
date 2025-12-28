@@ -223,3 +223,5 @@
 - [x] Show prorated pricing preview before confirming changes
 - [x] Add billing cycle change option (monthly/yearly tabs)
 - [x] Display current subscription details and history
+
+- [x] Fix missing key prop error in Cart component

@@ -197,8 +197,8 @@ export default function Cart() {
             <h1 className="text-3xl font-bold mb-6">Shopping Cart</h1>
             
             <div className="space-y-4">
-              {cart.map((item) => (
-                <Card key={item.id}>
+              {cart.map((item, index) => (
+                <Card key={`${item.type || 'product'}-${item.id}-${index}`}>
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
@@ -385,18 +385,18 @@ export default function Cart() {
             <div className="mt-6 p-4 bg-muted/50 rounded-lg">
               <h3 className="font-semibold mb-2 text-sm">What you get:</h3>
               <ul className="text-sm text-muted-foreground space-y-1">
-                <li>✓ Instant download access</li>
-                <li>✓ Full Pine Script source code</li>
-                <li>✓ Lifetime access</li>
-                <li>✓ Personal use license</li>
+                <li key="download">✓ Instant download access</li>
+                <li key="source">✓ Full Pine Script source code</li>
+                <li key="lifetime">✓ Lifetime access</li>
+                <li key="license">✓ Personal use license</li>
               </ul>
             </div>
 
             <div className="mt-4 p-4 bg-muted/50 rounded-lg">
               <h3 className="font-semibold mb-2 text-sm">Bulk Discounts:</h3>
               <ul className="text-sm text-muted-foreground space-y-1">
-                <li className={cart.filter(i => i.type !== 'bundle').length >= 3 ? 'text-green-600 font-medium' : ''}>• Buy 3+ algorithms: 10% off</li>
-                <li className={cart.filter(i => i.type !== 'bundle').length >= 5 ? 'text-green-600 font-medium' : ''}>• Buy 5+ algorithms: 20% off</li>
+                <li key="discount-3" className={cart.filter(i => i.type !== 'bundle').length >= 3 ? 'text-green-600 font-medium' : ''}>• Buy 3+ algorithms: 10% off</li>
+                <li key="discount-5" className={cart.filter(i => i.type !== 'bundle').length >= 5 ? 'text-green-600 font-medium' : ''}>• Buy 5+ algorithms: 20% off</li>
               </ul>
             </div>
           </div>
