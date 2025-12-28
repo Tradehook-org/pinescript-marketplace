@@ -276,4 +276,4 @@
 - [x] Upload 27 TradingView chart screenshots to S3
 - [x] Update database with image URLs for each algorithm
 - [x] Add TradingView Preview section to product detail pages
-- [ ] CloseFlipAlgo screenshot still needed
+- [x] CloseFlipAlgo screenshot uploaded and displayed
