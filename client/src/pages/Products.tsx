@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Link } from "wouter";
 import { Loader2, TrendingUp, BarChart3, Star, TrendingDown, DollarSign, Filter, ShoppingCart, Search, Heart } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -37,6 +37,10 @@ export default function Products() {
   const [minWinRate, setMinWinRate] = useState<number>(0);
   const [minRating, setMinRating] = useState<number>(0);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  
+  // Featured algorithms carousel state - must be before any early returns
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   const TIER_NAMES: Record<string, string> = {
     tier1: 'Pattern-Based ($750)',
@@ -141,6 +145,24 @@ export default function Products() {
     return filtered;
   }, [products, sortBy, filterComplexity, filterTier, priceRange, minWinRate, minRating, searchQuery]);
 
+  // Get top performing algorithms for carousel (sorted by profit factor)
+  const featuredAlgorithms = useMemo(() => {
+    if (!products) return [];
+    return [...products]
+      .filter(p => p.imageUrl && p.profitFactor)
+      .sort((a, b) => parseFloat(b.profitFactor || "0") - parseFloat(a.profitFactor || "0"))
+      .slice(0, 6);
+  }, [products]);
+
+  // Auto-advance carousel
+  useEffect(() => {
+    if (featuredAlgorithms.length === 0) return;
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % featuredAlgorithms.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [featuredAlgorithms.length]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -151,26 +173,100 @@ export default function Products() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
-      {/* Hero Section */}
-      <section className="bg-primary text-primary-foreground py-20">
+      {/* Hero Section with Featured Carousel */}
+      <section className="bg-primary text-primary-foreground py-12 pb-6">
         <div className="container">
-          <div className="max-w-3xl">
-            <h1 className="text-5xl font-bold mb-4">Pine Script Algorithm Marketplace</h1>
-            <p className="text-xl text-primary-foreground/90 mb-6">
-              Professional trading algorithms and indicators for TradingView. 
-              Enhance your trading strategy with battle-tested Pine Script code.
-            </p>
-            {/* Search Bar */}
-            <div className="relative max-w-xl">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder="Search algorithms by name or description..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-12 py-6 text-lg bg-background text-foreground border-0 shadow-lg"
-              />
+          <div className="grid lg:grid-cols-2 gap-8 items-center">
+            {/* Left: Text Content */}
+            <div>
+              <h1 className="text-4xl lg:text-5xl font-bold mb-4">Pine Script Algorithm Marketplace</h1>
+              <p className="text-lg text-primary-foreground/90 mb-6">
+                Professional trading algorithms and indicators for TradingView. 
+                Enhance your trading strategy with battle-tested Pine Script code.
+              </p>
+              {/* Search Bar */}
+              <div className="relative max-w-xl">
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                  type="text"
+                  placeholder="Search algorithms by name or description..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-12 py-6 text-lg bg-background text-foreground border-0 shadow-lg"
+                />
+              </div>
             </div>
+            
+            {/* Right: Featured Algorithm Carousel */}
+            {featuredAlgorithms.length > 0 && (
+              <div className="hidden lg:block">
+                <div className="relative">
+                  <div className="text-sm font-medium text-primary-foreground/70 mb-2 flex items-center gap-2">
+                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    Top Performing Algorithms
+                  </div>
+                  <div 
+                    ref={carouselRef}
+                    className="relative overflow-hidden rounded-xl bg-background/10 backdrop-blur-sm border border-primary-foreground/20"
+                  >
+                    {featuredAlgorithms.map((algo, index) => (
+                      <Link key={algo.id} href={`/products/${algo.slug}`}>
+                        <div
+                          className={`transition-all duration-500 ease-in-out cursor-pointer ${
+                            index === currentSlide ? 'opacity-100' : 'opacity-0 absolute inset-0'
+                          }`}
+                        >
+                          {/* Chart Image */}
+                          <div className="relative h-48 overflow-hidden">
+                            <img 
+                              src={algo.imageUrl!} 
+                              alt={algo.name}
+                              className="w-full h-full object-cover object-top"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                          </div>
+                          {/* Info Overlay */}
+                          <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <h3 className="font-bold text-lg">{algo.name}</h3>
+                                <div className="flex items-center gap-4 text-sm mt-1">
+                                  <span className="flex items-center gap-1">
+                                    <TrendingUp className="h-3 w-3 text-green-400" />
+                                    {parseFloat(algo.winRate || "0").toFixed(1)}% Win
+                                  </span>
+                                  <span className="flex items-center gap-1">
+                                    <BarChart3 className="h-3 w-3 text-blue-400" />
+                                    {parseFloat(algo.profitFactor || "0").toFixed(2)} PF
+                                  </span>
+                                </div>
+                              </div>
+                              <Badge variant="secondary" className="bg-green-500/90 text-white border-0">
+                                ${algo.price}
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                  {/* Carousel Dots */}
+                  <div className="flex justify-center gap-2 mt-3">
+                    {featuredAlgorithms.map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentSlide(index)}
+                        className={`w-2 h-2 rounded-full transition-all ${
+                          index === currentSlide 
+                            ? 'bg-primary-foreground w-6' 
+                            : 'bg-primary-foreground/40 hover:bg-primary-foreground/60'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -299,8 +395,20 @@ export default function Products() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredAndSortedProducts.map((product) => (
-              <Card key={product.id} className="flex flex-col hover:shadow-lg transition-shadow">
-                <CardHeader>
+              <Card key={product.id} className="flex flex-col hover:shadow-lg transition-shadow overflow-hidden">
+                {/* Thumbnail Image */}
+                {product.imageUrl && (
+                  <div className="relative w-full h-40 bg-muted">
+                    <img 
+                      src={product.imageUrl} 
+                      alt={`${product.name} TradingView chart`}
+                      className="w-full h-full object-cover object-top"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
+                  </div>
+                )}
+                <CardHeader className={product.imageUrl ? "pt-3" : ""}>
                   <div className="flex items-start justify-between mb-2">
                     <div className="p-2 bg-primary/10 rounded-lg">
                       <BarChart3 className="w-6 h-6 text-primary" />

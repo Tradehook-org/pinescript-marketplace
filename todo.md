@@ -277,3 +277,17 @@
 - [x] Update database with image URLs for each algorithm
 - [x] Add TradingView Preview section to product detail pages
 - [x] CloseFlipAlgo screenshot uploaded and displayed
+
+
+## Performance Metrics Update
+- [x] Update APSAlgo metrics to match screenshot (78.3% win rate, 3.36 profit factor, 1.7% drawdown, $151 avg trade, 695 trades)
+- [x] Update all 28 algorithm metrics to match their TradingView screenshots
+- [x] Verify metrics display correctly on all product detail pages
+
+## Product Card Thumbnails
+- [x] Add thumbnail images to algorithm listing cards
+- [x] Display smaller preview images on Products page
+
+## Homepage Improvements
+- [x] Add featured algorithm carousel with top performers
+- [x] Highlight algorithms with their chart previews
