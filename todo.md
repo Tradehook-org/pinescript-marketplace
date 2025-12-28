@@ -237,3 +237,5 @@
 - [x] Add free subscription plan to database
 - [x] Create free tier signup flow (no payment required)
 - [x] Update pricing page to show free tier option
+
+- [x] Fix missing key prop error in Checkout component

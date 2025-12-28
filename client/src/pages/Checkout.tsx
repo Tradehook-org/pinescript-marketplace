@@ -113,8 +113,8 @@ export default function Checkout() {
                   <CardTitle>Order Summary</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {cart.map((item) => (
-                    <div key={item.id} className="flex justify-between items-start">
+                  {cart.map((item, index) => (
+                    <div key={`${item.type || 'product'}-${item.id}-${index}`} className="flex justify-between items-start">
                       <div className="flex-1">
                         <h3 className="font-medium">{item.name}</h3>
                         <p className="text-sm text-muted-foreground">Pine Script Algorithm</p>
@@ -157,9 +157,9 @@ export default function Checkout() {
                   <Separator />
 
                   <div className="space-y-3 text-sm text-muted-foreground">
-                    <p>• Secure payment powered by Stripe</p>
-                    <p>• Instant access after payment</p>
-                    <p>• Download links sent to your email</p>
+                    <p key="secure">• Secure payment powered by Stripe</p>
+                    <p key="instant">• Instant access after payment</p>
+                    <p key="download">• Download links sent to your email</p>
                   </div>
 
                   <Button 
