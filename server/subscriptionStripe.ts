@@ -306,18 +306,62 @@ export async function updateSubscriptionTier(
   stripeSubscriptionId: string,
   newTier: string,
   billingCycle: 'monthly' | 'yearly'
-): Promise<void> {
+): Promise<{ success: boolean; prorationAmount?: number; newPrice?: number }> {
   const plan = await getSubscriptionPlanByTier(newTier);
   if (!plan) throw new Error(`Plan not found for tier: ${newTier}`);
 
-  const priceId = billingCycle === 'monthly' 
+  // Get or create price for the new tier
+  let priceId = billingCycle === 'monthly' 
     ? plan.stripeMonthlyPriceId 
     : plan.stripeYearlyPriceId;
 
-  if (!priceId) throw new Error('Price not configured for this plan');
+  // If no price ID exists, create one
+  if (!priceId) {
+    let productId = plan.stripeProductId;
+    
+    if (!productId) {
+      const product = await stripe.products.create({
+        name: `${plan.name} Subscription`,
+        description: plan.description || undefined,
+        metadata: { tier: newTier, planId: plan.id.toString() },
+      });
+      productId = product.id;
+    }
+
+    const price = await stripe.prices.create({
+      product: productId,
+      unit_amount: Math.round(
+        parseFloat(billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice) * 100
+      ),
+      currency: 'usd',
+      recurring: {
+        interval: billingCycle === 'monthly' ? 'month' : 'year',
+      },
+      metadata: { tier: newTier, billingCycle },
+    });
+    priceId = price.id;
+  }
 
   const subscription = await stripe.subscriptions.retrieve(stripeSubscriptionId);
   
+  // Preview the proration using list method
+  let prorationAmount = 0;
+  try {
+    const upcomingInvoice = await stripe.invoices.list({
+      customer: subscription.customer as string,
+      subscription: stripeSubscriptionId,
+      limit: 1,
+      status: 'draft',
+    });
+    prorationAmount = upcomingInvoice.data[0]?.amount_due || 0;
+  } catch (e) {
+    // If no upcoming invoice, calculate based on price difference
+    const currentPrice = subscription.items.data[0].price.unit_amount || 0;
+    const newPriceAmount = Math.round(parseFloat(billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice) * 100);
+    prorationAmount = Math.max(0, newPriceAmount - currentPrice);
+  }
+  
+  // Update the subscription with proration
   await stripe.subscriptions.update(stripeSubscriptionId, {
     items: [
       {
@@ -326,5 +370,52 @@ export async function updateSubscriptionTier(
       },
     ],
     proration_behavior: 'create_prorations',
+    metadata: {
+      ...subscription.metadata,
+      tier: newTier,
+    },
   });
+
+  const newPrice = parseFloat(billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice);
+  
+  return {
+    success: true,
+    prorationAmount: prorationAmount / 100,
+    newPrice,
+  };
+}
+
+export async function previewSubscriptionChange(
+  stripeSubscriptionId: string,
+  newTier: string,
+  billingCycle: 'monthly' | 'yearly'
+): Promise<{ prorationAmount: number; newPrice: number; currentPrice: number; isUpgrade: boolean }> {
+  const plan = await getSubscriptionPlanByTier(newTier);
+  if (!plan) throw new Error(`Plan not found for tier: ${newTier}`);
+
+  const subscription = await stripe.subscriptions.retrieve(stripeSubscriptionId);
+  const currentPriceAmount = subscription.items.data[0].price.unit_amount || 0;
+  
+  const newPrice = parseFloat(billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice);
+  const currentPrice = currentPriceAmount / 100;
+  
+  // Calculate proration based on remaining time in billing period
+  const now = Math.floor(Date.now() / 1000);
+  const periodEnd = (subscription as any).current_period_end || now;
+  const periodStart = (subscription as any).current_period_start || now;
+  const totalPeriod = periodEnd - periodStart;
+  const remainingPeriod = Math.max(0, periodEnd - now);
+  const remainingRatio = totalPeriod > 0 ? remainingPeriod / totalPeriod : 0;
+  
+  // Proration: credit for unused current plan + charge for new plan's remaining period
+  const currentCredit = currentPrice * remainingRatio;
+  const newCharge = newPrice * remainingRatio;
+  const prorationAmount = Math.max(0, newCharge - currentCredit);
+  
+  return {
+    prorationAmount,
+    newPrice,
+    currentPrice,
+    isUpgrade: newPrice > currentPrice,
+  };
 }

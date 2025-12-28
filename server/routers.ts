@@ -10,7 +10,7 @@ import { createCheckoutSession, stripe } from "./stripe";
 import { users as usersTable } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
 import { calculateTier, getTierConfig, getNextTier, getReferralsToNextTier, getTierProgress, getAllTierBenefits, TierName } from "../shared/tiers";
-import { createSubscriptionCheckoutSession, createCustomerPortalSession, cancelSubscription } from "./subscriptionStripe";
+import { createSubscriptionCheckoutSession, createCustomerPortalSession, cancelSubscription, updateSubscriptionTier, previewSubscriptionChange } from "./subscriptionStripe";
 import { SUBSCRIPTION_TIERS } from "../shared/subscriptionTiers";
 import { sendEmailNotification, getTradingViewAccessGrantedEmail } from "./emailNotification";
 
@@ -717,6 +717,74 @@ export const appRouter = router({
     // Admin: Get subscription stats
     adminGetStats: adminProcedure.query(async () => {
       return db.getSubscriptionStats();
+    }),
+
+    // Preview subscription tier change
+    previewChange: protectedProcedure
+      .input(z.object({
+        newTier: z.enum(['tier1', 'tier2', 'tier3', 'tier4']),
+        billingCycle: z.enum(['monthly', 'yearly']),
+      }))
+      .query(async ({ ctx, input }) => {
+        const subscription = await db.getUserSubscription(ctx.user.id);
+        if (!subscription || !subscription.stripeSubscriptionId) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'No active subscription found' });
+        }
+        
+        if (subscription.tier === input.newTier) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Already on this tier' });
+        }
+
+        const preview = await previewSubscriptionChange(
+          subscription.stripeSubscriptionId,
+          input.newTier,
+          input.billingCycle
+        );
+
+        return preview;
+      }),
+
+    // Change subscription tier (upgrade/downgrade)
+    changeTier: protectedProcedure
+      .input(z.object({
+        newTier: z.enum(['tier1', 'tier2', 'tier3', 'tier4']),
+        billingCycle: z.enum(['monthly', 'yearly']),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const subscription = await db.getUserSubscription(ctx.user.id);
+        if (!subscription || !subscription.stripeSubscriptionId) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'No active subscription found' });
+        }
+        
+        if (subscription.tier === input.newTier) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Already on this tier' });
+        }
+
+        // Update in Stripe with proration
+        const result = await updateSubscriptionTier(
+          subscription.stripeSubscriptionId,
+          input.newTier,
+          input.billingCycle
+        );
+
+        // Update local database
+        const newPlan = await db.getSubscriptionPlanByTier(input.newTier);
+        if (newPlan) {
+          await db.updateUserSubscription(subscription.id, {
+            tier: input.newTier,
+            planId: newPlan.id,
+            billingCycle: input.billingCycle,
+          });
+        }
+
+        return result;
+      }),
+
+    // Admin: Trigger renewal reminders manually
+    adminTriggerRenewalReminders: adminProcedure.mutation(async () => {
+      const { sendRenewalReminders } = await import('./renewalReminders');
+      const result = await sendRenewalReminders();
+      return result;
     }),
 
     // Admin: Send TradingView access granted email

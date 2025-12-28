@@ -1070,3 +1070,49 @@ export async function getSubscriptionStats() {
   
   return stats;
 }
+
+
+// Get subscriptions that need renewal reminders (3-7 days before renewal)
+export async function getSubscriptionsDueForRenewalReminder(daysBeforeRenewal: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const now = new Date();
+  const targetDate = new Date(now);
+  targetDate.setDate(targetDate.getDate() + daysBeforeRenewal);
+  
+  // Get subscriptions that renew on the target date (within the same day)
+  const startOfDay = new Date(targetDate);
+  startOfDay.setHours(0, 0, 0, 0);
+  const endOfDay = new Date(targetDate);
+  endOfDay.setHours(23, 59, 59, 999);
+  
+  const subscribers = await db
+    .select({
+      subscriptionId: userSubscriptions.id,
+      userId: userSubscriptions.userId,
+      tier: userSubscriptions.tier,
+      billingCycle: userSubscriptions.billingCycle,
+      currentPeriodEnd: userSubscriptions.currentPeriodEnd,
+      userName: users.name,
+      userEmail: users.email,
+    })
+    .from(userSubscriptions)
+    .innerJoin(users, eq(userSubscriptions.userId, users.id))
+    .where(
+      and(
+        eq(userSubscriptions.status, 'active'),
+        eq(userSubscriptions.cancelAtPeriodEnd, false),
+        gt(userSubscriptions.currentPeriodEnd, startOfDay),
+        sql`${userSubscriptions.currentPeriodEnd} <= ${endOfDay}`
+      )
+    );
+  
+  return subscribers;
+}
+
+// Mark that a renewal reminder was sent (to avoid duplicates)
+export async function markRenewalReminderSent(subscriptionId: number, daysBeforeRenewal: number) {
+  // For now, we'll just log this. In production, you might want to track this in a separate table
+  console.log(`[Renewal Reminder] Marked reminder sent for subscription ${subscriptionId} (${daysBeforeRenewal} days before)`);
+}

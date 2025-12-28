@@ -199,3 +199,18 @@
 - [x] Send email when TradingView access is granted
 - [x] Send email when subscription is cancelled
 - [x] Send email when payment fails
+
+
+## Bug Fixes
+- [ ] Fix "Product not found" error on /products page
+
+
+## Subscription Enhancements
+- [x] Implement subscription upgrade/downgrade with Stripe prorated billing
+- [x] Add upgrade/downgrade endpoints (previewChange, changeTier)
+- [x] Clarify one-time purchase grants source code access
+- [x] Clarify subscription grants TradingView invite-only access
+- [x] Update product detail page with clear access type explanations
+- [x] Add subscription renewal reminder emails (3-7 days before renewal)
+- [x] Create renewal reminder job (7, 3, 1 day reminders)
+- [x] Add admin endpoint to trigger renewal reminders manually

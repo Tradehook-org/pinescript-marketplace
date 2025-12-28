@@ -277,6 +277,89 @@ export function getPaymentFailedEmail(params: {
   };
 }
 
+export function getRenewalReminderEmail(params: {
+  userName: string;
+  tier: string;
+  billingCycle: string;
+  renewalDate: Date;
+  daysUntilRenewal: number;
+}): { subject: string; html: string } {
+  const tierName = TIER_NAMES[params.tier] || params.tier;
+  const price = TIER_PRICES[params.tier]?.[params.billingCycle as 'monthly' | 'yearly'] || 0;
+  
+  return {
+    subject: `Subscription Renewal Reminder - ${daysUntilRenewalText(params.daysUntilRenewal)}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <div style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); padding: 30px; border-radius: 10px 10px 0 0;">
+          <h1 style="color: white; margin: 0; font-size: 24px;">🔔 Subscription Renewal Reminder</h1>
+        </div>
+        
+        <div style="background: #f8fafc; padding: 30px; border: 1px solid #e2e8f0; border-top: none;">
+          <p style="font-size: 16px; color: #334155;">Hi ${params.userName},</p>
+          
+          <p style="font-size: 16px; color: #334155;">
+            This is a friendly reminder that your <strong>${tierName}</strong> subscription 
+            will renew in <strong>${params.daysUntilRenewal} day${params.daysUntilRenewal === 1 ? '' : 's'}</strong>.
+          </p>
+          
+          <div style="background: #ede9fe; border: 1px solid #8b5cf6; border-radius: 8px; padding: 20px; margin: 20px 0;">
+            <h3 style="margin: 0 0 15px 0; color: #5b21b6;">Renewal Details</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr>
+                <td style="padding: 8px 0; color: #7c3aed;">Plan:</td>
+                <td style="padding: 8px 0; color: #5b21b6; font-weight: bold;">${tierName}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; color: #7c3aed;">Renewal Date:</td>
+                <td style="padding: 8px 0; color: #5b21b6;">${params.renewalDate.toLocaleDateString('en-US', { 
+                  weekday: 'long', 
+                  year: 'numeric', 
+                  month: 'long', 
+                  day: 'numeric' 
+                })}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; color: #7c3aed;">Amount:</td>
+                <td style="padding: 8px 0; color: #5b21b6; font-weight: bold;">$${price}</td>
+              </tr>
+            </table>
+          </div>
+          
+          <p style="font-size: 16px; color: #334155;">
+            Your payment method on file will be charged automatically. Make sure your payment 
+            information is up to date to avoid any interruption in service.
+          </p>
+          
+          <div style="background: #f1f5f9; border-radius: 8px; padding: 15px; margin: 20px 0;">
+            <p style="color: #475569; margin: 0; font-size: 14px;">
+              <strong>Need to make changes?</strong> You can update your payment method, 
+              change your plan, or cancel your subscription from your account settings.
+            </p>
+          </div>
+          
+          <p style="font-size: 14px; color: #64748b; margin-top: 30px;">
+            Thank you for being a valued subscriber!<br>
+            The PineScript Market Team
+          </p>
+        </div>
+        
+        <div style="background: #1e293b; padding: 20px; border-radius: 0 0 10px 10px; text-align: center;">
+          <p style="color: #94a3b8; margin: 0; font-size: 12px;">
+            © ${new Date().getFullYear()} PineScript Market. All rights reserved.
+          </p>
+        </div>
+      </div>
+    `,
+  };
+}
+
+function daysUntilRenewalText(days: number): string {
+  if (days === 1) return 'Tomorrow';
+  if (days <= 3) return `In ${days} Days`;
+  return `In ${days} Days`;
+}
+
 /**
  * Send email notification to user
  * Uses the Manus Forge API for email delivery

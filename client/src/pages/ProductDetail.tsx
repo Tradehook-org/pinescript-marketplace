@@ -350,15 +350,34 @@ export default function ProductDetail() {
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
-                {hasAccess ? (
-                  <>
-                    <div className="flex items-center gap-2 text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded-lg">
-                      <Check className="w-5 h-5" />
-                      <span className="font-medium">Included in your subscription</span>
-                    </div>
-                    <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg space-y-3">
-                      <h4 className="font-semibold text-blue-800 dark:text-blue-200">How to Access</h4>
-                      <p className="text-sm text-blue-700 dark:text-blue-300">
+                {/* Subscription Access Section */}
+                <div className="space-y-4">
+                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <h4 className="font-semibold text-blue-800 dark:text-blue-200 flex items-center gap-2 mb-2">
+                      <Crown className="w-4 h-4" />
+                      Subscription Access
+                    </h4>
+                    <p className="text-sm text-blue-700 dark:text-blue-300 mb-3">
+                      Get access to this indicator/strategy on TradingView through our invite-only system. Your TradingView account will be granted access.
+                    </p>
+                    {hasAccess ? (
+                      <div className="flex items-center gap-2 text-green-600 bg-green-100 dark:bg-green-900 p-2 rounded">
+                        <Check className="w-4 h-4" />
+                        <span className="text-sm font-medium">Included in your subscription</span>
+                      </div>
+                    ) : (
+                      <Link href="/pricing" className="block">
+                        <Button className="w-full" size="sm">
+                          {subscription ? "Upgrade Plan" : "View Plans"}
+                        </Button>
+                      </Link>
+                    )}
+                  </div>
+
+                  {hasAccess && (
+                    <div className="bg-green-50 dark:bg-green-950 p-4 rounded-lg space-y-3">
+                      <h4 className="font-semibold text-green-800 dark:text-green-200">How to Access</h4>
+                      <p className="text-sm text-green-700 dark:text-green-300">
                         This algorithm has been granted to your TradingView account. Open TradingView and search for "{product.name}" in your indicators.
                       </p>
                       <Button 
@@ -370,28 +389,72 @@ export default function ProductDetail() {
                         Open TradingView
                       </Button>
                     </div>
-                    <p className="text-xs text-muted-foreground text-center">
-                      Access is managed through your TradingView username. Make sure your profile is up to date.
+                  )}
+                </div>
+
+                <Separator />
+
+                {/* One-Time Purchase Section */}
+                <div className="space-y-4">
+                  <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950 dark:to-orange-950 p-4 rounded-lg border border-amber-200 dark:border-amber-800">
+                    <h4 className="font-semibold text-amber-800 dark:text-amber-200 flex items-center gap-2 mb-2">
+                      <DollarSign className="w-4 h-4" />
+                      One-Time Purchase
+                    </h4>
+                    <p className="text-sm text-amber-700 dark:text-amber-300 mb-3">
+                      Own the complete Pine Script source code forever. Modify, customize, and use it on your own TradingView account.
                     </p>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex items-center gap-2 text-amber-600 bg-amber-50 dark:bg-amber-950 p-3 rounded-lg">
-                      <Lock className="w-5 h-5" />
-                      <span className="font-medium">
-                        {subscription 
-                          ? `Upgrade to ${TIER_NAMES[productTier]} to access`
-                          : "Subscribe to access this algorithm"}
-                      </span>
+                    <div className="text-2xl font-bold text-amber-900 dark:text-amber-100 mb-3">
+                      ${parseFloat(product.price).toLocaleString()}
                     </div>
-                    <Link href="/pricing" className="block">
-                      <Button className="w-full" size="lg">
-                        <Crown className="w-4 h-4 mr-2" />
-                        {subscription ? "Upgrade Plan" : "View Subscription Plans"}
+                    {subscription ? (
+                      <Button 
+                        className="w-full bg-amber-600 hover:bg-amber-700" 
+                        size="sm"
+                        onClick={() => {
+                          const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+                          if (!cart.includes(product.id)) {
+                            cart.push(product.id);
+                            localStorage.setItem("cart", JSON.stringify(cart));
+                            window.dispatchEvent(new Event('cartUpdated'));
+                            toast.success("Added to cart!");
+                          } else {
+                            toast.info("Already in cart");
+                          }
+                        }}
+                      >
+                        Buy Source Code
                       </Button>
-                    </Link>
-                  </>
-                )}
+                    ) : (
+                      <div className="text-xs text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900 p-2 rounded">
+                        <Lock className="w-3 h-3 inline mr-1" />
+                        Subscribe to any tier to unlock one-time purchases
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="bg-slate-50 dark:bg-slate-900 p-3 rounded-lg text-xs space-y-2">
+                    <p className="font-medium text-slate-700 dark:text-slate-300">What you get with source code:</p>
+                    <ul className="text-slate-600 dark:text-slate-400 space-y-1">
+                      <li className="flex items-start gap-1">
+                        <Check className="w-3 h-3 mt-0.5 text-green-500 flex-shrink-0" />
+                        Complete Pine Script v5 source code
+                      </li>
+                      <li className="flex items-start gap-1">
+                        <Check className="w-3 h-3 mt-0.5 text-green-500 flex-shrink-0" />
+                        Lifetime ownership - no recurring fees
+                      </li>
+                      <li className="flex items-start gap-1">
+                        <Check className="w-3 h-3 mt-0.5 text-green-500 flex-shrink-0" />
+                        Full customization rights
+                      </li>
+                      <li className="flex items-start gap-1">
+                        <Check className="w-3 h-3 mt-0.5 text-green-500 flex-shrink-0" />
+                        Use on your own TradingView account
+                      </li>
+                    </ul>
+                  </div>
+                </div>
 
                 <Separator />
 
@@ -401,8 +464,12 @@ export default function ProductDetail() {
                     <span className="font-medium">TradingView</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Access Method</span>
+                    <span className="text-muted-foreground">Subscription Access</span>
                     <span className="font-medium">TradingView Invite</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">One-Time Purchase</span>
+                    <span className="font-medium">Source Code</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">License</span>
