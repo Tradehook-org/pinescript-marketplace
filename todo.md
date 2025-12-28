@@ -214,3 +214,12 @@
 - [x] Add subscription renewal reminder emails (3-7 days before renewal)
 - [x] Create renewal reminder job (7, 3, 1 day reminders)
 - [x] Add admin endpoint to trigger renewal reminders manually
+
+
+## Subscription Management UI & Automation
+- [x] Set up daily scheduled task for renewal reminder emails (9 AM daily)
+- [x] Create subscription management page
+- [x] Add upgrade/downgrade tier selection UI
+- [x] Show prorated pricing preview before confirming changes
+- [x] Add billing cycle change option (monthly/yearly tabs)
+- [x] Display current subscription details and history
