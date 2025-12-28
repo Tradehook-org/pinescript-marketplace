@@ -291,3 +291,7 @@
 ## Homepage Improvements
 - [x] Add featured algorithm carousel with top performers
 - [x] Highlight algorithms with their chart previews
+
+
+## Tier Adjustments
+- [x] Update VMAlgo to Tier 1 (Pattern-Based) with $750 price
