@@ -1,4 +1,4 @@
-import { eq, and, desc, sql, inArray, gt } from "drizzle-orm";
+import { eq, desc, asc, sql, gte, lte, inArray, ne, or, and, gt } from "drizzle-orm";
 import { calculateTier, getTierConfig, TierName } from "../shared/tiers";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward, wishlists, Wishlist, InsertWishlist, subscriptionPlans, SubscriptionPlan, InsertSubscriptionPlan, userSubscriptions, UserSubscription, InsertUserSubscription } from "../drizzle/schema";
@@ -925,4 +925,136 @@ export async function getAccessibleProductsForUser(userId: number) {
     const productTierNum = parseInt((p.subscriptionTier || 'tier1').replace('tier', ''));
     return productTierNum <= userTierNum;
   });
+}
+
+
+// TradingView username management
+export async function updateTradingViewUsername(userId: number, tradingViewUsername: string) {
+  const db = await getDb();
+  if (!db) return;
+  
+  await db.update(users)
+    .set({ tradingViewUsername })
+    .where(eq(users.id, userId));
+}
+
+export async function getUserTradingViewUsername(userId: number): Promise<string | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db
+    .select({ tradingViewUsername: users.tradingViewUsername })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  
+  return result[0]?.tradingViewUsername || null;
+}
+
+// Admin subscription management
+export async function getAllSubscribersWithDetails() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const subscribers = await db
+    .select({
+      subscriptionId: userSubscriptions.id,
+      userId: userSubscriptions.userId,
+      tier: userSubscriptions.tier,
+      billingCycle: userSubscriptions.billingCycle,
+      status: userSubscriptions.status,
+      currentPeriodStart: userSubscriptions.currentPeriodStart,
+      currentPeriodEnd: userSubscriptions.currentPeriodEnd,
+      cancelAtPeriodEnd: userSubscriptions.cancelAtPeriodEnd,
+      subscriptionCreatedAt: userSubscriptions.createdAt,
+      userName: users.name,
+      userEmail: users.email,
+      tradingViewUsername: users.tradingViewUsername,
+      planName: subscriptionPlans.name,
+      monthlyPrice: subscriptionPlans.monthlyPrice,
+      yearlyPrice: subscriptionPlans.yearlyPrice,
+    })
+    .from(userSubscriptions)
+    .innerJoin(users, eq(userSubscriptions.userId, users.id))
+    .innerJoin(subscriptionPlans, eq(userSubscriptions.planId, subscriptionPlans.id))
+    .orderBy(userSubscriptions.status, userSubscriptions.currentPeriodEnd);
+  
+  return subscribers;
+}
+
+export async function getActiveSubscribers() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const subscribers = await db
+    .select({
+      subscriptionId: userSubscriptions.id,
+      userId: userSubscriptions.userId,
+      tier: userSubscriptions.tier,
+      status: userSubscriptions.status,
+      currentPeriodEnd: userSubscriptions.currentPeriodEnd,
+      userName: users.name,
+      userEmail: users.email,
+      tradingViewUsername: users.tradingViewUsername,
+      planName: subscriptionPlans.name,
+    })
+    .from(userSubscriptions)
+    .innerJoin(users, eq(userSubscriptions.userId, users.id))
+    .innerJoin(subscriptionPlans, eq(userSubscriptions.planId, subscriptionPlans.id))
+    .where(eq(userSubscriptions.status, 'active'))
+    .orderBy(userSubscriptions.currentPeriodEnd);
+  
+  return subscribers;
+}
+
+export async function getExpiredOrCancelledSubscribers() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const subscribers = await db
+    .select({
+      subscriptionId: userSubscriptions.id,
+      userId: userSubscriptions.userId,
+      tier: userSubscriptions.tier,
+      status: userSubscriptions.status,
+      currentPeriodEnd: userSubscriptions.currentPeriodEnd,
+      cancelAtPeriodEnd: userSubscriptions.cancelAtPeriodEnd,
+      userName: users.name,
+      userEmail: users.email,
+      tradingViewUsername: users.tradingViewUsername,
+      planName: subscriptionPlans.name,
+    })
+    .from(userSubscriptions)
+    .innerJoin(users, eq(userSubscriptions.userId, users.id))
+    .innerJoin(subscriptionPlans, eq(userSubscriptions.planId, subscriptionPlans.id))
+    .where(
+      or(
+        eq(userSubscriptions.status, 'cancelled'),
+        eq(userSubscriptions.status, 'past_due'),
+        and(
+          eq(userSubscriptions.status, 'active'),
+          eq(userSubscriptions.cancelAtPeriodEnd, true)
+        )
+      )
+    )
+    .orderBy(userSubscriptions.currentPeriodEnd);
+  
+  return subscribers;
+}
+
+export async function getSubscriptionStats() {
+  const db = await getDb();
+  if (!db) return { total: 0, active: 0, cancelled: 0, pastDue: 0, pendingCancellation: 0 };
+  
+  const allSubs = await db.select().from(userSubscriptions);
+  
+  const stats = {
+    total: allSubs.length,
+    active: allSubs.filter(s => s.status === 'active' && !s.cancelAtPeriodEnd).length,
+    cancelled: allSubs.filter(s => s.status === 'cancelled').length,
+    pastDue: allSubs.filter(s => s.status === 'past_due').length,
+    pendingCancellation: allSubs.filter(s => s.status === 'active' && s.cancelAtPeriodEnd).length,
+  };
+  
+  return stats;
 }

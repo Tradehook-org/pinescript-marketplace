@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useRoute, Link } from "wouter";
-import { Loader2, ArrowLeft, Download, ShoppingCart, Check, Star, TrendingUp, TrendingDown, BarChart3, DollarSign, Lock, Crown } from "lucide-react";
+import { Loader2, ArrowLeft, Check, Star, TrendingUp, TrendingDown, BarChart3, DollarSign, Lock, Crown, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 
@@ -31,17 +31,12 @@ export default function ProductDetail() {
   const [, params] = useRoute("/products/:slug");
   const slug = params?.slug || "";
   const { user, isAuthenticated } = useAuth();
-  const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [rating, setRating] = useState(5);
   const [reviewTitle, setReviewTitle] = useState("");
   const [reviewComment, setReviewComment] = useState("");
 
   const { data: product, isLoading } = trpc.products.getBySlug.useQuery({ slug });
-  const { data: isOwned } = trpc.products.checkOwnership.useQuery(
-    { productId: product?.id || 0 },
-    { enabled: isAuthenticated && !!product }
-  );
   
   // Check subscription access
   const { data: subscription } = trpc.subscriptions.getCurrent.useQuery(undefined, {
@@ -61,58 +56,11 @@ export default function ProductDetail() {
     { enabled: !!product }
   );
   
-  const downloadMutation = trpc.products.downloadFile.useMutation();
   const createReviewMutation = trpc.reviews.create.useMutation();
   const utils = trpc.useUtils();
 
-  // Check if user has access via subscription OR ownership
-  const hasAccess = isOwned || canAccessData?.canAccess;
-
-  const handleDownload = async () => {
-    if (!product) return;
-    
-    try {
-      const result = await downloadMutation.mutateAsync({ productId: product.id });
-      
-      const link = document.createElement('a');
-      link.href = result.downloadUrl;
-      link.download = result.fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      
-      toast.success("Download started!");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to download file");
-    }
-  };
-
-  const handleAddToCart = () => {
-    if (!product) return;
-    
-    setIsAddingToCart(true);
-    
-    const existingCart = JSON.parse(localStorage.getItem('cart') || '[]');
-    
-    if (existingCart.some((item: any) => item.id === product.id)) {
-      toast.info("This product is already in your cart");
-      setIsAddingToCart(false);
-      return;
-    }
-    
-    const updatedCart = [...existingCart, {
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      slug: product.slug,
-    }];
-    
-    localStorage.setItem('cart', JSON.stringify(updatedCart));
-    toast.success("Added to cart!");
-    setIsAddingToCart(false);
-    
-    window.dispatchEvent(new Event('cartUpdated'));
-  };
+  // Check if user has access via subscription
+  const hasAccess = canAccessData?.canAccess;
 
   const handleSubmitReview = async () => {
     if (!product) return;
@@ -162,8 +110,6 @@ export default function ProductDetail() {
   }
 
   const productTier = product.subscriptionTier || 'tier1';
-  const tierNum = parseInt(productTier.replace('tier', ''));
-  const userTierNum = subscription ? parseInt(subscription.tier.replace('tier', '')) : 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -348,7 +294,7 @@ export default function ProductDetail() {
                               </div>
                               {review.isVerifiedPurchase && (
                                 <Badge variant="secondary" className="text-xs">
-                                  Verified Purchase
+                                  Verified Subscriber
                                 </Badge>
                               )}
                             </div>
@@ -392,14 +338,14 @@ export default function ProductDetail() {
                 </div>
                 <CardTitle className="text-2xl">
                   {hasAccess ? (
-                    <span className="text-green-600">Access Included</span>
+                    <span className="text-green-600">Access Granted</span>
                   ) : (
                     <span>Requires {TIER_NAMES[productTier]} Plan</span>
                   )}
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
                   {hasAccess 
-                    ? "You have access to this algorithm" 
+                    ? "You have access to this algorithm on TradingView" 
                     : `Subscribe to ${TIER_NAMES[productTier]} or higher to access`}
                 </p>
               </CardHeader>
@@ -408,28 +354,25 @@ export default function ProductDetail() {
                   <>
                     <div className="flex items-center gap-2 text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded-lg">
                       <Check className="w-5 h-5" />
-                      <span className="font-medium">
-                        {isOwned ? "You own this product" : "Included in your subscription"}
-                      </span>
+                      <span className="font-medium">Included in your subscription</span>
                     </div>
-                    <Button 
-                      onClick={handleDownload} 
-                      className="w-full" 
-                      size="lg"
-                      disabled={downloadMutation.isPending}
-                    >
-                      {downloadMutation.isPending ? (
-                        <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          Preparing Download...
-                        </>
-                      ) : (
-                        <>
-                          <Download className="w-4 h-4 mr-2" />
-                          Download File
-                        </>
-                      )}
-                    </Button>
+                    <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg space-y-3">
+                      <h4 className="font-semibold text-blue-800 dark:text-blue-200">How to Access</h4>
+                      <p className="text-sm text-blue-700 dark:text-blue-300">
+                        This algorithm has been granted to your TradingView account. Open TradingView and search for "{product.name}" in your indicators.
+                      </p>
+                      <Button 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => window.open('https://www.tradingview.com/chart/', '_blank')}
+                      >
+                        <ExternalLink className="w-4 h-4 mr-2" />
+                        Open TradingView
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground text-center">
+                      Access is managed through your TradingView username. Make sure your profile is up to date.
+                    </p>
                   </>
                 ) : (
                   <>
@@ -447,43 +390,6 @@ export default function ProductDetail() {
                         {subscription ? "Upgrade Plan" : "View Subscription Plans"}
                       </Button>
                     </Link>
-                    
-                    {/* Still allow one-time purchase as an option */}
-                    <div className="relative">
-                      <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t" />
-                      </div>
-                      <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-background px-2 text-muted-foreground">
-                          Or buy individually
-                        </span>
-                      </div>
-                    </div>
-                    
-                    <div className="text-center">
-                      <div className="text-2xl font-bold">${product.price}</div>
-                      <p className="text-sm text-muted-foreground">One-time purchase</p>
-                    </div>
-                    
-                    <Button 
-                      onClick={handleAddToCart} 
-                      variant="outline"
-                      className="w-full" 
-                      size="lg"
-                      disabled={isAddingToCart}
-                    >
-                      {isAddingToCart ? (
-                        <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          Adding...
-                        </>
-                      ) : (
-                        <>
-                          <ShoppingCart className="w-4 h-4 mr-2" />
-                          Add to Cart
-                        </>
-                      )}
-                    </Button>
                   </>
                 )}
 
@@ -491,16 +397,12 @@ export default function ProductDetail() {
 
                 <div className="space-y-3 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Format</span>
-                    <span className="font-medium">Pine Script (.pine)</span>
-                  </div>
-                  <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Platform</span>
                     <span className="font-medium">TradingView</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Delivery</span>
-                    <span className="font-medium">Instant Download</span>
+                    <span className="text-muted-foreground">Access Method</span>
+                    <span className="font-medium">TradingView Invite</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">License</span>

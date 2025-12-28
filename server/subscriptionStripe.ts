@@ -1,12 +1,21 @@
 import Stripe from "stripe";
 import { ENV } from "./_core/env";
+import { notifyOwner } from "./_core/notification";
 import { 
   getSubscriptionPlanByTier, 
   createUserSubscription, 
   updateUserSubscription,
   getUserSubscriptionByStripeId,
-  getUserByOpenId
+  getUserByOpenId,
+  getUserTradingViewUsername
 } from "./db";
+
+const TIER_NAMES: Record<string, string> = {
+  tier1: 'Pattern-Based',
+  tier2: 'Technical Indicator',
+  tier3: 'Advanced Scalping',
+  tier4: 'Specialty Suite',
+};
 
 const stripe = new Stripe(ENV.stripeSecretKey || "");
 
@@ -131,6 +140,18 @@ export async function handleSubscriptionWebhook(
             currentPeriodStart: new Date((subscription.current_period_start || Date.now() / 1000) * 1000),
             currentPeriodEnd: new Date((subscription.current_period_end || Date.now() / 1000) * 1000),
           });
+          
+          // Notify owner of new subscription
+          const tradingViewUsername = await getUserTradingViewUsername(userId);
+          const customerEmail = session.customer_email || session.customer_details?.email || 'Unknown';
+          await notifyOwner({
+            title: `🎉 New Subscription: ${TIER_NAMES[tier] || tier}`,
+            content: `A new subscriber has joined!\n\n` +
+              `**Plan:** ${TIER_NAMES[tier] || tier} (${billingCycle})\n` +
+              `**Email:** ${customerEmail}\n` +
+              `**TradingView Username:** ${tradingViewUsername || 'Not set yet'}\n\n` +
+              `${tradingViewUsername ? `Please grant TradingView access to: ${tradingViewUsername}` : 'The user has not set their TradingView username yet. They will need to set it in their profile.'}`
+          });
         }
       }
       break;
@@ -162,6 +183,16 @@ export async function handleSubscriptionWebhook(
         await updateUserSubscription(existingSub.id, {
           status: 'cancelled',
         });
+        
+        // Notify owner of cancelled subscription
+        const tradingViewUsername = await getUserTradingViewUsername(existingSub.userId);
+        await notifyOwner({
+          title: `❌ Subscription Cancelled: ${TIER_NAMES[existingSub.tier] || existingSub.tier}`,
+          content: `A subscription has been cancelled.\n\n` +
+            `**Plan:** ${TIER_NAMES[existingSub.tier] || existingSub.tier}\n` +
+            `**TradingView Username:** ${tradingViewUsername || 'Not set'}\n\n` +
+            `${tradingViewUsername ? `Please remove TradingView access for: ${tradingViewUsername}` : 'No TradingView username was set for this user.'}`
+        });
       }
       break;
     }
@@ -173,6 +204,16 @@ export async function handleSubscriptionWebhook(
         if (existingSub) {
           await updateUserSubscription(existingSub.id, {
             status: 'past_due',
+          });
+          
+          // Notify owner of payment failure
+          const tradingViewUsername = await getUserTradingViewUsername(existingSub.userId);
+          await notifyOwner({
+            title: `⚠️ Payment Failed: ${TIER_NAMES[existingSub.tier] || existingSub.tier}`,
+            content: `A subscription payment has failed.\n\n` +
+              `**Plan:** ${TIER_NAMES[existingSub.tier] || existingSub.tier}\n` +
+              `**TradingView Username:** ${tradingViewUsername || 'Not set'}\n\n` +
+              `The subscription is now past due. Consider reaching out to the customer or monitoring for resolution.`
           });
         }
       }

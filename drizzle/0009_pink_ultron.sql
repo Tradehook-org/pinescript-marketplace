@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `tradingViewUsername` varchar(100);

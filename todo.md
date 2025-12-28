@@ -172,3 +172,16 @@
 - [x] Remove Bundles page
 - [x] Remove Manage Bundles admin page
 - [x] Clean up bundle-related routes from App.tsx
+
+
+## TradingView Access Management
+- [x] Add TradingView username field to user profile
+- [x] Create UI for users to enter their TradingView username
+- [x] Remove download buttons from product detail pages
+- [x] Remove download functionality from backend
+- [x] Create admin subscription dashboard showing all subscribers
+- [x] Display active vs expired/cancelled subscriptions
+- [x] Show TradingView usernames for each subscriber
+- [x] Add notification system for subscription status changes
+- [x] Notify admin when new subscription is created
+- [x] Notify admin when subscription is cancelled or expires

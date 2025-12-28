@@ -56,31 +56,6 @@ export const appRouter = router({
         return db.hasUserPurchasedProduct(ctx.user.id, input.productId);
       }),
 
-    downloadFile: protectedProcedure
-      .input(z.object({ productId: z.number() }))
-      .mutation(async ({ ctx, input }) => {
-        // Check if user has purchased OR has subscription access
-        const hasPurchased = await db.hasUserPurchasedProduct(ctx.user.id, input.productId);
-        const hasSubscriptionAccess = await db.canUserAccessAlgorithm(ctx.user.id, input.productId);
-        
-        if (!hasPurchased && !hasSubscriptionAccess) {
-          throw new TRPCError({ code: 'FORBIDDEN', message: 'You must purchase this product or have an active subscription' });
-        }
-
-        const product = await db.getProductById(input.productId);
-        if (!product) {
-          throw new TRPCError({ code: 'NOT_FOUND', message: 'Product not found' });
-        }
-
-        // Generate presigned download URL
-        const { url } = await storageGet(product.fileKey);
-        
-        return {
-          downloadUrl: url,
-          fileName: product.fileName,
-        };
-      }),
-
     // Admin endpoints
     update: adminProcedure
       .input(z.object({
@@ -722,6 +697,42 @@ export const appRouter = router({
     getAccessibleProducts: protectedProcedure.query(async ({ ctx }) => {
       return db.getAccessibleProductsForUser(ctx.user.id);
     }),
+
+    // Admin: Get all subscribers with details
+    adminGetAllSubscribers: adminProcedure.query(async () => {
+      return db.getAllSubscribersWithDetails();
+    }),
+
+    // Admin: Get active subscribers
+    adminGetActiveSubscribers: adminProcedure.query(async () => {
+      return db.getActiveSubscribers();
+    }),
+
+    // Admin: Get expired/cancelled subscribers
+    adminGetExpiredSubscribers: adminProcedure.query(async () => {
+      return db.getExpiredOrCancelledSubscribers();
+    }),
+
+    // Admin: Get subscription stats
+    adminGetStats: adminProcedure.query(async () => {
+      return db.getSubscriptionStats();
+    }),
+  }),
+
+  // User profile management
+  profile: router({
+    // Get user's TradingView username
+    getTradingViewUsername: protectedProcedure.query(async ({ ctx }) => {
+      return { tradingViewUsername: await db.getUserTradingViewUsername(ctx.user.id) };
+    }),
+
+    // Update user's TradingView username
+    updateTradingViewUsername: protectedProcedure
+      .input(z.object({ tradingViewUsername: z.string().min(1).max(100) }))
+      .mutation(async ({ ctx, input }) => {
+        await db.updateTradingViewUsername(ctx.user.id, input.tradingViewUsername);
+        return { success: true };
+      }),
   }),
 });
 

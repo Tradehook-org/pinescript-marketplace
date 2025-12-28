@@ -18,6 +18,7 @@ import Success from "./pages/Success";
 import Orders from "./pages/Orders";
 import AdminProducts from "./pages/AdminProducts";
 import AdminCoupons from "./pages/AdminCoupons";
+import AdminSubscriptions from "./pages/AdminSubscriptions";
 import Referrals from "./pages/Referrals";
 import FAQ from "./pages/FAQ";
 import Wishlist from "./pages/Wishlist";
@@ -27,6 +28,7 @@ import Pricing from "./pages/Pricing";
 import Subscription from "./pages/Subscription";
 import SubscriptionSuccess from "./pages/SubscriptionSuccess";
 import NotFound from "./pages/NotFound";
+import Profile from "./pages/Profile";
 
 function Navigation() {
   const [, setLocation] = useLocation();
@@ -134,6 +136,11 @@ function Navigation() {
                       Coupons
                     </span>
                   </Link>
+                  <Link href="/admin/subscriptions">
+                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
+                      Subscribers
+                    </span>
+                  </Link>
                 </>
               )}
             </div>
@@ -153,9 +160,11 @@ function Navigation() {
 
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" title={user?.name || 'User'}>
-                  <User className="w-5 h-5" />
-                </Button>
+                <Link href="/profile">
+                  <Button variant="ghost" size="icon" title={user?.name || 'User'}>
+                    <User className="w-5 h-5" />
+                  </Button>
+                </Link>
                 <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout">
                   <LogOut className="w-5 h-5" />
                 </Button>
@@ -195,6 +204,8 @@ function Router() {
         <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/admin/products" component={AdminProducts} />
         <Route path="/admin/coupons" component={AdminCoupons} />
+        <Route path="/admin/subscriptions" component={AdminSubscriptions} />
+        <Route path="/profile" component={Profile} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
