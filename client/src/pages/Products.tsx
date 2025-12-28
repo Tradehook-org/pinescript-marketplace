@@ -413,12 +413,130 @@ export default function Products() {
               </div>
               <div>
                 <div className="text-4xl mb-3">⚡</div>
-                <h3 className="font-semibold mb-2">Instant Delivery</h3>
+                <h3 className="font-semibold mb-2">TradingView Access</h3>
                 <p className="text-sm text-muted-foreground">
-                  Download immediately after purchase and start trading
+                  Get instant invite-only access to indicators on TradingView
                 </p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="py-20 bg-gradient-to-b from-background to-muted/20">
+        <div className="container">
+          <div className="text-center mb-12">
+            <Badge variant="secondary" className="mb-4">Testimonials</Badge>
+            <h2 className="text-3xl font-bold mb-4">Trusted by Traders Worldwide</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Join hundreds of traders who have improved their strategies with our professional Pine Script algorithms
+            </p>
+          </div>
+
+          {/* Stats Row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
+            <div className="text-center p-6 bg-card rounded-xl border">
+              <div className="text-4xl font-bold text-primary mb-1">500+</div>
+              <div className="text-sm text-muted-foreground">Active Traders</div>
+            </div>
+            <div className="text-center p-6 bg-card rounded-xl border">
+              <div className="text-4xl font-bold text-primary mb-1">28</div>
+              <div className="text-sm text-muted-foreground">Algorithms</div>
+            </div>
+            <div className="text-center p-6 bg-card rounded-xl border">
+              <div className="text-4xl font-bold text-primary mb-1">4.8</div>
+              <div className="text-sm text-muted-foreground flex items-center justify-center gap-1">
+                <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                Avg Rating
+              </div>
+            </div>
+            <div className="text-center p-6 bg-card rounded-xl border">
+              <div className="text-4xl font-bold text-primary mb-1">24/7</div>
+              <div className="text-sm text-muted-foreground">TradingView Access</div>
+            </div>
+          </div>
+
+          {/* Testimonial Cards */}
+          <div className="grid md:grid-cols-3 gap-8">
+            {/* Testimonial 1 */}
+            <Card className="bg-card border-2 hover:border-primary/50 transition-colors">
+              <CardContent className="pt-6">
+                <div className="flex items-center gap-1 mb-4">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star key={star} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                  ))}
+                </div>
+                <p className="text-muted-foreground mb-6 italic">
+                  "The NRBOAlgo completely transformed my trading approach. The pattern recognition is incredibly accurate, and I've seen consistent results since subscribing. Worth every penny!"
+                </p>
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                    MK
+                  </div>
+                  <div>
+                    <div className="font-semibold">Michael K.</div>
+                    <div className="text-sm text-muted-foreground">Day Trader • Tier 3 Subscriber</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Testimonial 2 */}
+            <Card className="bg-card border-2 hover:border-primary/50 transition-colors">
+              <CardContent className="pt-6">
+                <div className="flex items-center gap-1 mb-4">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star key={star} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                  ))}
+                </div>
+                <p className="text-muted-foreground mb-6 italic">
+                  "I've tried many indicators over the years, but the Advanced Scalping suite is on another level. The HFTAlgo catches moves I would have missed. Highly recommend the Tier 3 subscription."
+                </p>
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold">
+                    SL
+                  </div>
+                  <div>
+                    <div className="font-semibold">Sarah L.</div>
+                    <div className="text-sm text-muted-foreground">Swing Trader • Tier 4 Subscriber</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Testimonial 3 */}
+            <Card className="bg-card border-2 hover:border-primary/50 transition-colors">
+              <CardContent className="pt-6">
+                <div className="flex items-center gap-1 mb-4">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star key={star} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                  ))}
+                </div>
+                <p className="text-muted-foreground mb-6 italic">
+                  "Started with Tier 1 to test the waters and upgraded to Tier 2 within a week. The technical indicators are precise and the TradingView integration is seamless. Great value!"
+                </p>
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white font-bold">
+                    JR
+                  </div>
+                  <div>
+                    <div className="font-semibold">James R.</div>
+                    <div className="text-sm text-muted-foreground">Position Trader • Tier 2 Subscriber</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* CTA */}
+          <div className="text-center mt-12">
+            <Link href="/pricing">
+              <Button size="lg" className="gap-2">
+                <TrendingUp className="h-5 w-5" />
+                Start Your Trading Journey
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
