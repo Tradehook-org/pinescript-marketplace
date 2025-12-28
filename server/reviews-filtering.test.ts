@@ -154,7 +154,7 @@ describe("Product Filtering and Sorting", () => {
       
       expect(minPrice).toBeGreaterThan(0);
       expect(maxPrice).toBeGreaterThan(minPrice);
-      expect(maxPrice).toBeLessThan(400); // Should be under $400
+      expect(maxPrice).toBeLessThan(4000); // Should be under $4000 (tier pricing: $750-$3000)
     });
   });
 

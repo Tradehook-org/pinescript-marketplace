@@ -12,6 +12,7 @@ import { eq } from "drizzle-orm";
 import { calculateTier, getTierConfig, getNextTier, getReferralsToNextTier, getTierProgress, getAllTierBenefits, TierName } from "../shared/tiers";
 import { createSubscriptionCheckoutSession, createCustomerPortalSession, cancelSubscription } from "./subscriptionStripe";
 import { SUBSCRIPTION_TIERS } from "../shared/subscriptionTiers";
+import { sendEmailNotification, getTradingViewAccessGrantedEmail } from "./emailNotification";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -717,6 +718,46 @@ export const appRouter = router({
     adminGetStats: adminProcedure.query(async () => {
       return db.getSubscriptionStats();
     }),
+
+    // Admin: Send TradingView access granted email
+    adminSendAccessGrantedEmail: adminProcedure
+      .input(z.object({ 
+        userId: z.number(),
+        tier: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const user = await db.getUserById(input.userId);
+        if (!user) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'User not found' });
+        }
+        
+        const tradingViewUsername = await db.getUserTradingViewUsername(input.userId);
+        if (!tradingViewUsername) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'User has not set TradingView username' });
+        }
+        
+        if (!user.email) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'User has no email address' });
+        }
+        
+        const emailContent = getTradingViewAccessGrantedEmail({
+          userName: user.name || 'Subscriber',
+          tier: input.tier,
+          tradingViewUsername,
+        });
+        
+        const success = await sendEmailNotification({
+          to: user.email,
+          subject: emailContent.subject,
+          html: emailContent.html,
+        });
+        
+        if (!success) {
+          throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to send email' });
+        }
+        
+        return { success: true };
+      }),
   }),
 
   // User profile management

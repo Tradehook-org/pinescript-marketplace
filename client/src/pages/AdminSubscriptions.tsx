@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
 import { 
   Loader2, ArrowLeft, Users, UserCheck, UserX, AlertTriangle, 
-  Crown, Copy, ExternalLink, Search, RefreshCw
+  Crown, Copy, ExternalLink, Search, RefreshCw, Mail, Check
 } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -35,6 +35,15 @@ export default function AdminSubscriptions() {
   const { data: activeSubscribers, isLoading: activeLoading, refetch: refetchActive } = trpc.subscriptions.adminGetActiveSubscribers.useQuery();
   const { data: expiredSubscribers, isLoading: expiredLoading, refetch: refetchExpired } = trpc.subscriptions.adminGetExpiredSubscribers.useQuery();
   const { data: allSubscribers, isLoading: allLoading, refetch: refetchAll } = trpc.subscriptions.adminGetAllSubscribers.useQuery();
+  
+  const sendAccessEmail = trpc.subscriptions.adminSendAccessGrantedEmail.useMutation({
+    onSuccess: () => {
+      toast.success("Access granted email sent successfully!");
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to send email");
+    },
+  });
 
   const handleRefresh = () => {
     refetchStats();
@@ -47,6 +56,26 @@ export default function AdminSubscriptions() {
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     toast.success("Copied to clipboard");
+  };
+
+  const copyAllActiveUsernames = () => {
+    if (!activeSubscribers || activeSubscribers.length === 0) {
+      toast.error("No active subscribers to copy");
+      return;
+    }
+    const usernames = activeSubscribers
+      .filter((s: any) => s.tradingViewUsername)
+      .map((s: any) => s.tradingViewUsername)
+      .join('\n');
+    
+    if (!usernames) {
+      toast.error("No TradingView usernames set for active subscribers");
+      return;
+    }
+    
+    navigator.clipboard.writeText(usernames);
+    const count = usernames.split('\n').length;
+    toast.success(`Copied ${count} TradingView username${count > 1 ? 's' : ''} to clipboard`);
   };
 
   if (authLoading) {
@@ -143,14 +172,32 @@ export default function AdminSubscriptions() {
                     )}
                   </div>
                   {subscriber.tradingViewUsername && (
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => window.open(`https://www.tradingview.com/u/${subscriber.tradingViewUsername}/`, '_blank')}
-                    >
-                      <ExternalLink className="h-3 w-3 mr-1" />
-                      View Profile
-                    </Button>
+                    <div className="flex flex-col gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => window.open(`https://www.tradingview.com/u/${subscriber.tradingViewUsername}/`, '_blank')}
+                      >
+                        <ExternalLink className="h-3 w-3 mr-1" />
+                        View Profile
+                      </Button>
+                      {!isCancelled && !isPastDue && (
+                        <Button 
+                          variant="default" 
+                          size="sm"
+                          onClick={() => sendAccessEmail.mutate({ userId: subscriber.userId, tier: subscriber.tier })}
+                          disabled={sendAccessEmail.isPending}
+                          className="bg-green-600 hover:bg-green-700"
+                        >
+                          {sendAccessEmail.isPending ? (
+                            <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                          ) : (
+                            <Mail className="h-3 w-3 mr-1" />
+                          )}
+                          Send Access Email
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
@@ -289,13 +336,25 @@ export default function AdminSubscriptions() {
           <TabsContent value="active">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <UserCheck className="h-5 w-5 text-green-600" />
-                  Active Subscribers
-                </CardTitle>
-                <CardDescription>
-                  These users should have TradingView access granted
-                </CardDescription>
+                <div className="flex items-start justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <UserCheck className="h-5 w-5 text-green-600" />
+                      Active Subscribers
+                    </CardTitle>
+                    <CardDescription>
+                      These users should have TradingView access granted
+                    </CardDescription>
+                  </div>
+                  <Button 
+                    onClick={copyAllActiveUsernames}
+                    variant="outline"
+                    className="flex items-center gap-2"
+                  >
+                    <Copy className="h-4 w-4" />
+                    Copy All Usernames
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent>
                 {activeLoading ? (

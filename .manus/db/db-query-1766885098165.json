@@ -1,0 +1,40 @@
+{
+  "query": "SELECT id, name, price, subscriptionTier FROM products LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT id, name, price, subscriptionTier FROM products LIMIT 5;",
+  "rows": [
+    {
+      "id": "30001",
+      "name": "APSAlgo",
+      "price": "249.99",
+      "subscriptionTier": "tier3"
+    },
+    {
+      "id": "30002",
+      "name": "ATTraderAlgo",
+      "price": "149.99",
+      "subscriptionTier": "tier2"
+    },
+    {
+      "id": "30003",
+      "name": "AutoFibAlgo",
+      "price": "149.99",
+      "subscriptionTier": "tier3"
+    },
+    {
+      "id": "30004",
+      "name": "BOSFibAlgo",
+      "price": "149.99",
+      "subscriptionTier": "tier2"
+    },
+    {
+      "id": "30005",
+      "name": "CWAPAlgo",
+      "price": "199.99",
+      "subscriptionTier": "tier4"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tprice\tsubscriptionTier\n30001\tAPSAlgo\t249.99\ttier3\n30002\tATTraderAlgo\t149.99\ttier2\n30003\tAutoFibAlgo\t149.99\ttier3\n30004\tBOSFibAlgo\t149.99\ttier2\n30005\tCWAPAlgo\t199.99\ttier4\n",
+  "stderr": "",
+  "execution_time_ms": 55
+}

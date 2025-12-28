@@ -32,10 +32,18 @@ export default function Products() {
   });
   const [sortBy, setSortBy] = useState<string>("name");
   const [filterComplexity, setFilterComplexity] = useState<string>("all");
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 300]);
+  const [filterTier, setFilterTier] = useState<string>("all");
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 3000]);
   const [minWinRate, setMinWinRate] = useState<number>(0);
   const [minRating, setMinRating] = useState<number>(0);
   const [searchQuery, setSearchQuery] = useState<string>("");
+
+  const TIER_NAMES: Record<string, string> = {
+    tier1: 'Pattern-Based ($750)',
+    tier2: 'Technical Indicator ($1,500)',
+    tier3: 'Advanced Scalping ($2,250)',
+    tier4: 'Specialty Suite ($3,000)',
+  };
 
   const addToCart = (productId: number) => {
     const cart = JSON.parse(localStorage.getItem("cart") || "[]");
@@ -85,6 +93,11 @@ export default function Products() {
         return false;
       }
 
+      // Filter by subscription tier
+      if (filterTier !== "all" && product.subscriptionTier !== filterTier) {
+        return false;
+      }
+
       // Filter by price range
       const price = parseFloat(product.price);
       if (price < priceRange[0] || price > priceRange[1]) {
@@ -126,7 +139,7 @@ export default function Products() {
     });
 
     return filtered;
-  }, [products, sortBy, filterComplexity, priceRange, minWinRate, minRating, searchQuery]);
+  }, [products, sortBy, filterComplexity, filterTier, priceRange, minWinRate, minRating, searchQuery]);
 
   if (isLoading) {
     return (
@@ -181,7 +194,7 @@ export default function Products() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {/* Sort By */}
                 <div className="space-y-2">
                   <Label>Sort By</Label>
@@ -196,6 +209,23 @@ export default function Products() {
                       <SelectItem value="rating">Highest Rated</SelectItem>
                       <SelectItem value="winrate">Best Win Rate</SelectItem>
                       <SelectItem value="profitfactor">Best Profit Factor</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Subscription Tier Filter */}
+                <div className="space-y-2">
+                  <Label>Subscription Tier</Label>
+                  <Select value={filterTier} onValueChange={setFilterTier}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Tiers</SelectItem>
+                      <SelectItem value="tier1">Tier 1: Pattern-Based ($750)</SelectItem>
+                      <SelectItem value="tier2">Tier 2: Technical Indicator ($1,500)</SelectItem>
+                      <SelectItem value="tier3">Tier 3: Advanced Scalping ($2,250)</SelectItem>
+                      <SelectItem value="tier4">Tier 4: Specialty Suite ($3,000)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -236,11 +266,11 @@ export default function Products() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Price Range */}
                 <div className="space-y-2">
-                  <Label>Price Range: ${priceRange[0]} - ${priceRange[1]}</Label>
+                  <Label>Price Range: ${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()}</Label>
                   <Slider
                     min={0}
-                    max={300}
-                    step={10}
+                    max={3000}
+                    step={250}
                     value={priceRange}
                     onValueChange={(value) => setPriceRange(value as [number, number])}
                     className="w-full"

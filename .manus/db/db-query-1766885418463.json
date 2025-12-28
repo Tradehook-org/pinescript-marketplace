@@ -1,0 +1,30 @@
+{
+  "query": "SELECT name, price FROM products ORDER BY price DESC LIMIT 5",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT name, price FROM products ORDER BY price DESC LIMIT 5",
+  "rows": [
+    {
+      "name": "VolDivAlgo",
+      "price": "300000.00"
+    },
+    {
+      "name": "VWapperAlgo",
+      "price": "300000.00"
+    },
+    {
+      "name": "CWAPAlgo",
+      "price": "300000.00"
+    },
+    {
+      "name": "UnizonesAlgo",
+      "price": "300000.00"
+    },
+    {
+      "name": "APSAlgo",
+      "price": "225000.00"
+    }
+  ],
+  "messages": [],
+  "stdout": "name\tprice\nVolDivAlgo\t300000.00\nVWapperAlgo\t300000.00\nCWAPAlgo\t300000.00\nUnizonesAlgo\t300000.00\nAPSAlgo\t225000.00\n",
+  "stderr": "",
+  "execution_time_ms": 49
+}

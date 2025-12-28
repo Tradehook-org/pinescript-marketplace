@@ -1,0 +1,79 @@
+{
+  "query": "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'products' ORDER BY ORDINAL_POSITION;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'products' ORDER BY ORDINAL_POSITION;",
+  "rows": [
+    {
+      "COLUMN_NAME": "id"
+    },
+    {
+      "COLUMN_NAME": "name"
+    },
+    {
+      "COLUMN_NAME": "slug"
+    },
+    {
+      "COLUMN_NAME": "description"
+    },
+    {
+      "COLUMN_NAME": "longDescription"
+    },
+    {
+      "COLUMN_NAME": "price"
+    },
+    {
+      "COLUMN_NAME": "stripePriceId"
+    },
+    {
+      "COLUMN_NAME": "stripeProductId"
+    },
+    {
+      "COLUMN_NAME": "fileKey"
+    },
+    {
+      "COLUMN_NAME": "fileName"
+    },
+    {
+      "COLUMN_NAME": "category"
+    },
+    {
+      "COLUMN_NAME": "complexity"
+    },
+    {
+      "COLUMN_NAME": "isActive"
+    },
+    {
+      "COLUMN_NAME": "createdAt"
+    },
+    {
+      "COLUMN_NAME": "updatedAt"
+    },
+    {
+      "COLUMN_NAME": "winRate"
+    },
+    {
+      "COLUMN_NAME": "profitFactor"
+    },
+    {
+      "COLUMN_NAME": "maxDrawdown"
+    },
+    {
+      "COLUMN_NAME": "avgTrade"
+    },
+    {
+      "COLUMN_NAME": "totalTrades"
+    },
+    {
+      "COLUMN_NAME": "averageRating"
+    },
+    {
+      "COLUMN_NAME": "reviewCount"
+    },
+    {
+      "COLUMN_NAME": "subscriptionTier"
+    }
+  ],
+  "messages": [],
+  "stdout": "COLUMN_NAME\nid\nname\nslug\ndescription\nlongDescription\nprice\nstripePriceId\nstripeProductId\nfileKey\nfileName\ncategory\ncomplexity\nisActive\ncreatedAt\nupdatedAt\nwinRate\nprofitFactor\nmaxDrawdown\navgTrade\ntotalTrades\naverageRating\nreviewCount\nsubscriptionTier\n",
+  "stderr": "",
+  "execution_time_ms": 62
+}

@@ -185,3 +185,17 @@
 - [x] Add notification system for subscription status changes
 - [x] Notify admin when new subscription is created
 - [x] Notify admin when subscription is cancelled or expires
+
+
+## Pricing & Feature Updates
+- [x] Update Tier 1 algorithms to $750 one-time price
+- [x] Update Tier 2 algorithms to $1500 one-time price
+- [x] Update Tier 3 algorithms to $2250 one-time price
+- [x] Update Tier 4 algorithms to $3000 one-time price
+- [x] Add tier filter dropdown on Algorithms page
+- [x] Add bulk copy button for active TradingView usernames in admin dashboard
+- [x] Create email notification system for subscription status
+- [x] Send email when subscription is created (TradingView access pending)
+- [x] Send email when TradingView access is granted
+- [x] Send email when subscription is cancelled
+- [x] Send email when payment fails

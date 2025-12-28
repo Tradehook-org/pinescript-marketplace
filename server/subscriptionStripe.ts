@@ -7,8 +7,15 @@ import {
   updateUserSubscription,
   getUserSubscriptionByStripeId,
   getUserByOpenId,
-  getUserTradingViewUsername
+  getUserTradingViewUsername,
+  getUserById
 } from "./db";
+import {
+  sendEmailNotification,
+  getSubscriptionCreatedEmail,
+  getSubscriptionCancelledEmail,
+  getPaymentFailedEmail
+} from "./emailNotification";
 
 const TIER_NAMES: Record<string, string> = {
   tier1: 'Pattern-Based',
@@ -152,6 +159,22 @@ export async function handleSubscriptionWebhook(
               `**TradingView Username:** ${tradingViewUsername || 'Not set yet'}\n\n` +
               `${tradingViewUsername ? `Please grant TradingView access to: ${tradingViewUsername}` : 'The user has not set their TradingView username yet. They will need to set it in their profile.'}`
           });
+          
+          // Send email to user
+          const user = await getUserById(userId);
+          if (user?.email) {
+            const emailContent = getSubscriptionCreatedEmail({
+              userName: user.name || 'Subscriber',
+              tier,
+              billingCycle,
+              tradingViewUsername,
+            });
+            await sendEmailNotification({
+              to: user.email,
+              subject: emailContent.subject,
+              html: emailContent.html,
+            });
+          }
         }
       }
       break;
@@ -193,6 +216,22 @@ export async function handleSubscriptionWebhook(
             `**TradingView Username:** ${tradingViewUsername || 'Not set'}\n\n` +
             `${tradingViewUsername ? `Please remove TradingView access for: ${tradingViewUsername}` : 'No TradingView username was set for this user.'}`
         });
+        
+        // Send email to user
+        const user = await getUserById(existingSub.userId);
+        if (user?.email) {
+          const subData = subscription as any;
+          const emailContent = getSubscriptionCancelledEmail({
+            userName: user.name || 'Subscriber',
+            tier: existingSub.tier,
+            endDate: new Date((subData.current_period_end || Date.now() / 1000) * 1000),
+          });
+          await sendEmailNotification({
+            to: user.email,
+            subject: emailContent.subject,
+            html: emailContent.html,
+          });
+        }
       }
       break;
     }
@@ -215,6 +254,20 @@ export async function handleSubscriptionWebhook(
               `**TradingView Username:** ${tradingViewUsername || 'Not set'}\n\n` +
               `The subscription is now past due. Consider reaching out to the customer or monitoring for resolution.`
           });
+          
+          // Send email to user
+          const user = await getUserById(existingSub.userId);
+          if (user?.email) {
+            const emailContent = getPaymentFailedEmail({
+              userName: user.name || 'Subscriber',
+              tier: existingSub.tier,
+            });
+            await sendEmailNotification({
+              to: user.email,
+              subject: emailContent.subject,
+              html: emailContent.html,
+            });
+          }
         }
       }
       break;
