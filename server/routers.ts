@@ -634,6 +634,36 @@ export const appRouter = router({
       };
     }),
 
+    // Sign up for free tier (no payment required)
+    signupFree: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        // Check if user already has a subscription
+        const existing = await db.getUserSubscription(ctx.user.id);
+        if (existing) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'You already have an active subscription' });
+        }
+
+        // Get the free plan
+        const plans = await db.getSubscriptionPlans();
+        const freePlan = plans.find(p => p.tier === 'free');
+        if (!freePlan) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Free plan not found' });
+        }
+
+        // Create free subscription
+        await db.createUserSubscription({
+          userId: ctx.user.id,
+          planId: freePlan.id,
+          tier: 'free',
+          status: 'active',
+          billingCycle: 'monthly',
+          currentPeriodStart: new Date(),
+          currentPeriodEnd: null, // Free tier doesn't expire
+        });
+
+        return { success: true };
+      }),
+
     // Create subscription checkout session
     createCheckout: protectedProcedure
       .input(z.object({

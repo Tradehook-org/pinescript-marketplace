@@ -3,6 +3,20 @@ import mysql from 'mysql2/promise';
 
 const SUBSCRIPTION_PLANS = [
   {
+    name: 'Free',
+    tier: 'free',
+    description: 'Get started with basic marketplace access',
+    monthlyPrice: 0,
+    yearlyPrice: 0,
+    features: JSON.stringify([
+      'Browse all algorithms',
+      'View algorithm details & performance',
+      'Access to community reviews',
+      'Unlock one-time source code purchases'
+    ]),
+    isActive: true,
+  },
+  {
     name: 'Pattern-Based',
     tier: 'tier1',
     description: 'Essential pattern recognition algorithms for beginners',
@@ -143,7 +157,7 @@ async function seedSubscriptions() {
     
     // Count products per tier
     console.log('\nProducts per tier:');
-    for (const tier of ['tier1', 'tier2', 'tier3', 'tier4']) {
+    for (const tier of ['free', 'tier1', 'tier2', 'tier3', 'tier4']) {
       const [count] = await connection.execute(
         'SELECT COUNT(*) as count FROM products WHERE subscriptionTier = ?',
         [tier]

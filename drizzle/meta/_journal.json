@@ -71,6 +71,13 @@
       "when": 1766883233141,
       "tag": "0009_pink_ultron",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1766888639268,
+      "tag": "0010_normal_vindicator",
+      "breakpoints": true
     }
   ]
 }

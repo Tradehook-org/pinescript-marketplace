@@ -822,10 +822,11 @@ export async function createUserSubscription(data: {
   planId: number;
   tier: string;
   billingCycle: 'monthly' | 'yearly';
-  stripeSubscriptionId: string;
-  stripeCustomerId: string;
+  stripeSubscriptionId?: string | null;
+  stripeCustomerId?: string | null;
+  status?: 'active' | 'cancelled' | 'past_due' | 'paused' | 'trialing';
   currentPeriodStart: Date;
-  currentPeriodEnd: Date;
+  currentPeriodEnd?: Date | null;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -835,11 +836,11 @@ export async function createUserSubscription(data: {
     planId: data.planId,
     tier: data.tier as any,
     billingCycle: data.billingCycle,
-    stripeSubscriptionId: data.stripeSubscriptionId,
-    stripeCustomerId: data.stripeCustomerId,
-    status: 'active',
+    stripeSubscriptionId: data.stripeSubscriptionId || null,
+    stripeCustomerId: data.stripeCustomerId || null,
+    status: data.status || 'active',
     currentPeriodStart: data.currentPeriodStart,
-    currentPeriodEnd: data.currentPeriodEnd,
+    currentPeriodEnd: data.currentPeriodEnd || null,
   });
   
   const subscriptionId = (result as any)[0].insertId;

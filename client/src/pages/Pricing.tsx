@@ -6,11 +6,12 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
 import { getLoginUrl } from "@/const";
-import { Check, Zap, TrendingUp, BarChart3, Crown, Loader2 } from "lucide-react";
+import { Check, Zap, TrendingUp, BarChart3, Crown, Loader2, Gift } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 const tierIcons: Record<string, React.ReactNode> = {
+  free: <Gift className="h-6 w-6" />,
   tier1: <Zap className="h-6 w-6" />,
   tier2: <TrendingUp className="h-6 w-6" />,
   tier3: <BarChart3 className="h-6 w-6" />,
@@ -18,6 +19,7 @@ const tierIcons: Record<string, React.ReactNode> = {
 };
 
 const tierColors: Record<string, string> = {
+  free: "from-slate-400 to-slate-500",
   tier1: "from-blue-500 to-blue-600",
   tier2: "from-emerald-500 to-emerald-600",
   tier3: "from-purple-500 to-purple-600",
@@ -25,6 +27,7 @@ const tierColors: Record<string, string> = {
 };
 
 const tierBadgeColors: Record<string, string> = {
+  free: "bg-slate-100 text-slate-800",
   tier1: "bg-blue-100 text-blue-800",
   tier2: "bg-emerald-100 text-emerald-800",
   tier3: "bg-purple-100 text-purple-800",
@@ -54,6 +57,18 @@ export default function Pricing() {
     },
   });
 
+  const signupFree = trpc.subscriptions.signupFree.useMutation({
+    onSuccess: () => {
+      toast.success('Welcome! You are now signed up for the free tier.');
+      setLoadingTier(null);
+      window.location.href = '/subscription';
+    },
+    onError: (error) => {
+      toast.error(error.message);
+      setLoadingTier(null);
+    },
+  });
+
   const handleSubscribe = async (tier: string) => {
     if (!isAuthenticated) {
       window.location.href = getLoginUrl();
@@ -61,10 +76,15 @@ export default function Pricing() {
     }
 
     setLoadingTier(tier);
-    createCheckout.mutate({
-      tier: tier as 'tier1' | 'tier2' | 'tier3' | 'tier4',
-      billingCycle: isYearly ? 'yearly' : 'monthly',
-    });
+    
+    if (tier === 'free') {
+      signupFree.mutate();
+    } else {
+      createCheckout.mutate({
+        tier: tier as 'tier1' | 'tier2' | 'tier3' | 'tier4',
+        billingCycle: isYearly ? 'yearly' : 'monthly',
+      });
+    }
   };
 
   if (plansLoading) {
@@ -155,8 +175,14 @@ export default function Pricing() {
                 <CardContent className="pb-4">
                   <div className="mb-6">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-4xl font-bold">${price.toFixed(2)}</span>
-                      <span className="text-slate-500">/{isYearly ? 'year' : 'month'}</span>
+                      {plan.tier === 'free' ? (
+                        <span className="text-4xl font-bold">FREE</span>
+                      ) : (
+                        <>
+                          <span className="text-4xl font-bold">${price.toFixed(2)}</span>
+                          <span className="text-slate-500">/{isYearly ? 'year' : 'month'}</span>
+                        </>
+                      )}
                     </div>
                     {monthlyEquivalent && (
                       <p className="text-sm text-slate-500 mt-1">
@@ -214,6 +240,8 @@ export default function Pricing() {
                       </>
                     ) : isCurrentPlan ? (
                       'Current Plan'
+                    ) : plan.tier === 'free' ? (
+                      'Get Started Free'
                     ) : currentSubscription ? (
                       'Upgrade'
                     ) : (

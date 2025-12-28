@@ -274,7 +274,7 @@ export type InsertWishlist = typeof wishlists.$inferInsert;
 export const subscriptionPlans = mysqlTable("subscription_plans", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 100 }).notNull(),
-  tier: mysqlEnum("tier", ["tier1", "tier2", "tier3", "tier4"]).notNull().unique(),
+  tier: mysqlEnum("tier", ["free", "tier1", "tier2", "tier3", "tier4"]).notNull().unique(),
   description: text("description"),
   monthlyPrice: decimal("monthlyPrice", { precision: 10, scale: 2 }).notNull(),
   yearlyPrice: decimal("yearlyPrice", { precision: 10, scale: 2 }).notNull(),
