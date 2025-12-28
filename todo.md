@@ -295,3 +295,6 @@
 
 ## Tier Adjustments
 - [x] Update VMAlgo to Tier 1 (Pattern-Based) with $750 price
+
+- [x] Add 'Featured' tag to VMAlgo
+- [x] Place VMAlgo at top of Tier 1 list

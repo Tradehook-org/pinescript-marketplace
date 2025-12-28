@@ -123,8 +123,13 @@ export default function Products() {
       return true;
     });
 
-    // Sort products
+    // Sort products - featured items always come first
     filtered.sort((a, b) => {
+      // Featured products always come first
+      if (a.isFeatured && !b.isFeatured) return -1;
+      if (!a.isFeatured && b.isFeatured) return 1;
+      
+      // Then apply selected sort
       switch (sortBy) {
         case "price-asc":
           return parseFloat(a.price) - parseFloat(b.price);
@@ -410,8 +415,16 @@ export default function Products() {
                 )}
                 <CardHeader className={product.imageUrl ? "pt-3" : ""}>
                   <div className="flex items-start justify-between mb-2">
-                    <div className="p-2 bg-primary/10 rounded-lg">
-                      <BarChart3 className="w-6 h-6 text-primary" />
+                    <div className="flex items-center gap-2">
+                      <div className="p-2 bg-primary/10 rounded-lg">
+                        <BarChart3 className="w-6 h-6 text-primary" />
+                      </div>
+                      {product.isFeatured && (
+                        <Badge className="bg-gradient-to-r from-yellow-500 to-amber-500 text-white border-0">
+                          <Star className="w-3 h-3 mr-1 fill-current" />
+                          Featured
+                        </Badge>
+                      )}
                     </div>
                     <div className="flex flex-col items-end gap-2">
                       <Badge variant={product.complexity === "high" ? "destructive" : product.complexity === "medium" ? "default" : "secondary"}>

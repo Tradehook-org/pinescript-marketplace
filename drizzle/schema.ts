@@ -54,6 +54,7 @@ export const products = mysqlTable("products", {
   // Ratings
   averageRating: decimal("averageRating", { precision: 3, scale: 2 }).default("0"), // e.g., 4.50
   reviewCount: int("reviewCount").default(0).notNull(),
+  isFeatured: boolean("isFeatured").default(false).notNull(),
   isActive: boolean("isActive").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
