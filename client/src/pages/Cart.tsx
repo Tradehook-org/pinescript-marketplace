@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "wouter";
-import { Trash2, ArrowLeft, ShoppingBag, Gift } from "lucide-react";
+import { Trash2, ArrowLeft, ShoppingBag, Gift, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
@@ -13,19 +13,23 @@ import { trpc } from "@/lib/trpc";
 
 interface CartItem {
   id: number;
-  type?: 'product' | 'bundle';
+  type: 'product';
   name: string;
   price: string;
-  slug?: string;
+  slug: string;
 }
 
 export default function Cart() {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartIds, setCartIds] = useState<number[]>([]);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
   const [referralCode, setReferralCode] = useState("");
   const [appliedReferral, setAppliedReferral] = useState<any>(null);
   const { isAuthenticated } = useAuth();
+  
+  // Fetch all products to get details for cart items
+  const { data: allProducts, isLoading: productsLoading } = trpc.products.list.useQuery();
   
   const validateCoupon = trpc.coupons.validate.useQuery(
     { code: couponCode },
@@ -38,41 +42,68 @@ export default function Cart() {
   );
 
   useEffect(() => {
-    loadCart();
+    loadCartIds();
     
     // Listen for cart updates
-    const handleCartUpdate = () => loadCart();
+    const handleCartUpdate = () => loadCartIds();
     window.addEventListener('cartUpdated', handleCartUpdate);
     return () => window.removeEventListener('cartUpdated', handleCartUpdate);
   }, []);
 
-  const loadCart = () => {
+  // When cart IDs or products change, build the cart items
+  useEffect(() => {
+    if (allProducts && cartIds.length > 0) {
+      const items: CartItem[] = [];
+      cartIds.forEach(id => {
+        const product = allProducts.find(p => p.id === id);
+        if (product) {
+          items.push({
+            id: product.id,
+            type: 'product',
+            name: product.name,
+            price: product.price,
+            slug: product.slug
+          });
+        }
+      });
+      setCartItems(items);
+    } else {
+      setCartItems([]);
+    }
+  }, [allProducts, cartIds]);
+
+  const loadCartIds = () => {
     const savedCart = JSON.parse(localStorage.getItem('cart') || '[]');
-    setCart(savedCart);
+    // Handle both old format (just IDs) and new format (objects)
+    const ids = savedCart.map((item: number | { id: number }) => 
+      typeof item === 'number' ? item : item.id
+    );
+    setCartIds(ids);
   };
 
   const removeFromCart = (productId: number) => {
-    const updatedCart = cart.filter(item => item.id !== productId);
-    localStorage.setItem('cart', JSON.stringify(updatedCart));
-    setCart(updatedCart);
+    const updatedIds = cartIds.filter(id => id !== productId);
+    localStorage.setItem('cart', JSON.stringify(updatedIds));
+    setCartIds(updatedIds);
     toast.success("Removed from cart");
     window.dispatchEvent(new Event('cartUpdated'));
   };
 
   const clearCart = () => {
     localStorage.setItem('cart', '[]');
-    setCart([]);
+    setCartIds([]);
+    setCartItems([]);
     toast.success("Cart cleared");
     window.dispatchEvent(new Event('cartUpdated'));
   };
 
   const calculateTotal = () => {
-    return cart.reduce((sum, item) => sum + parseFloat(item.price), 0).toFixed(2);
+    return cartItems.reduce((sum, item) => sum + parseFloat(item.price), 0).toFixed(2);
   };
 
   // Calculate bulk discount based on number of items
   const getBulkDiscount = () => {
-    const productCount = cart.filter(item => item.type !== 'bundle').length;
+    const productCount = cartItems.length;
     if (productCount >= 5) return { percent: 20, label: '20% Bulk Discount (5+ items)' };
     if (productCount >= 3) return { percent: 10, label: '10% Bulk Discount (3+ items)' };
     return null;
@@ -81,7 +112,7 @@ export default function Cart() {
   const bulkDiscount = getBulkDiscount();
 
   const getNextDiscountThreshold = () => {
-    const productCount = cart.filter(item => item.type !== 'bundle').length;
+    const productCount = cartItems.length;
     if (productCount < 3) return { needed: 3 - productCount, percent: 10 };
     if (productCount < 5) return { needed: 5 - productCount, percent: 20 };
     return null;
@@ -141,8 +172,8 @@ export default function Cart() {
       return;
     }
     
-    // Store cart and coupon in localStorage for checkout page
-    localStorage.setItem('checkoutCart', JSON.stringify(cart));
+    // Store cart items (with full details) in localStorage for checkout page
+    localStorage.setItem('checkoutCart', JSON.stringify(cartItems));
     if (appliedCoupon) {
       localStorage.setItem('checkoutCoupon', appliedCoupon.code);
     }
@@ -160,7 +191,15 @@ export default function Cart() {
     window.location.href = '/checkout';
   };
 
-  if (cart.length === 0) {
+  if (productsLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (cartItems.length === 0 && cartIds.length === 0) {
     return (
       <div className="min-h-screen bg-background">
         <div className="container py-16">
@@ -197,8 +236,8 @@ export default function Cart() {
             <h1 className="text-3xl font-bold mb-6">Shopping Cart</h1>
             
             <div className="space-y-4">
-              {cart.map((item, index) => (
-                <Card key={`${item.type || 'product'}-${item.id}-${index}`}>
+              {cartItems.map((item, index) => (
+                <Card key={`product-${item.id}-${index}`}>
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
@@ -310,31 +349,44 @@ export default function Cart() {
                   </div>
                   {appliedReferral && (
                     <p className="text-sm text-green-600">
-                      ✓ {appliedReferral.discount}% referral discount applied!
+                      ✓ {appliedReferral.discountPercent}% referral discount applied
                     </p>
                   )}
                 </div>
-                
+
                 <Separator />
-                
+
+                {/* Bulk Discount Info */}
+                {bulkDiscount && (
+                  <div className="p-3 bg-green-50 dark:bg-green-950 rounded-lg border border-green-200 dark:border-green-800">
+                    <p className="text-sm font-medium text-green-700 dark:text-green-300">
+                      🎉 {bulkDiscount.label}
+                    </p>
+                  </div>
+                )}
+
+                {nextThreshold && cartItems.length > 0 && (
+                  <div className="p-3 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <p className="text-sm text-blue-700 dark:text-blue-300">
+                      Add {nextThreshold.needed} more item{nextThreshold.needed > 1 ? 's' : ''} to unlock {nextThreshold.percent}% bulk discount!
+                    </p>
+                  </div>
+                )}
+
                 <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Subtotal</span>
+                  <div className="flex justify-between">
+                    <span>Subtotal ({cartItems.length} item{cartItems.length !== 1 ? 's' : ''})</span>
                     <span>${calculateTotal()}</span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Items</span>
-                    <span>{cart.length}</span>
-                  </div>
                   {bulkDiscount && (
-                    <div className="flex justify-between text-sm text-green-600">
-                      <span>{bulkDiscount.label}</span>
-                      <span>-{bulkDiscount.percent}%</span>
+                    <div key="bulk-discount" className="flex justify-between text-green-600">
+                      <span>Bulk Discount ({bulkDiscount.percent}%)</span>
+                      <span>-${(parseFloat(calculateTotal()) * bulkDiscount.percent / 100).toFixed(2)}</span>
                     </div>
                   )}
                   {appliedCoupon && (
-                    <div className="flex justify-between text-sm text-green-600">
-                      <span>Coupon Discount</span>
+                    <div key="coupon-discount" className="flex justify-between text-green-600">
+                      <span>Coupon ({appliedCoupon.code})</span>
                       <span>
                         -{appliedCoupon.discountType === "percentage"
                           ? `${appliedCoupon.discountValue}%`
@@ -343,9 +395,9 @@ export default function Cart() {
                     </div>
                   )}
                   {appliedReferral && (
-                    <div className="flex justify-between text-sm text-green-600">
+                    <div key="referral-discount" className="flex justify-between text-green-600">
                       <span>Referral Discount</span>
-                      <span>-{appliedReferral.discount}%</span>
+                      <span>-{appliedReferral.discountPercent}%</span>
                     </div>
                   )}
                 </div>
@@ -356,11 +408,9 @@ export default function Cart() {
                   <span>Total</span>
                   <span>${calculateTotal()}</span>
                 </div>
-                {appliedCoupon && (
-                  <p className="text-xs text-muted-foreground">
-                    Final discount will be calculated at checkout
-                  </p>
-                )}
+                <p className="text-xs text-muted-foreground">
+                  Final discounts calculated at checkout
+                </p>
               </CardContent>
               <CardFooter>
                 <Button 
@@ -372,33 +422,6 @@ export default function Cart() {
                 </Button>
               </CardFooter>
             </Card>
-
-            {nextThreshold && (
-              <div className="mt-6 p-4 bg-primary/10 border border-primary/20 rounded-lg">
-                <h3 className="font-semibold mb-1 text-sm text-primary">Unlock More Savings!</h3>
-                <p className="text-sm text-muted-foreground">
-                  Add {nextThreshold.needed} more algorithm{nextThreshold.needed > 1 ? 's' : ''} to get <strong>{nextThreshold.percent}% off</strong> your order!
-                </p>
-              </div>
-            )}
-
-            <div className="mt-6 p-4 bg-muted/50 rounded-lg">
-              <h3 className="font-semibold mb-2 text-sm">What you get:</h3>
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li key="download">✓ Instant download access</li>
-                <li key="source">✓ Full Pine Script source code</li>
-                <li key="lifetime">✓ Lifetime access</li>
-                <li key="license">✓ Personal use license</li>
-              </ul>
-            </div>
-
-            <div className="mt-4 p-4 bg-muted/50 rounded-lg">
-              <h3 className="font-semibold mb-2 text-sm">Bulk Discounts:</h3>
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li key="discount-3" className={cart.filter(i => i.type !== 'bundle').length >= 3 ? 'text-green-600 font-medium' : ''}>• Buy 3+ algorithms: 10% off</li>
-                <li key="discount-5" className={cart.filter(i => i.type !== 'bundle').length >= 5 ? 'text-green-600 font-medium' : ''}>• Buy 5+ algorithms: 20% off</li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>
