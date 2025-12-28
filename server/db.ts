@@ -1117,3 +1117,28 @@ export async function markRenewalReminderSent(subscriptionId: number, daysBefore
   // For now, we'll just log this. In production, you might want to track this in a separate table
   console.log(`[Renewal Reminder] Marked reminder sent for subscription ${subscriptionId} (${daysBeforeRenewal} days before)`);
 }
+
+
+// Get user order history with items
+export async function getUserOrderHistory(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const userOrders = await db.select().from(orders)
+    .where(eq(orders.userId, userId))
+    .orderBy(desc(orders.createdAt));
+  
+  // Get items for each order
+  const ordersWithItems = await Promise.all(
+    userOrders.map(async (order) => {
+      const items = await db.select().from(orderItems)
+        .where(eq(orderItems.orderId, order.id));
+      return {
+        ...order,
+        items,
+      };
+    })
+  );
+  
+  return ordersWithItems;
+}

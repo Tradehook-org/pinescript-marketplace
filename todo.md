@@ -245,3 +245,14 @@
 - [x] Fix NaN$ price display issue in payment processing (prices showing correctly)
 - [x] Verify prices are showing correctly across all pages
 - [x] Fix Stripe error: allow_promotion_codes and discounts conflict
+
+
+## User Experience Enhancements
+- [x] Add saved payment information feature (Stripe Customer Portal)
+- [x] Allow users to save cards for future purchases
+- [x] Enhance wishlist/favorites functionality
+- [x] Add wishlist button to product cards (already implemented)
+- [x] Persist wishlist in database for logged-in users (already implemented)
+- [x] Add complete order history to user profile
+- [x] Display payment history with transaction details
+- [x] Show subscription billing history

@@ -188,8 +188,8 @@ export default function Wishlist() {
                   >
                     Add All to Cart
                   </Button>
-                  <Link href="/bundles">
-                    <Button>View Bundles</Button>
+                  <Link href="/pricing">
+                    <Button>View Subscription Plans</Button>
                   </Link>
                 </div>
               </div>

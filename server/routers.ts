@@ -131,6 +131,19 @@ export const appRouter = router({
 
         return { checkoutUrl };
       }),
+    
+    // Get billing portal URL for managing payment methods
+    getBillingPortal: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        if (!ctx.user.stripeCustomerId) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'No payment history found. Complete a purchase first.' });
+        }
+        
+        const origin = ctx.req.headers.origin || `${ctx.req.protocol}://${ctx.req.get('host')}`;
+        const portalUrl = await createCustomerPortalSession(ctx.user.stripeCustomerId, `${origin}/profile`);
+        
+        return { portalUrl };
+      }),
   }),
 
   coupons: router({
@@ -872,6 +885,28 @@ export const appRouter = router({
         await db.updateTradingViewUsername(ctx.user.id, input.tradingViewUsername);
         return { success: true };
       }),
+    
+    // Get complete order history
+    getOrderHistory: protectedProcedure.query(async ({ ctx }) => {
+      return db.getUserOrderHistory(ctx.user.id);
+    }),
+    
+    // Get subscription history
+    getSubscriptionHistory: protectedProcedure.query(async ({ ctx }) => {
+      const subscription = await db.getUserSubscription(ctx.user.id);
+      if (!subscription) return null;
+      
+      // Get plan details
+      const plan = await db.getSubscriptionPlanByTier(subscription.tier);
+      
+      return {
+        ...subscription,
+        planName: plan?.name || subscription.tier,
+        planPrice: subscription.billingCycle === 'monthly' 
+          ? plan?.monthlyPrice 
+          : plan?.yearlyPrice,
+      };
+    }),
   }),
 });
 
