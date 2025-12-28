@@ -1,7 +1,7 @@
-import { eq, and, desc, sql, gte, lte, inArray } from "drizzle-orm";
+import { eq, and, desc, sql, inArray, gt } from "drizzle-orm";
 import { calculateTier, getTierConfig, TierName } from "../shared/tiers";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward } from "../drizzle/schema";
+import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward, wishlists, Wishlist, InsertWishlist, subscriptionPlans, SubscriptionPlan, InsertSubscriptionPlan, userSubscriptions, UserSubscription, InsertUserSubscription } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -617,4 +617,312 @@ export async function useReferralCredit(userId: number, amount: number, orderId:
       remaining = 0;
     }
   }
+}
+
+// ============ Wishlist Helpers ============
+
+export async function getUserWishlist(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const wishlistItems = await db
+    .select({
+      id: wishlists.id,
+      productId: wishlists.productId,
+      createdAt: wishlists.createdAt,
+      product: {
+        id: products.id,
+        name: products.name,
+        slug: products.slug,
+        description: products.description,
+        price: products.price,
+        complexity: products.complexity,
+        winRate: products.winRate,
+        profitFactor: products.profitFactor,
+        averageRating: products.averageRating,
+        reviewCount: products.reviewCount,
+      }
+    })
+    .from(wishlists)
+    .innerJoin(products, eq(wishlists.productId, products.id))
+    .where(eq(wishlists.userId, userId))
+    .orderBy(desc(wishlists.createdAt));
+  
+  return wishlistItems;
+}
+
+export async function addToWishlist(userId: number, productId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Check if already in wishlist
+  const existing = await db
+    .select()
+    .from(wishlists)
+    .where(and(eq(wishlists.userId, userId), eq(wishlists.productId, productId)))
+    .limit(1);
+  
+  if (existing.length > 0) {
+    return { success: true, message: "Already in wishlist" };
+  }
+  
+  await db.insert(wishlists).values({ userId, productId });
+  return { success: true, message: "Added to wishlist" };
+}
+
+export async function removeFromWishlist(userId: number, productId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db
+    .delete(wishlists)
+    .where(and(eq(wishlists.userId, userId), eq(wishlists.productId, productId)));
+  
+  return { success: true };
+}
+
+export async function isInWishlist(userId: number, productId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const result = await db
+    .select({ id: wishlists.id })
+    .from(wishlists)
+    .where(and(eq(wishlists.userId, userId), eq(wishlists.productId, productId)))
+    .limit(1);
+  
+  return result.length > 0;
+}
+
+export async function getWishlistProductIds(userId: number): Promise<number[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db
+    .select({ productId: wishlists.productId })
+    .from(wishlists)
+    .where(eq(wishlists.userId, userId));
+  
+  return result.map(r => r.productId);
+}
+
+
+// ============ Referral Leaderboard ============
+
+export async function getReferralLeaderboard(limit: number = 10) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const leaderboard = await db
+    .select({
+      id: referrals.id,
+      userId: referrals.userId,
+      code: referrals.code,
+      totalReferrals: referrals.totalReferrals,
+      tier: referrals.tier,
+      totalEarnings: referrals.totalEarnings,
+      userName: users.name,
+    })
+    .from(referrals)
+    .innerJoin(users, eq(referrals.userId, users.id))
+    .where(gt(referrals.totalReferrals, 0))
+    .orderBy(desc(referrals.totalReferrals), desc(referrals.totalEarnings))
+    .limit(limit);
+  
+  return leaderboard.map((entry, index) => ({
+    rank: index + 1,
+    userName: entry.userName || 'Anonymous',
+    totalReferrals: entry.totalReferrals,
+    tier: entry.tier || 'bronze',
+    totalEarnings: parseFloat(entry.totalEarnings || '0'),
+  }));
+}
+
+
+// ============ Subscription Helpers ============
+
+export async function getSubscriptionPlans() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const plans = await db
+    .select()
+    .from(subscriptionPlans)
+    .where(eq(subscriptionPlans.isActive, true))
+    .orderBy(subscriptionPlans.monthlyPrice);
+  
+  return plans;
+}
+
+export async function getSubscriptionPlanByTier(tier: string) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const plans = await db
+    .select()
+    .from(subscriptionPlans)
+    .where(eq(subscriptionPlans.tier, tier as any))
+    .limit(1);
+  
+  return plans[0] || null;
+}
+
+export async function getUserSubscription(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const subscriptions = await db
+    .select({
+      id: userSubscriptions.id,
+      userId: userSubscriptions.userId,
+      planId: userSubscriptions.planId,
+      tier: userSubscriptions.tier,
+      billingCycle: userSubscriptions.billingCycle,
+      stripeSubscriptionId: userSubscriptions.stripeSubscriptionId,
+      stripeCustomerId: userSubscriptions.stripeCustomerId,
+      status: userSubscriptions.status,
+      currentPeriodStart: userSubscriptions.currentPeriodStart,
+      currentPeriodEnd: userSubscriptions.currentPeriodEnd,
+      cancelAtPeriodEnd: userSubscriptions.cancelAtPeriodEnd,
+      createdAt: userSubscriptions.createdAt,
+      plan: {
+        name: subscriptionPlans.name,
+        tier: subscriptionPlans.tier,
+        monthlyPrice: subscriptionPlans.monthlyPrice,
+        yearlyPrice: subscriptionPlans.yearlyPrice,
+        features: subscriptionPlans.features,
+      }
+    })
+    .from(userSubscriptions)
+    .innerJoin(subscriptionPlans, eq(userSubscriptions.planId, subscriptionPlans.id))
+    .where(and(
+      eq(userSubscriptions.userId, userId),
+      eq(userSubscriptions.status, 'active')
+    ))
+    .orderBy(desc(userSubscriptions.createdAt))
+    .limit(1);
+  
+  return subscriptions[0] || null;
+}
+
+export async function createUserSubscription(data: {
+  userId: number;
+  planId: number;
+  tier: string;
+  billingCycle: 'monthly' | 'yearly';
+  stripeSubscriptionId: string;
+  stripeCustomerId: string;
+  currentPeriodStart: Date;
+  currentPeriodEnd: Date;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(userSubscriptions).values({
+    userId: data.userId,
+    planId: data.planId,
+    tier: data.tier as any,
+    billingCycle: data.billingCycle,
+    stripeSubscriptionId: data.stripeSubscriptionId,
+    stripeCustomerId: data.stripeCustomerId,
+    status: 'active',
+    currentPeriodStart: data.currentPeriodStart,
+    currentPeriodEnd: data.currentPeriodEnd,
+  });
+  
+  const subscriptionId = (result as any)[0].insertId;
+  return subscriptionId;
+}
+
+export async function updateUserSubscription(
+  subscriptionId: number,
+  updates: Partial<{
+    status: 'active' | 'cancelled' | 'past_due' | 'paused' | 'trialing';
+    currentPeriodStart: Date;
+    currentPeriodEnd: Date;
+    cancelAtPeriodEnd: boolean;
+    tier: string;
+    planId: number;
+    billingCycle: 'monthly' | 'yearly';
+  }>
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(userSubscriptions)
+    .set(updates as any)
+    .where(eq(userSubscriptions.id, subscriptionId));
+}
+
+export async function cancelUserSubscription(subscriptionId: number, cancelImmediately: boolean = false) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  if (cancelImmediately) {
+    await db.update(userSubscriptions)
+      .set({ status: 'cancelled' })
+      .where(eq(userSubscriptions.id, subscriptionId));
+  } else {
+    await db.update(userSubscriptions)
+      .set({ cancelAtPeriodEnd: true })
+      .where(eq(userSubscriptions.id, subscriptionId));
+  }
+}
+
+export async function getUserSubscriptionByStripeId(stripeSubscriptionId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const subscriptions = await db
+    .select()
+    .from(userSubscriptions)
+    .where(eq(userSubscriptions.stripeSubscriptionId, stripeSubscriptionId))
+    .limit(1);
+  
+  return subscriptions[0] || null;
+}
+
+export async function canUserAccessAlgorithm(userId: number, productId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  // Get user's active subscription
+  const subscription = await getUserSubscription(userId);
+  if (!subscription) return false;
+  
+  // Get the product's tier
+  const product = await db
+    .select({ subscriptionTier: products.subscriptionTier })
+    .from(products)
+    .where(eq(products.id, productId))
+    .limit(1);
+  
+  if (!product[0]) return false;
+  
+  // Check if user's tier is >= product's tier
+  const userTierNum = parseInt(subscription.tier.replace('tier', ''));
+  const productTierNum = parseInt((product[0].subscriptionTier || 'tier1').replace('tier', ''));
+  
+  return userTierNum >= productTierNum;
+}
+
+export async function getAccessibleProductsForUser(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const subscription = await getUserSubscription(userId);
+  if (!subscription) return [];
+  
+  const userTierNum = parseInt(subscription.tier.replace('tier', ''));
+  
+  // Get all products where tier <= user's tier
+  const accessibleProducts = await db
+    .select()
+    .from(products)
+    .where(eq(products.isActive, true));
+  
+  return accessibleProducts.filter(p => {
+    const productTierNum = parseInt((p.subscriptionTier || 'tier1').replace('tier', ''));
+    return productTierNum <= userTierNum;
+  });
 }

@@ -50,6 +50,20 @@
       "when": 1766740061540,
       "tag": "0006_wet_goblin_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1766741020509,
+      "tag": "0007_glossy_vargas",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1766881528451,
+      "tag": "0008_lowly_human_fly",
+      "breakpoints": true
     }
   ]
 }

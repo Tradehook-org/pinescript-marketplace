@@ -9,9 +9,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useRoute, Link } from "wouter";
-import { Loader2, ArrowLeft, Download, ShoppingCart, Check, Star, TrendingUp, TrendingDown, BarChart3, DollarSign } from "lucide-react";
+import { Loader2, ArrowLeft, Download, ShoppingCart, Check, Star, TrendingUp, TrendingDown, BarChart3, DollarSign, Lock, Crown } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
+
+const TIER_NAMES: Record<string, string> = {
+  tier1: 'Pattern-Based',
+  tier2: 'Technical Indicator',
+  tier3: 'Advanced Scalping',
+  tier4: 'Specialty Suite',
+};
+
+const TIER_COLORS: Record<string, string> = {
+  tier1: 'bg-blue-100 text-blue-800',
+  tier2: 'bg-emerald-100 text-emerald-800',
+  tier3: 'bg-purple-100 text-purple-800',
+  tier4: 'bg-amber-100 text-amber-800',
+};
 
 export default function ProductDetail() {
   const [, params] = useRoute("/products/:slug");
@@ -28,6 +42,16 @@ export default function ProductDetail() {
     { productId: product?.id || 0 },
     { enabled: isAuthenticated && !!product }
   );
+  
+  // Check subscription access
+  const { data: subscription } = trpc.subscriptions.getCurrent.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+  const { data: canAccessData } = trpc.subscriptions.canAccess.useQuery(
+    { productId: product?.id || 0 },
+    { enabled: isAuthenticated && !!product }
+  );
+  
   const { data: canReviewData } = trpc.reviews.canReview.useQuery(
     { productId: product?.id || 0 },
     { enabled: isAuthenticated && !!product }
@@ -40,6 +64,9 @@ export default function ProductDetail() {
   const downloadMutation = trpc.products.downloadFile.useMutation();
   const createReviewMutation = trpc.reviews.create.useMutation();
   const utils = trpc.useUtils();
+
+  // Check if user has access via subscription OR ownership
+  const hasAccess = isOwned || canAccessData?.canAccess;
 
   const handleDownload = async () => {
     if (!product) return;
@@ -134,6 +161,10 @@ export default function ProductDetail() {
     );
   }
 
+  const productTier = product.subscriptionTier || 'tier1';
+  const tierNum = parseInt(productTier.replace('tier', ''));
+  const userTierNum = subscription ? parseInt(subscription.tier.replace('tier', '')) : 0;
+
   return (
     <div className="min-h-screen bg-background">
       <div className="container py-8">
@@ -153,6 +184,9 @@ export default function ProductDetail() {
                   {product.complexity}
                 </Badge>
                 <Badge variant="outline">{product.category}</Badge>
+                <Badge className={TIER_COLORS[productTier]}>
+                  {TIER_NAMES[productTier]}
+                </Badge>
                 {product.reviewCount > 0 && (
                   <div className="flex items-center gap-1">
                     <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
@@ -258,7 +292,7 @@ export default function ProductDetail() {
                             id="review-title"
                             value={reviewTitle}
                             onChange={(e) => setReviewTitle(e.target.value)}
-                            placeholder="Sum up your experience"
+                            placeholder="Summarize your experience"
                           />
                         </div>
                         <div className="space-y-2">
@@ -267,7 +301,7 @@ export default function ProductDetail() {
                             id="review-comment"
                             value={reviewComment}
                             onChange={(e) => setReviewComment(e.target.value)}
-                            placeholder="Share your thoughts about this algorithm"
+                            placeholder="Share more details about your experience..."
                             rows={4}
                           />
                         </div>
@@ -350,15 +384,33 @@ export default function ProductDetail() {
           <div className="lg:col-span-1">
             <Card className="sticky top-8">
               <CardHeader>
-                <CardTitle className="text-3xl">${product.price}</CardTitle>
-                <p className="text-sm text-muted-foreground">One-time purchase</p>
+                <div className="flex items-center gap-2 mb-2">
+                  <Badge className={TIER_COLORS[productTier]}>
+                    <Crown className="h-3 w-3 mr-1" />
+                    {TIER_NAMES[productTier]}
+                  </Badge>
+                </div>
+                <CardTitle className="text-2xl">
+                  {hasAccess ? (
+                    <span className="text-green-600">Access Included</span>
+                  ) : (
+                    <span>Requires {TIER_NAMES[productTier]} Plan</span>
+                  )}
+                </CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  {hasAccess 
+                    ? "You have access to this algorithm" 
+                    : `Subscribe to ${TIER_NAMES[productTier]} or higher to access`}
+                </p>
               </CardHeader>
               <CardContent className="space-y-4">
-                {isOwned ? (
+                {hasAccess ? (
                   <>
                     <div className="flex items-center gap-2 text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded-lg">
                       <Check className="w-5 h-5" />
-                      <span className="font-medium">You own this product</span>
+                      <span className="font-medium">
+                        {isOwned ? "You own this product" : "Included in your subscription"}
+                      </span>
                     </div>
                     <Button 
                       onClick={handleDownload} 
@@ -381,8 +433,41 @@ export default function ProductDetail() {
                   </>
                 ) : (
                   <>
+                    <div className="flex items-center gap-2 text-amber-600 bg-amber-50 dark:bg-amber-950 p-3 rounded-lg">
+                      <Lock className="w-5 h-5" />
+                      <span className="font-medium">
+                        {subscription 
+                          ? `Upgrade to ${TIER_NAMES[productTier]} to access`
+                          : "Subscribe to access this algorithm"}
+                      </span>
+                    </div>
+                    <Link href="/pricing" className="block">
+                      <Button className="w-full" size="lg">
+                        <Crown className="w-4 h-4 mr-2" />
+                        {subscription ? "Upgrade Plan" : "View Subscription Plans"}
+                      </Button>
+                    </Link>
+                    
+                    {/* Still allow one-time purchase as an option */}
+                    <div className="relative">
+                      <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t" />
+                      </div>
+                      <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-background px-2 text-muted-foreground">
+                          Or buy individually
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <div className="text-center">
+                      <div className="text-2xl font-bold">${product.price}</div>
+                      <p className="text-sm text-muted-foreground">One-time purchase</p>
+                    </div>
+                    
                     <Button 
                       onClick={handleAddToCart} 
+                      variant="outline"
                       className="w-full" 
                       size="lg"
                       disabled={isAddingToCart}
@@ -399,11 +484,6 @@ export default function ProductDetail() {
                         </>
                       )}
                     </Button>
-                    <Link href="/cart" className="block">
-                      <Button variant="outline" className="w-full" size="lg">
-                        View Cart
-                      </Button>
-                    </Link>
                   </>
                 )}
 

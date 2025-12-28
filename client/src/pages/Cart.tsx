@@ -70,6 +70,25 @@ export default function Cart() {
     return cart.reduce((sum, item) => sum + parseFloat(item.price), 0).toFixed(2);
   };
 
+  // Calculate bulk discount based on number of items
+  const getBulkDiscount = () => {
+    const productCount = cart.filter(item => item.type !== 'bundle').length;
+    if (productCount >= 5) return { percent: 20, label: '20% Bulk Discount (5+ items)' };
+    if (productCount >= 3) return { percent: 10, label: '10% Bulk Discount (3+ items)' };
+    return null;
+  };
+
+  const bulkDiscount = getBulkDiscount();
+
+  const getNextDiscountThreshold = () => {
+    const productCount = cart.filter(item => item.type !== 'bundle').length;
+    if (productCount < 3) return { needed: 3 - productCount, percent: 10 };
+    if (productCount < 5) return { needed: 5 - productCount, percent: 20 };
+    return null;
+  };
+
+  const nextThreshold = getNextDiscountThreshold();
+
   const handleApplyCoupon = async () => {
     if (!couponCode.trim()) return;
     
@@ -131,6 +150,12 @@ export default function Cart() {
       localStorage.setItem('checkoutReferral', referralCode);
     } else {
       localStorage.removeItem('checkoutReferral');
+    }
+    // Store bulk discount
+    if (bulkDiscount) {
+      localStorage.setItem('checkoutBulkDiscount', JSON.stringify(bulkDiscount));
+    } else {
+      localStorage.removeItem('checkoutBulkDiscount');
     }
     window.location.href = '/checkout';
   };
@@ -301,14 +326,26 @@ export default function Cart() {
                     <span className="text-muted-foreground">Items</span>
                     <span>{cart.length}</span>
                   </div>
+                  {bulkDiscount && (
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>{bulkDiscount.label}</span>
+                      <span>-{bulkDiscount.percent}%</span>
+                    </div>
+                  )}
                   {appliedCoupon && (
                     <div className="flex justify-between text-sm text-green-600">
-                      <span>Discount</span>
+                      <span>Coupon Discount</span>
                       <span>
                         -{appliedCoupon.discountType === "percentage"
                           ? `${appliedCoupon.discountValue}%`
                           : `$${appliedCoupon.discountValue}`}
                       </span>
+                    </div>
+                  )}
+                  {appliedReferral && (
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>Referral Discount</span>
+                      <span>-{appliedReferral.discount}%</span>
                     </div>
                   )}
                 </div>
@@ -336,6 +373,15 @@ export default function Cart() {
               </CardFooter>
             </Card>
 
+            {nextThreshold && (
+              <div className="mt-6 p-4 bg-primary/10 border border-primary/20 rounded-lg">
+                <h3 className="font-semibold mb-1 text-sm text-primary">Unlock More Savings!</h3>
+                <p className="text-sm text-muted-foreground">
+                  Add {nextThreshold.needed} more algorithm{nextThreshold.needed > 1 ? 's' : ''} to get <strong>{nextThreshold.percent}% off</strong> your order!
+                </p>
+              </div>
+            )}
+
             <div className="mt-6 p-4 bg-muted/50 rounded-lg">
               <h3 className="font-semibold mb-2 text-sm">What you get:</h3>
               <ul className="text-sm text-muted-foreground space-y-1">
@@ -343,6 +389,14 @@ export default function Cart() {
                 <li>✓ Full Pine Script source code</li>
                 <li>✓ Lifetime access</li>
                 <li>✓ Personal use license</li>
+              </ul>
+            </div>
+
+            <div className="mt-4 p-4 bg-muted/50 rounded-lg">
+              <h3 className="font-semibold mb-2 text-sm">Bulk Discounts:</h3>
+              <ul className="text-sm text-muted-foreground space-y-1">
+                <li className={cart.filter(i => i.type !== 'bundle').length >= 3 ? 'text-green-600 font-medium' : ''}>• Buy 3+ algorithms: 10% off</li>
+                <li className={cart.filter(i => i.type !== 'bundle').length >= 5 ? 'text-green-600 font-medium' : ''}>• Buy 5+ algorithms: 20% off</li>
               </ul>
             </div>
           </div>

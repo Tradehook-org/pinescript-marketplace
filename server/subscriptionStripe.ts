@@ -1,0 +1,236 @@
+import Stripe from "stripe";
+import { ENV } from "./_core/env";
+import { 
+  getSubscriptionPlanByTier, 
+  createUserSubscription, 
+  updateUserSubscription,
+  getUserSubscriptionByStripeId,
+  getUserByOpenId
+} from "./db";
+
+const stripe = new Stripe(ENV.stripeSecretKey || "");
+
+export async function createSubscriptionCheckoutSession(
+  userId: number,
+  userEmail: string,
+  tier: string,
+  billingCycle: 'monthly' | 'yearly',
+  successUrl: string,
+  cancelUrl: string,
+  stripeCustomerId?: string
+): Promise<{ sessionId: string; url: string }> {
+  // Get the plan
+  const plan = await getSubscriptionPlanByTier(tier);
+  if (!plan) {
+    throw new Error(`Plan not found for tier: ${tier}`);
+  }
+
+  // Create or get Stripe customer
+  let customerId = stripeCustomerId;
+  if (!customerId) {
+    const customer = await stripe.customers.create({
+      email: userEmail,
+      metadata: { userId: userId.toString() },
+    });
+    customerId = customer.id;
+  }
+
+  // Get or create Stripe price
+  const priceId = billingCycle === 'monthly' 
+    ? plan.stripeMonthlyPriceId 
+    : plan.stripeYearlyPriceId;
+
+  let stripePriceId = priceId;
+  
+  if (!stripePriceId) {
+    // Create Stripe product and price if not exists
+    let productId = plan.stripeProductId;
+    
+    if (!productId) {
+      const product = await stripe.products.create({
+        name: `${plan.name} Subscription`,
+        description: plan.description || undefined,
+        metadata: { tier, planId: plan.id.toString() },
+      });
+      productId = product.id;
+    }
+
+    const price = await stripe.prices.create({
+      product: productId,
+      unit_amount: Math.round(
+        parseFloat(billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice) * 100
+      ),
+      currency: 'usd',
+      recurring: {
+        interval: billingCycle === 'monthly' ? 'month' : 'year',
+      },
+      metadata: { tier, billingCycle },
+    });
+    stripePriceId = price.id;
+  }
+
+  // Create checkout session
+  const session = await stripe.checkout.sessions.create({
+    customer: customerId,
+    payment_method_types: ['card'],
+    line_items: [
+      {
+        price: stripePriceId,
+        quantity: 1,
+      },
+    ],
+    mode: 'subscription',
+    success_url: successUrl,
+    cancel_url: cancelUrl,
+    metadata: {
+      userId: userId.toString(),
+      tier,
+      billingCycle,
+      planId: plan.id.toString(),
+    },
+    subscription_data: {
+      metadata: {
+        userId: userId.toString(),
+        tier,
+        planId: plan.id.toString(),
+      },
+    },
+  });
+
+  return {
+    sessionId: session.id,
+    url: session.url || '',
+  };
+}
+
+export async function handleSubscriptionWebhook(
+  event: Stripe.Event
+): Promise<{ success: boolean; message: string }> {
+  switch (event.type) {
+    case 'checkout.session.completed': {
+      const session = event.data.object as Stripe.Checkout.Session;
+      
+      if (session.mode === 'subscription' && session.subscription) {
+        const subscription = await stripe.subscriptions.retrieve(
+          session.subscription as string
+        ) as any;
+        
+        const userId = parseInt(session.metadata?.userId || '0');
+        const tier = session.metadata?.tier || 'tier1';
+        const planId = parseInt(session.metadata?.planId || '0');
+        const billingCycle = (session.metadata?.billingCycle || 'monthly') as 'monthly' | 'yearly';
+        
+        if (userId && planId) {
+          await createUserSubscription({
+            userId,
+            planId,
+            tier,
+            billingCycle,
+            stripeSubscriptionId: subscription.id,
+            stripeCustomerId: subscription.customer as string,
+            currentPeriodStart: new Date((subscription.current_period_start || Date.now() / 1000) * 1000),
+            currentPeriodEnd: new Date((subscription.current_period_end || Date.now() / 1000) * 1000),
+          });
+        }
+      }
+      break;
+    }
+
+    case 'customer.subscription.updated': {
+      const subscription = event.data.object as Stripe.Subscription;
+      const existingSub = await getUserSubscriptionByStripeId(subscription.id);
+      
+      if (existingSub) {
+        const subData = subscription as any;
+        await updateUserSubscription(existingSub.id, {
+          status: subscription.status === 'active' ? 'active' : 
+                  subscription.status === 'past_due' ? 'past_due' :
+                  subscription.status === 'canceled' ? 'cancelled' : 'active',
+          currentPeriodStart: new Date((subData.current_period_start || Date.now() / 1000) * 1000),
+          currentPeriodEnd: new Date((subData.current_period_end || Date.now() / 1000) * 1000),
+          cancelAtPeriodEnd: subscription.cancel_at_period_end,
+        });
+      }
+      break;
+    }
+
+    case 'customer.subscription.deleted': {
+      const subscription = event.data.object as Stripe.Subscription;
+      const existingSub = await getUserSubscriptionByStripeId(subscription.id);
+      
+      if (existingSub) {
+        await updateUserSubscription(existingSub.id, {
+          status: 'cancelled',
+        });
+      }
+      break;
+    }
+
+    case 'invoice.payment_failed': {
+      const invoice = event.data.object as any;
+      if (invoice.subscription) {
+        const existingSub = await getUserSubscriptionByStripeId(invoice.subscription as string);
+        if (existingSub) {
+          await updateUserSubscription(existingSub.id, {
+            status: 'past_due',
+          });
+        }
+      }
+      break;
+    }
+  }
+
+  return { success: true, message: 'Webhook processed' };
+}
+
+export async function createCustomerPortalSession(
+  stripeCustomerId: string,
+  returnUrl: string
+): Promise<string> {
+  const session = await stripe.billingPortal.sessions.create({
+    customer: stripeCustomerId,
+    return_url: returnUrl,
+  });
+  
+  return session.url;
+}
+
+export async function cancelSubscription(
+  stripeSubscriptionId: string,
+  cancelImmediately: boolean = false
+): Promise<void> {
+  if (cancelImmediately) {
+    await stripe.subscriptions.cancel(stripeSubscriptionId);
+  } else {
+    await stripe.subscriptions.update(stripeSubscriptionId, {
+      cancel_at_period_end: true,
+    });
+  }
+}
+
+export async function updateSubscriptionTier(
+  stripeSubscriptionId: string,
+  newTier: string,
+  billingCycle: 'monthly' | 'yearly'
+): Promise<void> {
+  const plan = await getSubscriptionPlanByTier(newTier);
+  if (!plan) throw new Error(`Plan not found for tier: ${newTier}`);
+
+  const priceId = billingCycle === 'monthly' 
+    ? plan.stripeMonthlyPriceId 
+    : plan.stripeYearlyPriceId;
+
+  if (!priceId) throw new Error('Price not configured for this plan');
+
+  const subscription = await stripe.subscriptions.retrieve(stripeSubscriptionId);
+  
+  await stripe.subscriptions.update(stripeSubscriptionId, {
+    items: [
+      {
+        id: subscription.items.data[0].id,
+        price: priceId,
+      },
+    ],
+    proration_behavior: 'create_prorations',
+  });
+}

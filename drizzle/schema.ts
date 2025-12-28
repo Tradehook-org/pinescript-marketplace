@@ -42,6 +42,7 @@ export const products = mysqlTable("products", {
   fileName: varchar("fileName", { length: 255 }).notNull(),
   category: varchar("category", { length: 100 }),
   complexity: mysqlEnum("complexity", ["low", "medium", "high"]).default("medium"),
+  subscriptionTier: mysqlEnum("subscriptionTier", ["tier1", "tier2", "tier3", "tier4"]).default("tier1"),
   // Performance metrics
   winRate: decimal("winRate", { precision: 5, scale: 2 }), // e.g., 65.50
   profitFactor: decimal("profitFactor", { precision: 5, scale: 2 }), // e.g., 2.30
@@ -251,3 +252,61 @@ export const referralRewards = mysqlTable("referral_rewards", {
 
 export type ReferralReward = typeof referralRewards.$inferSelect;
 export type InsertReferralReward = typeof referralRewards.$inferInsert;
+
+/**
+ * Wishlist table - User's saved products for later
+ */
+export const wishlists = mysqlTable("wishlists", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  productId: int("productId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Wishlist = typeof wishlists.$inferSelect;
+export type InsertWishlist = typeof wishlists.$inferInsert;
+
+
+/**
+ * Subscription plans - defines the 4 tiers
+ */
+export const subscriptionPlans = mysqlTable("subscription_plans", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  tier: mysqlEnum("tier", ["tier1", "tier2", "tier3", "tier4"]).notNull().unique(),
+  description: text("description"),
+  monthlyPrice: decimal("monthlyPrice", { precision: 10, scale: 2 }).notNull(),
+  yearlyPrice: decimal("yearlyPrice", { precision: 10, scale: 2 }).notNull(),
+  stripeMonthlyPriceId: varchar("stripeMonthlyPriceId", { length: 255 }),
+  stripeYearlyPriceId: varchar("stripeYearlyPriceId", { length: 255 }),
+  stripeProductId: varchar("stripeProductId", { length: 255 }),
+  features: text("features"), // JSON array of feature strings
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
+export type InsertSubscriptionPlan = typeof subscriptionPlans.$inferInsert;
+
+/**
+ * User subscriptions - tracks active subscriptions
+ */
+export const userSubscriptions = mysqlTable("user_subscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  planId: int("planId").notNull(),
+  tier: mysqlEnum("tier", ["tier1", "tier2", "tier3", "tier4"]).notNull(),
+  billingCycle: mysqlEnum("billingCycle", ["monthly", "yearly"]).default("monthly").notNull(),
+  stripeSubscriptionId: varchar("stripeSubscriptionId", { length: 255 }),
+  stripeCustomerId: varchar("stripeCustomerId", { length: 255 }),
+  status: mysqlEnum("status", ["active", "cancelled", "past_due", "paused", "trialing"]).default("active").notNull(),
+  currentPeriodStart: timestamp("currentPeriodStart"),
+  currentPeriodEnd: timestamp("currentPeriodEnd"),
+  cancelAtPeriodEnd: boolean("cancelAtPeriodEnd").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type UserSubscription = typeof userSubscriptions.$inferSelect;
+export type InsertUserSubscription = typeof userSubscriptions.$inferInsert;

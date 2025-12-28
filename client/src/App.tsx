@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Link, Route, Switch, useLocation } from "wouter";
-import { ShoppingCart, User, LogOut, Gift } from "lucide-react";
+import { ShoppingCart, User, LogOut, CreditCard, Crown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
@@ -22,6 +22,13 @@ import AdminBundles from "./pages/AdminBundles";
 import Bundles from "./pages/Bundles";
 import BundleDetail from "./pages/BundleDetail";
 import Referrals from "./pages/Referrals";
+import FAQ from "./pages/FAQ";
+import Wishlist from "./pages/Wishlist";
+import Compare from "./pages/Compare";
+import Leaderboard from "./pages/Leaderboard";
+import Pricing from "./pages/Pricing";
+import Subscription from "./pages/Subscription";
+import SubscriptionSuccess from "./pages/SubscriptionSuccess";
 import NotFound from "./pages/NotFound";
 
 function Navigation() {
@@ -29,6 +36,11 @@ function Navigation() {
   const { user, isAuthenticated } = useAuth();
   const [cartCount, setCartCount] = useState(0);
   const logoutMutation = trpc.auth.logout.useMutation();
+  
+  // Check if user has active subscription
+  const { data: subscription } = trpc.subscriptions.getCurrent.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
 
   useEffect(() => {
     updateCartCount();
@@ -64,7 +76,13 @@ function Navigation() {
             <div className="hidden md:flex items-center gap-6">
               <Link href="/products">
                 <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                  Products
+                  Algorithms
+                </span>
+              </Link>
+              <Link href="/pricing">
+                <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer flex items-center gap-1">
+                  <Crown className="h-4 w-4" />
+                  Pricing
                 </span>
               </Link>
               <Link href="/bundles">
@@ -72,8 +90,24 @@ function Navigation() {
                   Bundles
                 </span>
               </Link>
+              <Link href="/faq">
+                <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
+                  Help
+                </span>
+              </Link>
+              <Link href="/compare">
+                <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
+                  Compare
+                </span>
+              </Link>
               {isAuthenticated && (
                 <>
+                  <Link href="/subscription">
+                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer flex items-center gap-1">
+                      <CreditCard className="h-4 w-4" />
+                      {subscription ? 'My Plan' : 'Subscribe'}
+                    </span>
+                  </Link>
                   <Link href="/orders">
                     <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
                       My Orders
@@ -82,6 +116,16 @@ function Navigation() {
                   <Link href="/referrals">
                     <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
                       Referrals
+                    </span>
+                  </Link>
+                  <Link href="/leaderboard">
+                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
+                      Leaderboard
+                    </span>
+                  </Link>
+                  <Link href="/wishlist">
+                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
+                      Wishlist
                     </span>
                   </Link>
                 </>
@@ -151,11 +195,19 @@ function Router() {
         <Route path="/products/:slug" component={ProductDetail} />
         <Route path="/bundles" component={Bundles} />
         <Route path="/bundles/:slug" component={BundleDetail} />
+        <Route path="/pricing" component={Pricing} />
+        <Route path="/subscription" component={Subscription} />
+        <Route path="/subscription/success" component={SubscriptionSuccess} />
         <Route path="/cart" component={Cart} />
         <Route path="/checkout" component={Checkout} />
         <Route path="/success" component={Success} />
         <Route path="/orders" component={Orders} />
         <Route path="/referrals" component={Referrals} />
+        <Route path="/faq" component={FAQ} />
+        <Route path="/help" component={FAQ} />
+        <Route path="/wishlist" component={Wishlist} />
+        <Route path="/compare" component={Compare} />
+        <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/admin/products" component={AdminProducts} />
         <Route path="/admin/coupons" component={AdminCoupons} />
         <Route path="/admin/bundles" component={AdminBundles} />

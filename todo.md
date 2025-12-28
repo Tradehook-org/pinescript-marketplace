@@ -113,3 +113,54 @@
 - [x] Update referral dashboard to show tier progress
 - [x] Display tier benefits and next tier requirements
 - [x] Test tiered rewards calculations
+
+## Search & Discovery
+- [x] Add search bar to products page
+- [x] Implement real-time search filtering
+- [x] Add category filter option (already exists via complexity filter)
+
+## Product Images
+- [ ] Generate/add thumbnail images for each algorithm
+- [ ] Display images on product cards
+- [ ] Add image gallery to product detail pages
+
+## FAQ & Documentation
+- [x] Create FAQ page with common questions
+- [x] Add TradingView installation guide
+- [x] Include Pine Script usage documentation
+
+## Wishlist
+- [x] Add wishlist table to database
+- [x] Create wishlist API endpoints
+- [x] Add heart icon to product cards
+- [x] Create wishlist pagef## Algorithm Comparison
+- [x] Create comparison selection UI
+- [x] Build side-by-side comparison table
+- [x] Highlight best values for each metric, features, pricing
+
+## Bulk Purchase Discounts
+- [x] Implement tiered cart discounts (3 items = 10%, 5 items = 20%)
+- [x] Display discount badges in cart
+- [ ] Apply discounts at checkout
+
+## Referral Leaderboard
+- [ ] Create leaderboard API endpoint
+- [ ] Build public leaderboard page
+- [ ] Display top referrers with tier badges
+
+
+## Subscription-Based Model
+- [x] Create subscriptions table in database
+- [x] Define 4 pricing tiers (Pattern-Based, Technical Indicator, Advanced Scalping, Specialty)
+- [x] Update products with tier assignments
+- [x] Implement Stripe recurring billing
+- [x] Create subscription management UI (Pricing page + Subscription page)
+- [x] Update checkout flow for subscriptions
+- [x] Implement subscription access control
+- [x] Add subscription status to user dashboard
+- [x] Add subscription tests (29 tests passing)
+
+## Referral Leaderboard
+- [x] Add getReferralLeaderboard database function
+- [x] Create leaderboard page UI
+- [x] Display top referrers with tier badges

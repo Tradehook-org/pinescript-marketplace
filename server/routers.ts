@@ -10,6 +10,8 @@ import { createCheckoutSession, stripe } from "./stripe";
 import { users as usersTable } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
 import { calculateTier, getTierConfig, getNextTier, getReferralsToNextTier, getTierProgress, getAllTierBenefits, TierName } from "../shared/tiers";
+import { createSubscriptionCheckoutSession, createCustomerPortalSession, cancelSubscription } from "./subscriptionStripe";
+import { SUBSCRIPTION_TIERS } from "../shared/subscriptionTiers";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -57,9 +59,12 @@ export const appRouter = router({
     downloadFile: protectedProcedure
       .input(z.object({ productId: z.number() }))
       .mutation(async ({ ctx, input }) => {
+        // Check if user has purchased OR has subscription access
         const hasPurchased = await db.hasUserPurchasedProduct(ctx.user.id, input.productId);
-        if (!hasPurchased) {
-          throw new TRPCError({ code: 'FORBIDDEN', message: 'You must purchase this product first' });
+        const hasSubscriptionAccess = await db.canUserAccessAlgorithm(ctx.user.id, input.productId);
+        
+        if (!hasPurchased && !hasSubscriptionAccess) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'You must purchase this product or have an active subscription' });
         }
 
         const product = await db.getProductById(input.productId);
@@ -575,6 +580,148 @@ export const appRouter = router({
           discount: referral.refereeDiscount,
         };
       }),
+
+    // Get referral leaderboard
+    getLeaderboard: publicProcedure
+      .input(z.object({ limit: z.number().min(1).max(50).default(10) }).optional())
+      .query(async ({ input }) => {
+        const limit = input?.limit || 10;
+        return db.getReferralLeaderboard(limit);
+      }),
+  }),
+
+  // Wishlist router
+  wishlist: router({
+    // Get user's wishlist
+    list: protectedProcedure.query(async ({ ctx }) => {
+      return db.getUserWishlist(ctx.user.id);
+    }),
+
+    // Get wishlist product IDs (for quick check)
+    getIds: protectedProcedure.query(async ({ ctx }) => {
+      return db.getWishlistProductIds(ctx.user.id);
+    }),
+
+    // Add product to wishlist
+    add: protectedProcedure
+      .input(z.object({ productId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        return db.addToWishlist(ctx.user.id, input.productId);
+      }),
+
+    // Remove product from wishlist
+    remove: protectedProcedure
+      .input(z.object({ productId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        return db.removeFromWishlist(ctx.user.id, input.productId);
+      }),
+
+    // Check if product is in wishlist
+    check: protectedProcedure
+      .input(z.object({ productId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        return { inWishlist: await db.isInWishlist(ctx.user.id, input.productId) };
+      }),
+  }),
+
+  // Subscription router
+  subscriptions: router({
+    // Get all subscription plans
+    getPlans: publicProcedure.query(async () => {
+      const plans = await db.getSubscriptionPlans();
+      return plans.map(plan => ({
+        ...plan,
+        monthlyPrice: parseFloat(plan.monthlyPrice),
+        yearlyPrice: parseFloat(plan.yearlyPrice),
+        features: plan.features ? JSON.parse(plan.features) : [],
+      }));
+    }),
+
+    // Get tier configuration
+    getTierInfo: publicProcedure.query(() => {
+      return SUBSCRIPTION_TIERS;
+    }),
+
+    // Get user's current subscription
+    getCurrent: protectedProcedure.query(async ({ ctx }) => {
+      const subscription = await db.getUserSubscription(ctx.user.id);
+      if (!subscription) return null;
+      
+      return {
+        ...subscription,
+        plan: {
+          ...subscription.plan,
+          monthlyPrice: parseFloat(subscription.plan.monthlyPrice),
+          yearlyPrice: parseFloat(subscription.plan.yearlyPrice),
+          features: subscription.plan.features ? JSON.parse(subscription.plan.features) : [],
+        }
+      };
+    }),
+
+    // Create subscription checkout session
+    createCheckout: protectedProcedure
+      .input(z.object({
+        tier: z.enum(['tier1', 'tier2', 'tier3', 'tier4']),
+        billingCycle: z.enum(['monthly', 'yearly']),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const baseUrl = process.env.VITE_APP_URL || 'http://localhost:3000';
+        
+        const session = await createSubscriptionCheckoutSession(
+          ctx.user.id,
+          ctx.user.email || '',
+          input.tier,
+          input.billingCycle,
+          `${baseUrl}/subscription/success?session_id={CHECKOUT_SESSION_ID}`,
+          `${baseUrl}/pricing`,
+          ctx.user.stripeCustomerId || undefined
+        );
+
+        return session;
+      }),
+
+    // Get customer portal link
+    getPortalLink: protectedProcedure.query(async ({ ctx }) => {
+      const subscription = await db.getUserSubscription(ctx.user.id);
+      if (!subscription || !subscription.stripeCustomerId) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'No active subscription found' });
+      }
+
+      const baseUrl = process.env.VITE_APP_URL || 'http://localhost:3000';
+      const portalUrl = await createCustomerPortalSession(
+        subscription.stripeCustomerId,
+        `${baseUrl}/subscription`
+      );
+
+      return { url: portalUrl };
+    }),
+
+    // Cancel subscription
+    cancel: protectedProcedure
+      .input(z.object({ immediately: z.boolean().default(false) }))
+      .mutation(async ({ ctx, input }) => {
+        const subscription = await db.getUserSubscription(ctx.user.id);
+        if (!subscription || !subscription.stripeSubscriptionId) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'No active subscription found' });
+        }
+
+        await cancelSubscription(subscription.stripeSubscriptionId, input.immediately);
+        await db.cancelUserSubscription(subscription.id, input.immediately);
+
+        return { success: true };
+      }),
+
+    // Check if user can access a specific algorithm
+    canAccess: protectedProcedure
+      .input(z.object({ productId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        return { canAccess: await db.canUserAccessAlgorithm(ctx.user.id, input.productId) };
+      }),
+
+    // Get all accessible products for user
+    getAccessibleProducts: protectedProcedure.query(async ({ ctx }) => {
+      return db.getAccessibleProductsForUser(ctx.user.id);
+    }),
   }),
 });
 

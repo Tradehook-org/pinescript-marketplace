@@ -6,27 +6,63 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Link } from "wouter";
-import { Loader2, TrendingUp, BarChart3, Star, TrendingDown, DollarSign, Filter, ShoppingCart } from "lucide-react";
+import { Loader2, TrendingUp, BarChart3, Star, TrendingDown, DollarSign, Filter, ShoppingCart, Search, Heart } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useState, useMemo } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 export default function Products() {
   const { data: products, isLoading } = trpc.products.list.useQuery();
+  const { isAuthenticated } = useAuth();
+  const { data: wishlistIds, refetch: refetchWishlist } = trpc.wishlist.getIds.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+  const addToWishlistMutation = trpc.wishlist.add.useMutation({
+    onSuccess: () => {
+      refetchWishlist();
+      toast.success("Added to wishlist!");
+    },
+  });
+  const removeFromWishlistMutation = trpc.wishlist.remove.useMutation({
+    onSuccess: () => {
+      refetchWishlist();
+      toast.success("Removed from wishlist");
+    },
+  });
   const [sortBy, setSortBy] = useState<string>("name");
   const [filterComplexity, setFilterComplexity] = useState<string>("all");
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 300]);
   const [minWinRate, setMinWinRate] = useState<number>(0);
   const [minRating, setMinRating] = useState<number>(0);
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
   const addToCart = (productId: number) => {
     const cart = JSON.parse(localStorage.getItem("cart") || "[]");
     if (!cart.includes(productId)) {
       cart.push(productId);
       localStorage.setItem("cart", JSON.stringify(cart));
+      window.dispatchEvent(new Event('cartUpdated'));
       toast.success("Added to cart!");
     } else {
       toast.info("Already in cart");
     }
+  };
+
+  const toggleWishlist = (productId: number) => {
+    if (!isAuthenticated) {
+      toast.error("Please sign in to add to wishlist");
+      return;
+    }
+    if (wishlistIds?.includes(productId)) {
+      removeFromWishlistMutation.mutate({ productId });
+    } else {
+      addToWishlistMutation.mutate({ productId });
+    }
+  };
+
+  const isInWishlist = (productId: number) => {
+    return wishlistIds?.includes(productId) || false;
   };
 
   // Filter and sort products
@@ -34,6 +70,16 @@ export default function Products() {
     if (!products) return [];
 
     let filtered = products.filter(product => {
+      // Filter by search query
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        const matchesName = product.name.toLowerCase().includes(query);
+        const matchesDescription = product.description?.toLowerCase().includes(query);
+        if (!matchesName && !matchesDescription) {
+          return false;
+        }
+      }
+
       // Filter by complexity
       if (filterComplexity !== "all" && product.complexity !== filterComplexity) {
         return false;
@@ -80,7 +126,7 @@ export default function Products() {
     });
 
     return filtered;
-  }, [products, sortBy, filterComplexity, priceRange, minWinRate, minRating]);
+  }, [products, sortBy, filterComplexity, priceRange, minWinRate, minRating, searchQuery]);
 
   if (isLoading) {
     return (
@@ -97,10 +143,21 @@ export default function Products() {
         <div className="container">
           <div className="max-w-3xl">
             <h1 className="text-5xl font-bold mb-4">Pine Script Algorithm Marketplace</h1>
-            <p className="text-xl text-primary-foreground/90">
+            <p className="text-xl text-primary-foreground/90 mb-6">
               Professional trading algorithms and indicators for TradingView. 
               Enhance your trading strategy with battle-tested Pine Script code.
             </p>
+            {/* Search Bar */}
+            <div className="relative max-w-xl">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search algorithms by name or description..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-12 py-6 text-lg bg-background text-foreground border-0 shadow-lg"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -280,6 +337,14 @@ export default function Products() {
                       View Details
                     </Button>
                   </Link>
+                  <Button 
+                    onClick={() => toggleWishlist(product.id)} 
+                    size="icon" 
+                    variant="ghost"
+                    className={isInWishlist(product.id) ? "text-red-500 hover:text-red-600" : "text-muted-foreground hover:text-red-500"}
+                  >
+                    <Heart className={`h-4 w-4 ${isInWishlist(product.id) ? "fill-current" : ""}`} />
+                  </Button>
                   <Button onClick={() => addToCart(product.id)} size="icon">
                     <ShoppingCart className="h-4 w-4" />
                   </Button>
