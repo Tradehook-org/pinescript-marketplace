@@ -44,6 +44,7 @@ export const products = mysqlTable("products", {
   category: varchar("category", { length: 100 }),
   complexity: mysqlEnum("complexity", ["low", "medium", "high"]).default("medium"),
   subscriptionTier: mysqlEnum("subscriptionTier", ["tier1", "tier2", "tier3", "tier4"]).default("tier1"),
+  imageUrl: varchar("imageUrl", { length: 512 }),
   // Performance metrics
   winRate: decimal("winRate", { precision: 5, scale: 2 }), // e.g., 65.50
   profitFactor: decimal("profitFactor", { precision: 5, scale: 2 }), // e.g., 2.30

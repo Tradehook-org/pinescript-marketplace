@@ -270,3 +270,10 @@
 - [x] Upload all 28 Pine Script files to S3
 - [x] Update database with correct S3 file keys
 - [x] Provide Stripe webhook setup instructions
+
+
+## Algorithm Screenshots
+- [x] Upload 27 TradingView chart screenshots to S3
+- [x] Update database with image URLs for each algorithm
+- [x] Add TradingView Preview section to product detail pages
+- [ ] CloseFlipAlgo screenshot still needed

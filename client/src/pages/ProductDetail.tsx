@@ -145,6 +145,23 @@ export default function ProductDetail() {
               <p className="text-xl text-muted-foreground">{product.description}</p>
             </div>
 
+            {/* TradingView Chart Screenshot */}
+            {product.imageUrl && (
+              <Card className="overflow-hidden">
+                <CardHeader>
+                  <CardTitle>TradingView Preview</CardTitle>
+                  <CardDescription>See this algorithm in action on real charts</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <img 
+                    src={product.imageUrl} 
+                    alt={`${product.name} TradingView chart`}
+                    className="w-full h-auto"
+                  />
+                </CardContent>
+              </Card>
+            )}
+
             {/* Performance Metrics */}
             {product.winRate && (
               <Card>
