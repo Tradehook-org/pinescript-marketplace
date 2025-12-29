@@ -29,6 +29,7 @@ import Subscription from "./pages/Subscription";
 import SubscriptionSuccess from "./pages/SubscriptionSuccess";
 import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
+import CategoryPage from "./pages/CategoryPage";
 
 function Navigation() {
   const [, setLocation] = useLocation();
@@ -189,6 +190,7 @@ function Router() {
         <Route path="/" component={Products} />
         <Route path="/products" component={Products} />
         <Route path="/products/:slug" component={ProductDetail} />
+        <Route path="/category/:category" component={CategoryPage} />
         <Route path="/pricing" component={Pricing} />
         <Route path="/subscription" component={Subscription} />
         <Route path="/subscription/success" component={SubscriptionSuccess} />

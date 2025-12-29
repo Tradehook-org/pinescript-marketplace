@@ -304,3 +304,13 @@
 - [x] Investigate missing detailed algorithm descriptions
 - [x] Restore full descriptions for all 28 algorithms
 - [x] Implement Streamdown markdown rendering for descriptions
+
+
+## Category Landing Pages
+- [x] Add tradingStyle field to products schema
+- [x] Categorize all 28 algorithms by trading style
+- [x] Create CategoryPage component with hero section
+- [x] Build category-specific content (descriptions, benefits)
+- [x] Add routes for /category/scalping, /category/swing-trading, etc.
+- [x] Add category navigation badges to Products page
+- [x] Test all category pages display correct algorithms

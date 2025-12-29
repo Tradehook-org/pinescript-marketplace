@@ -276,6 +276,45 @@ export default function Products() {
         </div>
       </section>
 
+      {/* Trading Style Categories */}
+      <section className="py-8 border-b">
+        <div className="container">
+          <h2 className="text-lg font-semibold mb-4">Browse by Trading Style</h2>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/category/scalping">
+              <Badge variant="outline" className="py-2 px-4 text-sm cursor-pointer hover:bg-yellow-500/10 hover:border-yellow-500 transition-colors">
+                ⚡ Scalping
+              </Badge>
+            </Link>
+            <Link href="/category/swing-trading">
+              <Badge variant="outline" className="py-2 px-4 text-sm cursor-pointer hover:bg-blue-500/10 hover:border-blue-500 transition-colors">
+                📊 Swing Trading
+              </Badge>
+            </Link>
+            <Link href="/category/trend-following">
+              <Badge variant="outline" className="py-2 px-4 text-sm cursor-pointer hover:bg-green-500/10 hover:border-green-500 transition-colors">
+                📈 Trend Following
+              </Badge>
+            </Link>
+            <Link href="/category/mean-reversion">
+              <Badge variant="outline" className="py-2 px-4 text-sm cursor-pointer hover:bg-purple-500/10 hover:border-purple-500 transition-colors">
+                🎯 Mean Reversion
+              </Badge>
+            </Link>
+            <Link href="/category/breakout">
+              <Badge variant="outline" className="py-2 px-4 text-sm cursor-pointer hover:bg-red-500/10 hover:border-red-500 transition-colors">
+                💥 Breakout
+              </Badge>
+            </Link>
+            <Link href="/category/pattern-recognition">
+              <Badge variant="outline" className="py-2 px-4 text-sm cursor-pointer hover:bg-indigo-500/10 hover:border-indigo-500 transition-colors">
+                🔷 Pattern Recognition
+              </Badge>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Products Section */}
       <section className="py-16">
         <div className="container">

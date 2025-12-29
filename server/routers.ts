@@ -51,6 +51,12 @@ export const appRouter = router({
         return product;
       }),
 
+    getByTradingStyle: publicProcedure
+      .input(z.object({ tradingStyle: z.string() }))
+      .query(async ({ input }) => {
+        return db.getProductsByTradingStyle(input.tradingStyle);
+      }),
+
     checkOwnership: protectedProcedure
       .input(z.object({ productId: z.number() }))
       .query(async ({ ctx, input }) => {

@@ -92,6 +92,13 @@
       "when": 1766912234503,
       "tag": "0012_free_grey_gargoyle",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1766988676514,
+      "tag": "0013_glorious_stellaris",
+      "breakpoints": true
     }
   ]
 }

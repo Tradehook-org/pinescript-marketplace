@@ -55,6 +55,7 @@ export const products = mysqlTable("products", {
   averageRating: decimal("averageRating", { precision: 3, scale: 2 }).default("0"), // e.g., 4.50
   reviewCount: int("reviewCount").default(0).notNull(),
   isFeatured: boolean("isFeatured").default(false).notNull(),
+  tradingStyle: mysqlEnum("tradingStyle", ["scalping", "swing-trading", "trend-following", "mean-reversion", "breakout", "pattern-recognition"]),
   isActive: boolean("isActive").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

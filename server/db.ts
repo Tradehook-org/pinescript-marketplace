@@ -110,6 +110,15 @@ export async function getAllProducts(): Promise<Product[]> {
   return db.select().from(products).where(eq(products.isActive, true)).orderBy(products.name);
 }
 
+export async function getProductsByTradingStyle(tradingStyle: string): Promise<Product[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(products)
+    .where(and(eq(products.isActive, true), eq(products.tradingStyle, tradingStyle as any)))
+    .orderBy(desc(products.profitFactor));
+}
+
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
   const db = await getDb();
   if (!db) return undefined;
