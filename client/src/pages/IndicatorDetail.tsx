@@ -232,11 +232,11 @@ export default function IndicatorDetail() {
               <Card className="sticky top-6">
                 <CardHeader className="pb-4">
                   <Badge variant="secondary" className="w-fit mb-2">
-                    {indicator.subscriptionTier ? TIER_NAMES[indicator.subscriptionTier] : 'Indicator'}
+                    {indicator.tier ? indicator.tier : 'Indicator'}
                   </Badge>
-                  <CardTitle>Requires {indicator.subscriptionTier ? TIER_NAMES[indicator.subscriptionTier] : 'Subscription'} Plan</CardTitle>
+                  <CardTitle>Requires Subscription</CardTitle>
                   <CardDescription>
-                    Subscribe to {indicator.subscriptionTier ? TIER_NAMES[indicator.subscriptionTier] : 'a plan'} or higher to access
+                    Subscribe to access this indicator
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
