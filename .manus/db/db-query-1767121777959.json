@@ -1,0 +1,60 @@
+{
+  "query": "SELECT id, name, SUBSTRING(description, 1, 200) as desc_preview FROM indicators WHERE description LIKE '%TH_MTMGBS%' OR longDescription LIKE '%TH_MTMGBS%' LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT id, name, SUBSTRING(description, 1, 200) as desc_preview FROM indicators WHERE description LIKE '%TH_MTMGBS%' OR longDescription LIKE '%TH_MTMGBS%' LIMIT 10;",
+  "rows": [
+    {
+      "id": "30001",
+      "name": "Tradehook.tech-MTMGBS-TrendStepper",
+      "desc_preview": "Adaptive step-based trend following system that uses a stepped price channel methodology. Unlike traditional moving averages that lag price action, TrendStepper only changes direction when price moves"
+    },
+    {
+      "id": "30003",
+      "name": "Tradehook.tech-MTMGBS-VolMoAlgo (VMAlgo)",
+      "desc_preview": "The crown jewel of the TH_MTMGBS suite - a sophisticated algorithm combining volatility bands, dual EMA momentum, and distance calculations for comprehensive market state analysis."
+    },
+    {
+      "id": "30010",
+      "name": "Tradehook.tech-MTMGBS-SwingStructure",
+      "desc_preview": "Multi-level swing point detection providing clean identification of swing highs and lows at minor, intermediate, and major levels."
+    },
+    {
+      "id": "30011",
+      "name": "Tradehook.tech-MTMGBS-AT_Trader",
+      "desc_preview": "Automatic trendline detection and breakout system that connects swing highs and lows, extending lines and detecting breakouts."
+    },
+    {
+      "id": "30012",
+      "name": "Tradehook.tech-MTMGBS-CandleStix",
+      "desc_preview": "Comprehensive candlestick pattern recognition scanning for all major single-bar, two-bar, and three-bar patterns."
+    },
+    {
+      "id": "30013",
+      "name": "Tradehook.tech-MTMGBS-PatternFinder",
+      "desc_preview": "M/W pattern and double top/bottom detection with neckline calculation and price target projection."
+    },
+    {
+      "id": "30014",
+      "name": "Tradehook.tech-MTMGBS-ACP",
+      "desc_preview": "Advanced Chart Patterns detecting complex multi-point patterns including Head & Shoulders, triangles, wedges, and channels."
+    },
+    {
+      "id": "30015",
+      "name": "Tradehook.tech-MTMGBS-Waves",
+      "desc_preview": "Semi-automated Elliott Wave analysis identifying potential 5-wave impulse structures and 3-wave corrections."
+    },
+    {
+      "id": "30016",
+      "name": "Tradehook.tech-MTMGBS-Frequencies",
+      "desc_preview": "Multi-cycle frequency analysis using spectral analysis techniques to identify dominant cycles."
+    },
+    {
+      "id": "30017",
+      "name": "Tradehook.tech-MTMGBS-VMDivergences",
+      "desc_preview": "Comprehensive momentum divergence detection scanning for both regular and hidden divergences."
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tdesc_preview\n30001\tTradehook.tech-MTMGBS-TrendStepper\tAdaptive step-based trend following system that uses a stepped price channel methodology. Unlike traditional moving averages that lag price action, TrendStepper only changes direction when price moves\n30003\tTradehook.tech-MTMGBS-VolMoAlgo (VMAlgo)\tThe crown jewel of the TH_MTMGBS suite - a sophisticated algorithm combining volatility bands, dual EMA momentum, and distance calculations for comprehensive market state analysis.\n30010\tTradehook.tech-MTMGBS-SwingStructure\tMulti-level swing point detection providing clean identification of swing highs and lows at minor, intermediate, and major levels.\n30011\tTradehook.tech-MTMGBS-AT_Trader\tAutomatic trendline detection and breakout system that connects swing highs and lows, extending lines and detecting breakouts.\n30012\tTradehook.tech-MTMGBS-CandleStix\tComprehensive candlestick pattern recognition scanning for all major single-bar, two-bar, and three-bar patterns.\n30013\tTradehook.tech-MTMGBS-PatternFinder\tM/W pattern and double top/bottom detection with neckline calculation and price target projection.\n30014\tTradehook.tech-MTMGBS-ACP\tAdvanced Chart Patterns detecting complex multi-point patterns including Head & Shoulders, triangles, wedges, and channels.\n30015\tTradehook.tech-MTMGBS-Waves\tSemi-automated Elliott Wave analysis identifying potential 5-wave impulse structures and 3-wave corrections.\n30016\tTradehook.tech-MTMGBS-Frequencies\tMulti-cycle frequency analysis using spectral analysis techniques to identify dominant cycles.\n30017\tTradehook.tech-MTMGBS-VMDivergences\tComprehensive momentum divergence detection scanning for both regular and hidden divergences.\n",
+  "stderr": "",
+  "execution_time_ms": 95
+}
