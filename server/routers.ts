@@ -914,6 +914,95 @@ export const appRouter = router({
       };
     }),
   }),
+
+  // Indicators router
+  indicators: router({
+    list: publicProcedure.query(async () => {
+      return db.getAllIndicators();
+    }),
+
+    getBySlug: publicProcedure
+      .input(z.object({ slug: z.string() }))
+      .query(async ({ input }) => {
+        const indicator = await db.getIndicatorBySlug(input.slug);
+        if (!indicator) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Indicator not found' });
+        }
+        return indicator;
+      }),
+
+    checkOwnership: protectedProcedure
+      .input(z.object({ indicatorId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        return db.hasUserPurchasedIndicator(ctx.user.id, input.indicatorId);
+      }),
+
+    // Wishlist
+    getWishlist: protectedProcedure.query(async ({ ctx }) => {
+      return db.getUserIndicatorWishlist(ctx.user.id);
+    }),
+
+    addToWishlist: protectedProcedure
+      .input(z.object({ indicatorId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await db.addIndicatorToWishlist(ctx.user.id, input.indicatorId);
+        return { success: true };
+      }),
+
+    removeFromWishlist: protectedProcedure
+      .input(z.object({ indicatorId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await db.removeIndicatorFromWishlist(ctx.user.id, input.indicatorId);
+        return { success: true };
+      }),
+
+    // Admin endpoints
+    create: adminProcedure
+      .input(z.object({
+        name: z.string(),
+        slug: z.string(),
+        description: z.string(),
+        longDescription: z.string().optional(),
+        price: z.string(),
+        fileKey: z.string(),
+        fileName: z.string(),
+        category: z.string().optional(),
+        complexity: z.enum(['low', 'medium', 'high']).optional(),
+        subscriptionTier: z.enum(['tier1', 'tier2', 'tier3', 'tier4']).optional(),
+        imageUrl: z.string().optional(),
+        features: z.string().optional(),
+        isFeatured: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.createIndicator(input);
+        return { success: true };
+      }),
+
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        description: z.string().optional(),
+        longDescription: z.string().optional(),
+        price: z.string().optional(),
+        imageUrl: z.string().optional(),
+        features: z.string().optional(),
+        isFeatured: z.boolean().optional(),
+        isActive: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...updates } = input;
+        await db.updateIndicator(id, updates);
+        return { success: true };
+      }),
+
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteIndicator(input.id);
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

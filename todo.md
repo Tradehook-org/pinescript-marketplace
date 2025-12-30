@@ -334,3 +334,13 @@
 - [x] Add Organization schema to homepage
 - [x] Implement SEO component on all pages
 - [x] Test meta tags render correctly
+
+
+## Indicators Page
+- [x] Create indicators table in database schema
+- [x] Add indicator database helpers and tRPC endpoints
+- [x] Create Indicators listing page matching Algorithms style
+- [x] Create Indicator detail page
+- [x] Add Tradehook.tech-MTMGBS-ICT Full Suite indicator to database
+- [x] Add navigation and routes for Indicators
+- [x] Test and verify all changes

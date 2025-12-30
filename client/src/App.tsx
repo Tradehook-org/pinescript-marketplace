@@ -30,6 +30,8 @@ import SubscriptionSuccess from "./pages/SubscriptionSuccess";
 import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
 import CategoryPage from "./pages/CategoryPage";
+import Indicators from "./pages/Indicators";
+import IndicatorDetail from "./pages/IndicatorDetail";
 
 function Navigation() {
   const [, setLocation] = useLocation();
@@ -77,6 +79,11 @@ function Navigation() {
               <Link href="/products">
                 <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
                   Algorithms
+                </span>
+              </Link>
+              <Link href="/indicators">
+                <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
+                  Indicators
                 </span>
               </Link>
               <Link href="/pricing">
@@ -191,6 +198,8 @@ function Router() {
         <Route path="/products" component={Products} />
         <Route path="/products/:slug" component={ProductDetail} />
         <Route path="/category/:category" component={CategoryPage} />
+        <Route path="/indicators" component={Indicators} />
+        <Route path="/indicators/:slug" component={IndicatorDetail} />
         <Route path="/pricing" component={Pricing} />
         <Route path="/subscription" component={Subscription} />
         <Route path="/subscription/success" component={SubscriptionSuccess} />

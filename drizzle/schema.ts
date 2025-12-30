@@ -314,3 +314,81 @@ export const userSubscriptions = mysqlTable("user_subscriptions", {
 
 export type UserSubscription = typeof userSubscriptions.$inferSelect;
 export type InsertUserSubscription = typeof userSubscriptions.$inferInsert;
+
+
+/**
+ * Indicators table - Pine Script indicators for sale (separate from algorithms)
+ */
+export const indicators = mysqlTable("indicators", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  description: text("description").notNull(),
+  longDescription: text("longDescription"),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  stripePriceId: varchar("stripePriceId", { length: 255 }),
+  stripeProductId: varchar("stripeProductId", { length: 255 }),
+  fileKey: varchar("fileKey", { length: 512 }).notNull(),
+  fileName: varchar("fileName", { length: 255 }).notNull(),
+  category: varchar("category", { length: 100 }),
+  complexity: mysqlEnum("complexity", ["low", "medium", "high"]).default("medium"),
+  subscriptionTier: mysqlEnum("subscriptionTier", ["tier1", "tier2", "tier3", "tier4"]).default("tier1"),
+  imageUrl: varchar("imageUrl", { length: 512 }),
+  // Features list (JSON array of feature strings)
+  features: text("features"),
+  // Ratings
+  averageRating: decimal("averageRating", { precision: 3, scale: 2 }).default("0"),
+  reviewCount: int("reviewCount").default(0).notNull(),
+  isFeatured: boolean("isFeatured").default(false).notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Indicator = typeof indicators.$inferSelect;
+export type InsertIndicator = typeof indicators.$inferInsert;
+
+/**
+ * User indicator purchases - tracks which indicators a user owns
+ */
+export const userIndicatorPurchases = mysqlTable("user_indicator_purchases", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  indicatorId: int("indicatorId").notNull(),
+  orderId: int("orderId").notNull(),
+  purchasedAt: timestamp("purchasedAt").defaultNow().notNull(),
+});
+
+export type UserIndicatorPurchase = typeof userIndicatorPurchases.$inferSelect;
+export type InsertUserIndicatorPurchase = typeof userIndicatorPurchases.$inferInsert;
+
+/**
+ * Indicator reviews - user ratings and feedback for indicators
+ */
+export const indicatorReviews = mysqlTable("indicator_reviews", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  indicatorId: int("indicatorId").notNull(),
+  rating: int("rating").notNull(), // 1-5 stars
+  title: varchar("title", { length: 200 }),
+  comment: text("comment"),
+  isVerifiedPurchase: boolean("isVerifiedPurchase").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type IndicatorReview = typeof indicatorReviews.$inferSelect;
+export type InsertIndicatorReview = typeof indicatorReviews.$inferInsert;
+
+/**
+ * Indicator wishlist - User's saved indicators for later
+ */
+export const indicatorWishlists = mysqlTable("indicator_wishlists", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  indicatorId: int("indicatorId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type IndicatorWishlist = typeof indicatorWishlists.$inferSelect;
+export type InsertIndicatorWishlist = typeof indicatorWishlists.$inferInsert;

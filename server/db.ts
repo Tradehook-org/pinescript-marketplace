@@ -1,7 +1,7 @@
 import { eq, desc, asc, sql, gte, lte, inArray, ne, or, and, gt } from "drizzle-orm";
 import { calculateTier, getTierConfig, TierName } from "../shared/tiers";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward, wishlists, Wishlist, InsertWishlist, subscriptionPlans, SubscriptionPlan, InsertSubscriptionPlan, userSubscriptions, UserSubscription, InsertUserSubscription } from "../drizzle/schema";
+import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward, wishlists, Wishlist, InsertWishlist, subscriptionPlans, SubscriptionPlan, InsertSubscriptionPlan, userSubscriptions, UserSubscription, InsertUserSubscription, indicators, Indicator, InsertIndicator, userIndicatorPurchases, InsertUserIndicatorPurchase, indicatorReviews, InsertIndicatorReview, indicatorWishlists, InsertIndicatorWishlist } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -1150,4 +1150,170 @@ export async function getUserOrderHistory(userId: number) {
   );
   
   return ordersWithItems;
+}
+
+
+// ============================================
+// INDICATOR HELPERS
+// ============================================
+
+export async function getAllIndicators() {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get indicators: database not available");
+    return [];
+  }
+
+  const result = await db.select().from(indicators)
+    .where(eq(indicators.isActive, true))
+    .orderBy(desc(indicators.isFeatured), desc(indicators.createdAt));
+  return result;
+}
+
+export async function getIndicatorBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get indicator: database not available");
+    return undefined;
+  }
+
+  const result = await db.select().from(indicators)
+    .where(eq(indicators.slug, slug))
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getIndicatorById(id: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get indicator: database not available");
+    return undefined;
+  }
+
+  const result = await db.select().from(indicators)
+    .where(eq(indicators.id, id))
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createIndicator(indicator: InsertIndicator) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  const result = await db.insert(indicators).values(indicator);
+  return result;
+}
+
+export async function updateIndicator(id: number, updates: Partial<InsertIndicator>) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  await db.update(indicators)
+    .set(updates)
+    .where(eq(indicators.id, id));
+}
+
+export async function deleteIndicator(id: number) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  // Soft delete by setting isActive to false
+  await db.update(indicators)
+    .set({ isActive: false })
+    .where(eq(indicators.id, id));
+}
+
+export async function getUserIndicatorPurchases(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user indicator purchases: database not available");
+    return [];
+  }
+
+  const result = await db.select({
+    indicatorId: userIndicatorPurchases.indicatorId,
+    purchasedAt: userIndicatorPurchases.purchasedAt,
+  })
+    .from(userIndicatorPurchases)
+    .where(eq(userIndicatorPurchases.userId, userId));
+  return result;
+}
+
+export async function hasUserPurchasedIndicator(userId: number, indicatorId: number) {
+  const db = await getDb();
+  if (!db) {
+    return false;
+  }
+
+  const result = await db.select()
+    .from(userIndicatorPurchases)
+    .where(and(
+      eq(userIndicatorPurchases.userId, userId),
+      eq(userIndicatorPurchases.indicatorId, indicatorId)
+    ))
+    .limit(1);
+  return result.length > 0;
+}
+
+export async function createIndicatorPurchase(purchase: InsertUserIndicatorPurchase) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  await db.insert(userIndicatorPurchases).values(purchase);
+}
+
+// Indicator wishlist helpers
+export async function getUserIndicatorWishlist(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+
+  const result = await db.select({
+    indicatorId: indicatorWishlists.indicatorId,
+  })
+    .from(indicatorWishlists)
+    .where(eq(indicatorWishlists.userId, userId));
+  return result.map(w => w.indicatorId);
+}
+
+export async function addIndicatorToWishlist(userId: number, indicatorId: number) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  // Check if already in wishlist
+  const existing = await db.select()
+    .from(indicatorWishlists)
+    .where(and(
+      eq(indicatorWishlists.userId, userId),
+      eq(indicatorWishlists.indicatorId, indicatorId)
+    ))
+    .limit(1);
+
+  if (existing.length === 0) {
+    await db.insert(indicatorWishlists).values({ userId, indicatorId });
+  }
+}
+
+export async function removeIndicatorFromWishlist(userId: number, indicatorId: number) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  await db.delete(indicatorWishlists)
+    .where(and(
+      eq(indicatorWishlists.userId, userId),
+      eq(indicatorWishlists.indicatorId, indicatorId)
+    ));
 }
