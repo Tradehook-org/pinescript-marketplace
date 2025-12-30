@@ -1,4 +1,5 @@
 import { trpc } from "@/lib/trpc";
+import { SEO, SEOConfigs } from "@/components/SEO";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -178,6 +179,7 @@ export default function Products() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+      <SEO {...SEOConfigs.products} />
       {/* Hero Section with Featured Carousel */}
       <section className="bg-primary text-primary-foreground py-12 pb-6">
         <div className="container">

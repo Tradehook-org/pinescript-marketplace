@@ -1,5 +1,6 @@
 import { useParams, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { SEO, SEOConfigs } from "@/components/SEO";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -187,6 +188,10 @@ export default function CategoryPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO 
+        {...SEOConfigs.category(category)}
+        description={config.description}
+      />
       {/* Hero Section */}
       <section className={`relative bg-gradient-to-br ${config.gradient} border-b`}>
         <div className="container py-16">

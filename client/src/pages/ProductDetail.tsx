@@ -1,5 +1,6 @@
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -112,8 +113,33 @@ export default function ProductDetail() {
 
   const productTier = product.subscriptionTier || 'tier1';
 
+  // Calculate average rating and review count for SEO
+  const avgRating = reviews && reviews.length > 0 
+    ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length 
+    : undefined;
+  const reviewCount = reviews?.length || 0;
+
   return (
     <div className="min-h-screen bg-background">
+      <SEO 
+        title={product.name}
+        description={product.description.substring(0, 160)}
+        url={`/products/${product.slug}`}
+        type="product"
+        image={product.imageUrl || undefined}
+        product={{
+          name: product.name,
+          description: product.description,
+          price: parseFloat(product.price) || 0,
+          currency: 'USD',
+          image: product.imageUrl || undefined,
+          rating: avgRating,
+          reviewCount: reviewCount,
+          availability: 'InStock',
+          sku: product.slug,
+          category: product.tradingStyle || 'Trading Algorithm',
+        }}
+      />
       <div className="container py-8">
         <Link href="/products">
           <Button variant="ghost" className="mb-6">

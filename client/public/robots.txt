@@ -1,0 +1,21 @@
+# Robots.txt for Pine Script Algorithm Marketplace
+# https://pinemarket-hrt8jhu7.manus.space
+
+User-agent: *
+Allow: /
+
+# Disallow admin and API routes
+Disallow: /api/
+Disallow: /admin
+Disallow: /checkout
+Disallow: /my-orders
+Disallow: /subscribers
+
+# Allow search engines to crawl product and category pages
+Allow: /products
+Allow: /category
+Allow: /pricing
+Allow: /help
+
+# Sitemap location
+Sitemap: https://pinemarket-hrt8jhu7.manus.space/sitemap.xml
