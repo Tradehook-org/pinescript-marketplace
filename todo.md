@@ -353,3 +353,7 @@
 - [x] Assign pricing ($99-$299 based on complexity)
 - [x] Update Indicators page to display all 23 indicators
 - [x] Test all indicator detail pages
+
+
+## Indicator Naming Convention
+- [x] Update all indicator names to use "Tradehook.tech-MTMGBS-" prefix

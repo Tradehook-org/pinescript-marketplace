@@ -1,0 +1,125 @@
+{
+  "query": "SELECT id, name, slug FROM indicators ORDER BY name LIMIT 30;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT id, name, slug FROM indicators ORDER BY name LIMIT 30;",
+  "rows": [
+    {
+      "id": "30014",
+      "name": "TH_MTMGBS_ACP",
+      "slug": "acp"
+    },
+    {
+      "id": "30004",
+      "name": "TH_MTMGBS_ATR_Suite",
+      "slug": "atr-suite"
+    },
+    {
+      "id": "30011",
+      "name": "TH_MTMGBS_AT_Trader",
+      "slug": "at-trader"
+    },
+    {
+      "id": "30006",
+      "name": "TH_MTMGBS_AnchoredVolume",
+      "slug": "anchoredvolume"
+    },
+    {
+      "id": "30021",
+      "name": "TH_MTMGBS_Barometer",
+      "slug": "barometer"
+    },
+    {
+      "id": "30012",
+      "name": "TH_MTMGBS_CandleStix",
+      "slug": "candlestix"
+    },
+    {
+      "id": "30018",
+      "name": "TH_MTMGBS_CycleForecaster",
+      "slug": "cycleforecaster"
+    },
+    {
+      "id": "30016",
+      "name": "TH_MTMGBS_Frequencies",
+      "slug": "frequencies"
+    },
+    {
+      "id": "30019",
+      "name": "TH_MTMGBS_GapFinder",
+      "slug": "gapfinder"
+    },
+    {
+      "id": "30022",
+      "name": "TH_MTMGBS_MultiTools",
+      "slug": "multitools"
+    },
+    {
+      "id": "30013",
+      "name": "TH_MTMGBS_PatternFinder",
+      "slug": "patternfinder"
+    },
+    {
+      "id": "30009",
+      "name": "TH_MTMGBS_SMC",
+      "slug": "smc"
+    },
+    {
+      "id": "30010",
+      "name": "TH_MTMGBS_SwingStructure",
+      "slug": "swingstructure"
+    },
+    {
+      "id": "30020",
+      "name": "TH_MTMGBS_TrailingStopsAndTargets",
+      "slug": "trailingstops"
+    },
+    {
+      "id": "30001",
+      "name": "TH_MTMGBS_TrendStepper",
+      "slug": "trendstepper"
+    },
+    {
+      "id": "30002",
+      "name": "TH_MTMGBS_TriSmoothStepper",
+      "slug": "trismoothstepper"
+    },
+    {
+      "id": "30017",
+      "name": "TH_MTMGBS_VMDivergences",
+      "slug": "vmdivergences"
+    },
+    {
+      "id": "30008",
+      "name": "TH_MTMGBS_VSA",
+      "slug": "vsa"
+    },
+    {
+      "id": "30005",
+      "name": "TH_MTMGBS_VWAPADAPT",
+      "slug": "vwapadapt"
+    },
+    {
+      "id": "30003",
+      "name": "TH_MTMGBS_VolMoAlgo (VMAlgo)",
+      "slug": "vmalgo-indicator"
+    },
+    {
+      "id": "30007",
+      "name": "TH_MTMGBS_VolumeFinder",
+      "slug": "volumefinder"
+    },
+    {
+      "id": "30015",
+      "name": "TH_MTMGBS_Waves",
+      "slug": "waves"
+    },
+    {
+      "id": "1",
+      "name": "Tradehook.tech-MTMGBS-ICT Full Suite",
+      "slug": "mtmgbs-ict-full-suite"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tslug\n30014\tTH_MTMGBS_ACP\tacp\n30004\tTH_MTMGBS_ATR_Suite\tatr-suite\n30011\tTH_MTMGBS_AT_Trader\tat-trader\n30006\tTH_MTMGBS_AnchoredVolume\tanchoredvolume\n30021\tTH_MTMGBS_Barometer\tbarometer\n30012\tTH_MTMGBS_CandleStix\tcandlestix\n30018\tTH_MTMGBS_CycleForecaster\tcycleforecaster\n30016\tTH_MTMGBS_Frequencies\tfrequencies\n30019\tTH_MTMGBS_GapFinder\tgapfinder\n30022\tTH_MTMGBS_MultiTools\tmultitools\n30013\tTH_MTMGBS_PatternFinder\tpatternfinder\n30009\tTH_MTMGBS_SMC\tsmc\n30010\tTH_MTMGBS_SwingStructure\tswingstructure\n30020\tTH_MTMGBS_TrailingStopsAndTargets\ttrailingstops\n30001\tTH_MTMGBS_TrendStepper\ttrendstepper\n30002\tTH_MTMGBS_TriSmoothStepper\ttrismoothstepper\n30017\tTH_MTMGBS_VMDivergences\tvmdivergences\n30008\tTH_MTMGBS_VSA\tvsa\n30005\tTH_MTMGBS_VWAPADAPT\tvwapadapt\n30003\tTH_MTMGBS_VolMoAlgo (VMAlgo)\tvmalgo-indicator\n30007\tTH_MTMGBS_VolumeFinder\tvolumefinder\n30015\tTH_MTMGBS_Waves\twaves\n1\tTradehook.tech-MTMGBS-ICT Full Suite\tmtmgbs-ict-full-suite\n",
+  "stderr": "",
+  "execution_time_ms": 214
+}
