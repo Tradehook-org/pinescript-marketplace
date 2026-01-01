@@ -256,38 +256,7 @@ export default function IndicatorDetail() {
                     </Link>
                   </div>
 
-                  {/* One-Time Purchase */}
-                  <div className="p-4 rounded-lg border">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-emerald-600 font-bold">$</span>
-                      <h4 className="font-semibold">One-Time Purchase</h4>
-                    </div>
-                    <p className="text-sm text-muted-foreground mb-3">
-                      Own the complete Pine Script source code forever. Modify, customize, and use it on your own TradingView account.
-                    </p>
-                    <div className="text-3xl font-bold text-emerald-600 mb-3">
-                      ${parseFloat(indicator.price).toLocaleString()}
-                    </div>
-                    <Button variant="outline" className="w-full" disabled>
-                      Subscribe to any tier to unlock one-time purchases
-                    </Button>
-                    <div className="mt-4 space-y-2">
-                      <p className="text-xs text-muted-foreground font-medium">What you get with source code:</p>
-                      <div className="space-y-1">
-                        {[
-                          "Complete Pine Script v5 source code",
-                          "Lifetime ownership - no recurring fees",
-                          "Full customization rights",
-                          "Use on your own TradingView account"
-                        ].map((item, idx) => (
-                          <div key={idx} className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <Check className="h-3 w-3 text-emerald-500" />
-                            {item}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+
 
                   {/* Wishlist Button */}
                   <Button

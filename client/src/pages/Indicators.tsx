@@ -332,10 +332,7 @@ export default function Indicators() {
                       )}
                     </CardContent>
 
-                    <CardFooter className="flex items-center justify-between border-t pt-4">
-                      <div className="text-2xl font-bold text-emerald-600">
-                        ${parseFloat(indicator.price).toLocaleString()}
-                      </div>
+                    <CardFooter className="flex items-center justify-end border-t pt-4">
                       <Link href={`/indicators/${indicator.slug}`}>
                         <Button>View Details</Button>
                       </Link>

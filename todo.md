@@ -359,3 +359,10 @@
 - [x] Update all indicator names to use "Tradehook.tech-MTMGBS-" prefix
 
 - [x] Replace all remaining TH_MTMGBS references with Tradehook.tech-MTMGBS in codebase and database
+
+
+## Indicator Pricing & Subscription Fixes
+- [ ] Remove price display from Indicators listing page
+- [ ] Remove price display from Indicator detail pages
+- [ ] Fix free subscription button that is failing
+- [ ] Test subscription flow for indicators
