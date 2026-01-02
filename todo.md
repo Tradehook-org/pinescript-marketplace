@@ -604,3 +604,22 @@
 - [x] Display feedback submission confirmation
 - [x] Add Expand All / Collapse All buttons
 - [x] Add quick jump links to issues
+
+## Language Selector & Translations (Jan 2, 2026)
+- [x] Create LanguageContext with translation system
+- [x] Add translations for French
+- [x] Add translations for German
+- [x] Add translations for Italian
+- [x] Add translations for Korean
+- [x] Add translations for Portuguese
+- [x] Add translations for Russian
+- [x] Add translations for Spanish
+- [x] Create language selector dropdown in navigation
+- [x] Persist language preference in localStorage
+- [x] Apply translations across all pages
+
+## Contact Support Form on Negative Feedback (Jan 2, 2026)
+- [x] Add Contact Support form that appears when user clicks "No" on feedback
+- [x] Collect issue details and contact information
+- [x] Send support request to mtmgbs@tradehook.tech
+- [x] Show confirmation after submission

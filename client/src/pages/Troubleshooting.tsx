@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { SEO } from "@/components/SEO";
 import { Link } from "wouter";
 import { 
@@ -29,11 +31,13 @@ import {
   Shield,
   ThumbsUp,
   ThumbsDown,
-  X
+  X,
+  Send
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface TroubleshootingItem {
   id: string;
@@ -53,259 +57,336 @@ const troubleshootingItems: TroubleshootingItem[] = [
     title: "Indicator Not Showing on Chart",
     icon: <EyeOff className="h-6 w-6" />,
     iconColor: "text-red-400",
-    description: "You've added our indicator but it doesn't appear on your TradingView chart.",
-    keywords: ["not showing", "invisible", "missing", "can't see", "disappeared", "hidden", "blank", "empty chart"],
+    description: "Your indicator doesn't appear on the chart after adding it",
     causes: [
-      "Indicator access hasn't been granted yet",
-      "Wrong TradingView username submitted",
-      "Indicator is hidden or minimized",
-      "Chart timeframe doesn't match indicator settings",
-      "Indicator is applied to wrong chart pane"
+      "You haven't been granted access to the invite-only script",
+      "The indicator is applied to an incompatible chart type or timeframe",
+      "TradingView has a display issue or cache problem",
+      "The indicator requires specific market data that isn't available"
     ],
     solutions: [
       {
-        step: "Verify your subscription status",
-        detail: "Log into your account and check that your subscription is active. Go to Profile > Subscription to verify."
+        step: "Verify Access Permission",
+        detail: "Go to your Profile page and ensure your TradingView username is correctly entered. We need to grant you access to the invite-only script."
       },
       {
-        step: "Check your TradingView username",
-        detail: "Ensure the username you submitted matches your TradingView account exactly (case-sensitive). Go to Profile to update if needed."
+        step: "Check Chart Compatibility",
+        detail: "Some indicators only work on specific chart types (candlestick, Heikin Ashi) or timeframes. Try switching to a daily candlestick chart."
       },
       {
-        step: "Wait for access to be granted",
-        detail: "After submitting your username, it can take 24-48 hours for us to grant indicator access. Check your email for confirmation."
+        step: "Refresh TradingView",
+        detail: "Press Ctrl+Shift+R (or Cmd+Shift+R on Mac) to hard refresh TradingView, clearing the cache."
       },
       {
-        step: "Look in 'Invite-Only Scripts'",
-        detail: "Open the Indicators panel (press '/'), then click 'Invite-only scripts' in the left sidebar. Our indicators should appear there."
-      },
-      {
-        step: "Check indicator visibility",
-        detail: "Click the eye icon next to the indicator name in the top-left of your chart to toggle visibility. Make sure it's not hidden."
-      },
-      {
-        step: "Refresh the page",
-        detail: "Sometimes TradingView needs a refresh. Press Ctrl+Shift+R (or Cmd+Shift+R on Mac) to hard refresh the page."
+        step: "Re-add the Indicator",
+        detail: "Remove the indicator from your chart, then add it again from Indicators > Invite-Only Scripts."
       }
     ],
-    stillNeedHelp: "If the indicator still doesn't show after 48 hours, contact our support with your TradingView username and subscription details."
+    stillNeedHelp: "If the indicator still doesn't show after trying all steps, please contact us with your TradingView username and a screenshot of your chart.",
+    keywords: ["not showing", "invisible", "can't see", "doesn't appear", "missing", "blank"]
   },
   {
     id: "alerts-not-firing",
     title: "Alerts Not Firing",
     icon: <BellOff className="h-6 w-6" />,
     iconColor: "text-amber-400",
-    description: "You've set up alerts but they're not triggering when expected.",
-    keywords: ["alerts", "notifications", "not firing", "not triggering", "no alerts", "alert not working", "push notification", "email alert"],
+    description: "You've set up alerts but they're not triggering when expected",
     causes: [
-      "Alert condition not met",
-      "Alert is paused or expired",
-      "Notification settings disabled",
-      "Reached alert limit on your TradingView plan",
-      "Alert set on wrong timeframe or symbol"
+      "Alert conditions haven't been met yet",
+      "You've reached your TradingView alert limit",
+      "The alert was set on a different timeframe than expected",
+      "TradingView notification settings are disabled"
     ],
     solutions: [
       {
-        step: "Check alert status",
-        detail: "Click the alarm clock icon in the right sidebar. Look for your alert and check if it shows 'Active' status. Paused alerts won't fire."
+        step: "Check Alert Conditions",
+        detail: "Review the alert condition you set. Make sure the price/indicator values need to cross the threshold, not just be above/below it."
       },
       {
-        step: "Verify alert hasn't expired",
-        detail: "Free TradingView accounts have alerts that expire. Check the expiration date and recreate if needed."
+        step: "Verify Alert Limit",
+        detail: "Free TradingView accounts have limited alerts. Go to Alerts panel and check if you've hit your limit. Consider upgrading your TradingView plan."
       },
       {
-        step: "Check notification settings",
-        detail: "Go to TradingView Settings > Notifications. Ensure email, push, and/or SMS notifications are enabled."
+        step: "Match Timeframes",
+        detail: "Alerts trigger based on the timeframe they were created on. If you set an alert on the 1H chart, it won't fire on 15M movements."
       },
       {
-        step: "Verify alert condition",
-        detail: "Open the alert settings and confirm the condition matches what you expect. For our indicators, use conditions like 'Buy Signal' or 'Sell Signal'."
-      },
-      {
-        step: "Check your alert limit",
-        detail: "Free accounts only get 1 active alert. If you need more, consider upgrading your TradingView plan or removing unused alerts."
-      },
-      {
-        step: "Test with a simple alert",
-        detail: "Create a simple price crossing alert to verify notifications are working. If this fires but indicator alerts don't, the issue is with the alert condition."
+        step: "Check Notification Settings",
+        detail: "In TradingView, go to Settings > Notifications and ensure all notification methods (popup, email, app) are enabled."
       }
     ],
-    stillNeedHelp: "If alerts still don't fire, try deleting and recreating the alert. Make sure to select the correct indicator from the dropdown."
+    stillNeedHelp: "If alerts still aren't working, send us your alert configuration and we'll help diagnose the issue.",
+    keywords: ["alerts", "notifications", "not firing", "not triggering", "no alert", "silent"]
   },
   {
     id: "access-denied",
-    title: "Access Denied / Script Error",
+    title: "Access Denied / Script Not Found",
     icon: <Lock className="h-6 w-6" />,
     iconColor: "text-purple-400",
-    description: "You see 'Access Denied' or an error message when trying to use our indicator.",
-    keywords: ["access denied", "script error", "permission", "unauthorized", "forbidden", "can't access", "error message", "not authorized"],
+    description: "You see 'Access Denied' or can't find the indicator in your list",
     causes: [
-      "Subscription expired or cancelled",
-      "TradingView username changed",
-      "Access not yet granted",
-      "Using a different TradingView account",
-      "Indicator removed from your access list"
+      "Your TradingView username hasn't been added to the access list",
+      "There's a typo in your TradingView username",
+      "You're logged into a different TradingView account",
+      "The access grant is still being processed"
     ],
     solutions: [
       {
-        step: "Check subscription status",
-        detail: "Log into your account and verify your subscription is active. If expired, renew to restore access."
+        step: "Verify Your Username",
+        detail: "Double-check your TradingView username on your Profile page. It's case-sensitive and should match exactly what appears on TradingView."
       },
       {
-        step: "Verify TradingView account",
-        detail: "Make sure you're logged into the same TradingView account that you submitted to us. Check the username in TradingView's top-right corner."
+        step: "Check TradingView Account",
+        detail: "Make sure you're logged into the correct TradingView account. Click your profile icon on TradingView to verify."
       },
       {
-        step: "Re-submit your username",
-        detail: "If you recently changed your TradingView username, update it in your Profile settings. We'll need to re-grant access."
+        step: "Wait for Processing",
+        detail: "Access grants can take up to 24 hours to process. If you just subscribed, please wait and try again later."
       },
       {
-        step: "Clear browser cache",
-        detail: "Sometimes cached data causes issues. Clear your browser cache or try an incognito/private window."
-      },
-      {
-        step: "Wait for processing",
-        detail: "New subscriptions and username changes can take 24-48 hours to process. Check your email for access confirmation."
+        step: "Look in Invite-Only Scripts",
+        detail: "In TradingView, go to Indicators > Invite-Only Scripts tab. Our indicators won't appear in the public search."
       }
     ],
-    stillNeedHelp: "If you've verified your subscription and username but still see Access Denied, contact support with screenshots of the error."
+    stillNeedHelp: "If you still can't access the indicator after 24 hours, contact us with your TradingView username and subscription details.",
+    keywords: ["access denied", "permission", "can't access", "not found", "locked", "unauthorized"]
   },
   {
-    id: "indicator-wrong-values",
+    id: "wrong-values",
     title: "Indicator Showing Wrong Values",
     icon: <AlertCircle className="h-6 w-6" />,
-    iconColor: "text-blue-400",
-    description: "The indicator is displaying but the values or signals seem incorrect.",
-    keywords: ["wrong values", "incorrect", "bad signals", "wrong data", "inaccurate", "different values", "not matching", "calculation error"],
+    iconColor: "text-orange-400",
+    description: "The indicator values don't match what you expect or seem incorrect",
     causes: [
-      "Incorrect indicator settings",
-      "Wrong timeframe selected",
-      "Insufficient historical data",
-      "Symbol not supported",
-      "Settings reset to defaults"
+      "Indicator settings don't match your trading strategy",
+      "The chart symbol or exchange has different data",
+      "Historical data is being calculated differently",
+      "Timezone differences affecting calculations"
     ],
     solutions: [
       {
-        step: "Check indicator settings",
-        detail: "Click the gear icon next to the indicator name to open settings. Verify all parameters match your intended configuration."
+        step: "Review Indicator Settings",
+        detail: "Click the gear icon on the indicator and review all settings. Default values may not match your specific strategy requirements."
       },
       {
-        step: "Verify the timeframe",
-        detail: "Some indicators are optimized for specific timeframes. Check our documentation for recommended timeframes for each indicator."
+        step: "Check Symbol and Exchange",
+        detail: "Different exchanges can have different price data. Make sure you're viewing the correct symbol (e.g., BTCUSD vs BTCUSDT)."
       },
       {
-        step: "Load more historical data",
-        detail: "Scroll left on the chart to load more historical bars. Some indicators need a minimum amount of data to calculate properly."
+        step: "Compare with Documentation",
+        detail: "Review the indicator documentation to understand how values are calculated. Some indicators use specific formulas that may differ from expectations."
       },
       {
-        step: "Check symbol compatibility",
-        detail: "Our indicators work best with liquid markets (major forex pairs, popular stocks, crypto). Exotic or low-volume symbols may produce unreliable signals."
-      },
-      {
-        step: "Reset to default settings",
-        detail: "In the indicator settings, click 'Defaults' to reset all parameters. Then reconfigure based on our recommended settings."
+        step: "Test on Multiple Timeframes",
+        detail: "Try the indicator on different timeframes to see if the issue persists. Some calculations are timeframe-dependent."
       }
     ],
-    stillNeedHelp: "If values still seem wrong, take a screenshot showing the chart, timeframe, symbol, and indicator settings, then contact support."
+    stillNeedHelp: "Share a screenshot showing the unexpected values and your settings, and we'll help identify the issue.",
+    keywords: ["wrong", "incorrect", "inaccurate", "different", "not matching", "values"]
   },
   {
     id: "slow-loading",
     title: "Indicator Loading Slowly",
     icon: <Clock className="h-6 w-6" />,
-    iconColor: "text-orange-400",
-    description: "The indicator takes a long time to load or causes TradingView to lag.",
-    keywords: ["slow", "loading", "lag", "freeze", "performance", "stuck", "hanging", "unresponsive", "taking long"],
+    iconColor: "text-blue-400",
+    description: "The indicator takes a long time to load or causes TradingView to lag",
     causes: [
-      "Too many indicators on chart",
-      "Complex calculations on long history",
-      "Slow internet connection",
+      "Too many indicators on the chart at once",
+      "Complex calculations on lower timeframes",
       "Browser performance issues",
-      "TradingView server load"
+      "Slow internet connection"
     ],
     solutions: [
       {
-        step: "Reduce indicators",
-        detail: "Remove unnecessary indicators from your chart. TradingView recommends no more than 5-10 indicators per chart for optimal performance."
+        step: "Reduce Indicator Count",
+        detail: "Try removing other indicators from your chart. TradingView has limits on how many indicators can run simultaneously."
       },
       {
-        step: "Reduce visible bars",
-        detail: "Zoom in on the chart to show fewer bars. This reduces the amount of data the indicator needs to process."
+        step: "Use Higher Timeframes",
+        detail: "Lower timeframes (1m, 5m) require more data processing. Try using 15m or higher timeframes for better performance."
       },
       {
-        step: "Use a faster browser",
-        detail: "Chrome and Edge typically offer the best TradingView performance. Make sure your browser is up to date."
+        step: "Clear Browser Cache",
+        detail: "Clear your browser cache and cookies, then restart the browser. This can resolve many performance issues."
       },
       {
-        step: "Clear browser cache",
-        detail: "Accumulated cache can slow things down. Clear your browser cache and restart."
-      },
-      {
-        step: "Try the desktop app",
-        detail: "TradingView's desktop app often performs better than the web version. Download it from tradingview.com/desktop."
-      },
-      {
-        step: "Check your internet",
-        detail: "Run a speed test. TradingView works best with stable connections of 10+ Mbps."
+        step: "Try a Different Browser",
+        detail: "Chrome typically offers the best TradingView performance. Try switching browsers if you're experiencing lag."
       }
     ],
-    stillNeedHelp: "If performance issues persist, try using the indicator on a fresh chart with no other indicators to isolate the issue."
+    stillNeedHelp: "If performance issues persist, let us know your browser, operating system, and how many indicators you're using.",
+    keywords: ["slow", "loading", "lag", "performance", "freeze", "stuck"]
   },
   {
     id: "cant-find-indicator",
     title: "Can't Find Indicator in Search",
     icon: <Search className="h-6 w-6" />,
     iconColor: "text-cyan-400",
-    description: "You're searching for our indicator but can't find it in TradingView's indicator list.",
-    keywords: ["can't find", "search", "not found", "where is", "looking for", "locate", "find indicator", "indicator list"],
+    description: "You can't find our indicator when searching in TradingView",
     causes: [
-      "Searching in wrong section",
-      "Access not yet granted",
-      "Searching with wrong name",
-      "Indicator is invite-only (not public)"
+      "Searching in the wrong section (public vs invite-only)",
+      "Using incorrect search terms",
+      "Access hasn't been granted yet",
+      "TradingView search index hasn't updated"
     ],
     solutions: [
       {
-        step: "Search in 'Invite-Only Scripts'",
-        detail: "Our indicators are invite-only, not public. Open Indicators panel (press '/'), then click 'Invite-only scripts' in the left sidebar."
+        step: "Search in Invite-Only Scripts",
+        detail: "Our indicators are invite-only. In TradingView, click Indicators > then select the 'Invite-Only Scripts' tab at the top."
       },
       {
-        step: "Use the correct name",
-        detail: "Our indicators are named 'Tradehook.tech-MTMGBS-[IndicatorName]'. Search for 'Tradehook' or 'MTMGBS' to find them."
+        step: "Use Exact Name",
+        detail: "Search for the exact indicator name as shown in your purchase confirmation. Partial names may not return results."
       },
       {
-        step: "Verify access was granted",
-        detail: "Check your email for an access confirmation. If you haven't received one within 48 hours, contact support."
+        step: "Check Favorites",
+        detail: "If you've previously added the indicator, it may be in your Favorites. Check the star icon in the Indicators panel."
       },
       {
-        step: "Refresh the indicator list",
-        detail: "Close and reopen the Indicators panel. Sometimes the list needs a refresh to show newly granted scripts."
-      },
-      {
-        step: "Log out and back in",
-        detail: "Sign out of TradingView completely, then sign back in. This refreshes your script access permissions."
+        step: "Refresh Indicator List",
+        detail: "Log out of TradingView completely, clear cache, and log back in. This refreshes your indicator access list."
       }
     ],
-    stillNeedHelp: "If you still can't find the indicator after 48 hours, contact support with your TradingView username for verification."
+    stillNeedHelp: "Contact us with your TradingView username and we'll verify your access and provide the exact indicator name to search for.",
+    keywords: ["find", "search", "locate", "where", "can't find", "not in list"]
   }
 ];
 
-function highlightText(text: string, searchQuery: string): React.ReactNode {
-  if (!searchQuery.trim()) return text;
+// Highlight matching text in search results
+function highlightText(text: string, query: string) {
+  if (!query.trim()) return text;
   
-  const regex = new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-  const parts = text.split(regex);
-  
+  const parts = text.split(new RegExp(`(${query})`, 'gi'));
   return parts.map((part, index) => 
-    regex.test(part) ? (
-      <mark key={index} className="bg-emerald-500/30 text-emerald-300 px-0.5 rounded">
-        {part}
-      </mark>
-    ) : (
-      part
-    )
+    part.toLowerCase() === query.toLowerCase() 
+      ? <mark key={index} className="bg-emerald-500/30 text-emerald-300 px-0.5 rounded">{part}</mark>
+      : part
   );
 }
 
+// Contact Support Form Component
+function ContactSupportForm({ 
+  issueTitle, 
+  onClose 
+}: { 
+  issueTitle: string; 
+  onClose: () => void;
+}) {
+  const { t } = useLanguage();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const contactMutation = trpc.contact.submit.useMutation({
+    onSuccess: () => {
+      toast.success(t('contact.success'));
+      onClose();
+    },
+    onError: () => {
+      toast.error(t('contact.error'));
+    }
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name || !email || !message) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    
+    setIsSubmitting(true);
+    try {
+      await contactMutation.mutateAsync({
+        name,
+        email,
+        subject: `Troubleshooting Help: ${issueTitle}`,
+        message: `Issue: ${issueTitle}\n\n${message}`
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="mt-4 p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+      <div className="flex items-center justify-between mb-4">
+        <h4 className="font-semibold flex items-center gap-2 text-amber-400">
+          <Mail className="h-4 w-4" />
+          {t('troubleshooting.contactSupport')}
+        </h4>
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          onClick={onClose}
+          className="h-8 w-8 p-0"
+        >
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+      <p className="text-sm text-muted-foreground mb-4">
+        {t('contact.describeProblem')}
+      </p>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="support-name">{t('contact.name')}</Label>
+            <Input
+              id="support-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name"
+              className="mt-1"
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="support-email">{t('contact.email')}</Label>
+            <Input
+              id="support-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="your@email.com"
+              className="mt-1"
+              required
+            />
+          </div>
+        </div>
+        <div>
+          <Label htmlFor="support-message">{t('contact.message')}</Label>
+          <Textarea
+            id="support-message"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Describe your issue in detail..."
+            className="mt-1 min-h-[100px]"
+            required
+          />
+        </div>
+        <Button 
+          type="submit" 
+          disabled={isSubmitting}
+          className="w-full bg-amber-600 hover:bg-amber-500"
+        >
+          {isSubmitting ? (
+            <>
+              <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+              {t('contact.sending')}
+            </>
+          ) : (
+            <>
+              <Send className="h-4 w-4 mr-2" />
+              {t('contact.send')}
+            </>
+          )}
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+// Individual Troubleshooting Item Component
 function TroubleshootingCard({ 
   item, 
   searchQuery,
@@ -317,12 +398,14 @@ function TroubleshootingCard({
   isExpanded: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useLanguage();
   const [feedbackGiven, setFeedbackGiven] = useState<'helpful' | 'not-helpful' | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showContactForm, setShowContactForm] = useState(false);
   
-  const submitFeedback = trpc.troubleshooting.submitFeedback.useMutation({
+  const submitFeedback = trpc.system.notifyOwner.useMutation({
     onSuccess: () => {
-      toast.success("Thank you for your feedback!");
+      toast.success(t('troubleshooting.thankYou'));
     },
     onError: () => {
       toast.error("Failed to submit feedback. Please try again.");
@@ -338,9 +421,14 @@ function TroubleshootingCard({
     
     try {
       await submitFeedback.mutateAsync({
-        issueId: item.id,
-        helpful
+        title: `Troubleshooting Feedback: ${item.title}`,
+        content: `User found this ${helpful ? 'helpful' : 'not helpful'}`
       });
+      
+      // Show contact form if not helpful
+      if (!helpful) {
+        setShowContactForm(true);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -420,19 +508,19 @@ function TroubleshootingCard({
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div className="flex items-center gap-2">
                 <HelpCircle className="h-5 w-5 text-muted-foreground" />
-                <span className="font-medium">Was this helpful?</span>
+                <span className="font-medium">{t('troubleshooting.wasHelpful')}</span>
               </div>
               {feedbackGiven ? (
                 <div className="flex items-center gap-2 text-sm">
                   {feedbackGiven === 'helpful' ? (
                     <span className="text-emerald-400 flex items-center gap-1">
                       <ThumbsUp className="h-4 w-4" />
-                      Thanks for your feedback!
+                      {t('troubleshooting.thankYou')}
                     </span>
                   ) : (
                     <span className="text-amber-400 flex items-center gap-1">
                       <ThumbsDown className="h-4 w-4" />
-                      We'll work to improve this. <Link href="/contact" className="underline hover:text-amber-300">Contact us</Link> for more help.
+                      We'll work to improve this.
                     </span>
                   )}
                 </div>
@@ -449,7 +537,7 @@ function TroubleshootingCard({
                     disabled={isSubmitting}
                   >
                     <ThumbsUp className="h-4 w-4" />
-                    Yes
+                    {t('troubleshooting.yes')}
                   </Button>
                   <Button
                     size="sm"
@@ -462,25 +550,34 @@ function TroubleshootingCard({
                     disabled={isSubmitting}
                   >
                     <ThumbsDown className="h-4 w-4" />
-                    No
+                    {t('troubleshooting.no')}
                   </Button>
                 </div>
               )}
             </div>
           </div>
+
+          {/* Contact Support Form (appears when user clicks No) */}
+          {showContactForm && (
+            <ContactSupportForm 
+              issueTitle={item.title}
+              onClose={() => setShowContactForm(false)}
+            />
+          )}
           
           {/* Still Need Help */}
-          {item.stillNeedHelp && (
+          {item.stillNeedHelp && !showContactForm && (
             <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
               <h4 className="font-semibold mb-2 flex items-center gap-2 text-blue-400">
                 <HelpCircle className="h-4 w-4" />
-                Still Need Help?
+                {t('troubleshooting.stillNeedHelp')}
               </h4>
               <p className="text-sm text-muted-foreground mb-3">{item.stillNeedHelp}</p>
               <Link href="/contact">
-                <Button size="sm" variant="outline" className="gap-2">
+                <Button size="sm" variant="outline" className="gap-2 border-blue-500/50 text-blue-400 hover:bg-blue-500/20">
                   <Mail className="h-4 w-4" />
-                  Contact Support
+                  {t('troubleshooting.contactSupport')}
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
             </div>
@@ -492,36 +589,36 @@ function TroubleshootingCard({
 }
 
 export default function Troubleshooting() {
-  const [searchQuery, setSearchQuery] = useState("");
+  const { t } = useLanguage();
+  const [searchQuery, setSearchQuery] = useState('');
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
 
+  // Filter items based on search query
   const filteredItems = useMemo(() => {
     if (!searchQuery.trim()) return troubleshootingItems;
     
     const query = searchQuery.toLowerCase();
-    return troubleshootingItems.filter(item => {
-      // Search in title, description, keywords, causes, and solutions
-      const searchableText = [
-        item.title,
-        item.description,
-        ...item.keywords,
-        ...item.causes,
-        ...item.solutions.map(s => `${s.step} ${s.detail}`)
-      ].join(' ').toLowerCase();
-      
-      return searchableText.includes(query);
-    });
+    return troubleshootingItems.filter(item => 
+      item.title.toLowerCase().includes(query) ||
+      item.description.toLowerCase().includes(query) ||
+      item.causes.some(cause => cause.toLowerCase().includes(query)) ||
+      item.solutions.some(sol => 
+        sol.step.toLowerCase().includes(query) || 
+        sol.detail.toLowerCase().includes(query)
+      ) ||
+      item.keywords.some(kw => kw.toLowerCase().includes(query))
+    );
   }, [searchQuery]);
 
   const toggleItem = (id: string) => {
     setExpandedItems(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
+      const newSet = new Set(prev);
+      if (newSet.has(id)) {
+        newSet.delete(id);
       } else {
-        next.add(id);
+        newSet.add(id);
       }
-      return next;
+      return newSet;
     });
   };
 
@@ -536,254 +633,147 @@ export default function Troubleshooting() {
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title="Troubleshooting Guide | Pine Script Algorithm Marketplace"
-        description="Solutions for common TradingView issues including indicators not showing, alerts not firing, and access denied errors."
+        title="Troubleshooting Guide | PineScript Market"
+        description="Find solutions to common issues with TradingView indicators. Step-by-step troubleshooting for access problems, alerts, and more."
       />
       
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-amber-900/20 via-background to-background py-16 border-b border-border">
-        <div className="container">
-          <div className="max-w-3xl">
-            <div className="flex items-center gap-2 text-amber-400 mb-4">
-              <AlertTriangle className="h-5 w-5" />
-              <span className="text-sm font-medium uppercase tracking-wider">Help Center</span>
+      <div className="bg-gradient-to-b from-amber-900/20 to-background py-16">
+        <div className="container max-w-4xl">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-amber-500/20 rounded-full mb-6">
+              <Lightbulb className="h-8 w-8 text-amber-400" />
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">
-              Troubleshooting
-              <span className="text-amber-400 block mt-2">Guide</span>
-            </h1>
-            <p className="text-xl text-muted-foreground mb-8">
-              Having issues with our indicators on TradingView? Find solutions to common problems below. 
-              Click on any issue to see step-by-step solutions.
+            <h1 className="text-4xl font-bold mb-4">{t('troubleshooting.title')}</h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              {t('troubleshooting.subtitle')}
             </p>
-            <div className="flex flex-wrap gap-4">
-              <Link href="/getting-started">
-                <Button size="lg" variant="outline" className="gap-2">
-                  <ArrowRight className="h-4 w-4" />
-                  Getting Started Guide
-                </Button>
-              </Link>
-              <Link href="/contact">
-                <Button size="lg" variant="outline" className="gap-2">
-                  <Mail className="h-4 w-4" />
-                  Contact Support
-                </Button>
-              </Link>
-            </div>
+          </div>
+          
+          {/* Search Bar */}
+          <div className="relative max-w-xl mx-auto">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder={t('troubleshooting.search')}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-12 h-14 text-lg bg-card border-border"
+            />
+            {searchQuery && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="absolute right-2 top-1/2 -translate-y-1/2"
+                onClick={() => setSearchQuery('')}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            )}
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* Search Section */}
-      <section className="py-8 bg-muted/30 border-b border-border sticky top-0 z-10">
-        <div className="container">
-          <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
-            <div className="relative flex-1 max-w-xl">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder="Search issues... (e.g., 'alerts not firing', 'access denied')"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-10 bg-background"
+      {/* Quick Jump Links & Controls */}
+      <div className="container max-w-4xl py-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div className="flex flex-wrap gap-2">
+            {filteredItems.map(item => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className="text-xs px-3 py-1.5 bg-muted rounded-full hover:bg-muted/80 transition-colors"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
+                  if (!expandedItems.has(item.id)) {
+                    toggleItem(item.id);
+                  }
+                }}
+              >
+                {item.title.split(' ').slice(0, 3).join(' ')}...
+              </a>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={expandAll}>
+              {t('troubleshooting.expandAll')}
+            </Button>
+            <Button variant="outline" size="sm" onClick={collapseAll}>
+              {t('troubleshooting.collapseAll')}
+            </Button>
+          </div>
+        </div>
+
+        {/* Results Count */}
+        {searchQuery && (
+          <p className="text-sm text-muted-foreground mb-4">
+            Found {filteredItems.length} {filteredItems.length === 1 ? 'result' : 'results'} for "{searchQuery}"
+          </p>
+        )}
+
+        {/* Troubleshooting Items */}
+        <div className="space-y-4">
+          {filteredItems.length > 0 ? (
+            filteredItems.map(item => (
+              <TroubleshootingCard
+                key={item.id}
+                item={item}
+                searchQuery={searchQuery}
+                isExpanded={expandedItems.has(item.id)}
+                onToggle={() => toggleItem(item.id)}
               />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-muted-foreground">
-                {filteredItems.length} {filteredItems.length === 1 ? 'issue' : 'issues'} found
-              </span>
-              <div className="flex gap-2">
-                <Button size="sm" variant="ghost" onClick={expandAll}>
-                  Expand All
-                </Button>
-                <Button size="sm" variant="ghost" onClick={collapseAll}>
-                  Collapse All
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Quick Links */}
-      {!searchQuery && (
-        <section className="py-6 bg-background border-b border-border">
-          <div className="container">
-            <div className="flex flex-wrap items-center gap-4 text-sm">
-              <span className="text-muted-foreground font-medium">Jump to:</span>
-              {troubleshootingItems.map((item, index) => (
-                <span key={item.id} className="flex items-center gap-2">
-                  {index > 0 && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
-                  <a href={`#${item.id}`} className="text-emerald-400 hover:text-emerald-300 transition-colors">
-                    {item.title.split(' ').slice(0, 2).join(' ')}
-                  </a>
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Quick Tips */}
-      <section className="py-12 bg-background">
-        <div className="container">
-          <Card className="bg-emerald-500/10 border-emerald-500/30">
-            <CardContent className="pt-6">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Lightbulb className="h-5 w-5 text-emerald-400" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-emerald-400 mb-2">Quick Tips Before You Start</h3>
-                  <div className="grid md:grid-cols-2 gap-4 text-sm text-muted-foreground">
-                    <div className="flex items-start gap-2">
-                      <RefreshCw className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                      <span><strong>Try refreshing first</strong> - Many issues are solved by pressing Ctrl+Shift+R (Cmd+Shift+R on Mac)</span>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <Clock className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                      <span><strong>Allow 24-48 hours</strong> - New subscriptions and username changes take time to process</span>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <Eye className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                      <span><strong>Check 'Invite-Only Scripts'</strong> - Our indicators won't appear in public search results</span>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <Shield className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                      <span><strong>Verify your username</strong> - TradingView usernames are case-sensitive</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
-
-      {/* Troubleshooting Items */}
-      <section className="py-12 bg-background">
-        <div className="container">
-          {filteredItems.length === 0 ? (
+            ))
+          ) : (
             <Card className="bg-card border-border">
               <CardContent className="py-12 text-center">
                 <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">No matching issues found</h3>
+                <h3 className="text-lg font-semibold mb-2">No results found</h3>
                 <p className="text-muted-foreground mb-4">
-                  Try different keywords or browse all issues below.
+                  We couldn't find any troubleshooting articles matching "{searchQuery}"
                 </p>
-                <Button variant="outline" onClick={() => setSearchQuery("")}>
-                  Clear Search
-                </Button>
+                <Link href="/contact">
+                  <Button variant="outline" className="gap-2">
+                    <Mail className="h-4 w-4" />
+                    {t('troubleshooting.contactSupport')}
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
-          ) : (
-            <div className="space-y-6">
-              {filteredItems.map((item) => (
-                <TroubleshootingCard 
-                  key={item.id} 
-                  item={item} 
-                  searchQuery={searchQuery}
-                  isExpanded={expandedItems.has(item.id)}
-                  onToggle={() => toggleItem(item.id)}
-                />
-              ))}
-            </div>
           )}
         </div>
-      </section>
 
-      {/* Still Need Help Section */}
-      <section className="py-16 bg-gradient-to-r from-emerald-900/30 to-background">
-        <div className="container">
-          <div className="max-w-3xl mx-auto text-center">
-            <div className="w-20 h-20 bg-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
-              <MessageSquare className="h-10 w-10 text-white" />
+        {/* General Help Section */}
+        <div className="mt-12 p-6 bg-gradient-to-r from-emerald-500/10 to-blue-500/10 rounded-xl border border-emerald-500/20">
+          <div className="flex flex-col md:flex-row items-center gap-6">
+            <div className="flex-shrink-0">
+              <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center">
+                <MessageSquare className="h-8 w-8 text-emerald-400" />
+              </div>
             </div>
-            <h2 className="text-3xl font-bold mb-4">Can't Find Your Answer?</h2>
-            <p className="text-xl text-muted-foreground mb-8">
-              Our support team is here to help. Contact us with details about your issue 
-              and we'll get back to you as soon as possible.
-            </p>
-            <div className="flex flex-wrap gap-4 justify-center">
+            <div className="flex-1 text-center md:text-left">
+              <h3 className="text-xl font-semibold mb-2">{t('troubleshooting.stillNeedHelp')}</h3>
+              <p className="text-muted-foreground">
+                Can't find what you're looking for? Our support team is here to help you get the most out of your indicators.
+              </p>
+            </div>
+            <div className="flex gap-3">
               <Link href="/contact">
-                <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 gap-2">
+                <Button className="gap-2 bg-emerald-600 hover:bg-emerald-500">
                   <Mail className="h-4 w-4" />
-                  Contact Support
+                  {t('troubleshooting.contactSupport')}
                 </Button>
               </Link>
-              <Link href="/faq">
-                <Button size="lg" variant="outline" className="gap-2">
-                  <HelpCircle className="h-4 w-4" />
-                  View FAQ
-                </Button>
-              </Link>
-              <a href="https://www.tradingview.com/support/" target="_blank" rel="noopener noreferrer">
-                <Button size="lg" variant="outline" className="gap-2">
-                  TradingView Help
+              <Link href="/getting-started">
+                <Button variant="outline" className="gap-2">
                   <ExternalLink className="h-4 w-4" />
+                  {t('common.getStarted')}
                 </Button>
-              </a>
+              </Link>
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Related Resources */}
-      <section className="py-12 bg-background border-t border-border">
-        <div className="container">
-          <h3 className="text-xl font-semibold mb-6">Related Resources</h3>
-          <div className="grid md:grid-cols-4 gap-6">
-            <Link href="/getting-started">
-              <Card className="bg-card border-border hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
-                <CardContent className="pt-6">
-                  <h4 className="font-semibold mb-2">Getting Started Guide</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Step-by-step tutorial for setting up TradingView and adding our indicators.
-                  </p>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link href="/tradingview">
-              <Card className="bg-card border-border hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
-                <CardContent className="pt-6">
-                  <h4 className="font-semibold mb-2">TradingView Partner Page</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Learn more about TradingView features and create your free account.
-                  </p>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link href="/faq">
-              <Card className="bg-card border-border hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
-                <CardContent className="pt-6">
-                  <h4 className="font-semibold mb-2">Frequently Asked Questions</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Find answers to common questions about our indicators and services.
-                  </p>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link href="/pricing">
-              <Card className="bg-card border-border hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
-                <CardContent className="pt-6">
-                  <h4 className="font-semibold mb-2">Subscription Plans</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Compare our subscription tiers and find the right plan for you.
-                  </p>
-                </CardContent>
-              </Card>
-            </Link>
-          </div>
-        </div>
-      </section>
+      </div>
     </div>
   );
 }
