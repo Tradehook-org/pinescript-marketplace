@@ -1,0 +1,40 @@
+{
+  "query": "SELECT id, tier, name, monthlyPrice FROM subscription_plans ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT id, tier, name, monthlyPrice FROM subscription_plans ORDER BY id;",
+  "rows": [
+    {
+      "id": "1",
+      "tier": "tier1",
+      "name": "Pattern-Based",
+      "monthlyPrice": "29.99"
+    },
+    {
+      "id": "2",
+      "tier": "tier2",
+      "name": "Technical Indicator",
+      "monthlyPrice": "59.99"
+    },
+    {
+      "id": "3",
+      "tier": "tier3",
+      "name": "Advanced Scalping",
+      "monthlyPrice": "99.99"
+    },
+    {
+      "id": "4",
+      "tier": "tier4",
+      "name": "Specialty Suite",
+      "monthlyPrice": "149.99"
+    },
+    {
+      "id": "30001",
+      "tier": "free",
+      "name": "Free",
+      "monthlyPrice": "0.00"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttier\tname\tmonthlyPrice\n1\ttier1\tPattern-Based\t29.99\n2\ttier2\tTechnical Indicator\t59.99\n3\ttier3\tAdvanced Scalping\t99.99\n4\ttier4\tSpecialty Suite\t149.99\n30001\tfree\tFree\t0.00\n",
+  "stderr": "",
+  "execution_time_ms": 51
+}

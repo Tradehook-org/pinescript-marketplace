@@ -20,7 +20,9 @@ import {
   ArrowRight,
   ArrowDown,
   RefreshCw,
-  Sparkles
+  Sparkles,
+  User,
+  AlertTriangle
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -545,6 +547,38 @@ export default function Subscription() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* TradingView Username Section */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <User className="h-5 w-5" />
+              TradingView Access
+            </CardTitle>
+            <CardDescription>
+              Your TradingView username is required to receive access to your subscribed algorithms
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5" />
+                <div>
+                  <p className="text-sm text-amber-800 dark:text-amber-200 mb-3">
+                    To access your algorithms on TradingView, you need to set your TradingView username in your profile.
+                    Once set, we'll grant you access to the indicators within 24 hours.
+                  </p>
+                  <Button asChild>
+                    <Link href="/profile">
+                      <User className="mr-2 h-4 w-4" />
+                      Set TradingView Username
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Accessible Algorithms */}
         <Card>

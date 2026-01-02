@@ -1,7 +1,7 @@
 import { eq, desc, asc, sql, gte, lte, inArray, ne, or, and, gt } from "drizzle-orm";
 import { calculateTier, getTierConfig, TierName } from "../shared/tiers";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward, wishlists, Wishlist, InsertWishlist, subscriptionPlans, SubscriptionPlan, InsertSubscriptionPlan, userSubscriptions, UserSubscription, InsertUserSubscription, indicators, Indicator, InsertIndicator, userIndicatorPurchases, InsertUserIndicatorPurchase, indicatorReviews, InsertIndicatorReview, indicatorWishlists, InsertIndicatorWishlist } from "../drizzle/schema";
+import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward, wishlists, Wishlist, InsertWishlist, subscriptionPlans, SubscriptionPlan, InsertSubscriptionPlan, userSubscriptions, UserSubscription, InsertUserSubscription, indicators, Indicator, InsertIndicator, userIndicatorPurchases, InsertUserIndicatorPurchase, indicatorReviews, InsertIndicatorReview, indicatorWishlists, InsertIndicatorWishlist, tradingViewSubmissions, TradingViewSubmission, InsertTradingViewSubmission } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -1369,7 +1369,7 @@ export async function getUserPasswordHash(openId: string): Promise<string | null
       const result = await db.execute(
         sql`SELECT passwordHash FROM users WHERE openId = ${openId} LIMIT 1`
       );
-      const rows = result[0] as any[];
+      const rows = result[0] as unknown as any[];
       if (rows.length > 0 && rows[0].passwordHash) {
         return rows[0].passwordHash;
       }

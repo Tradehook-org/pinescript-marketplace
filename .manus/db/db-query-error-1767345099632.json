@@ -1,0 +1,8 @@
+{
+  "query": "INSERT INTO user_subscriptions (userId, planId, tier, billingCycle, status, currentPeriodStart, currentPeriodEnd) VALUES (1, 30001, 'free', 'monthly', 'active', NOW(), DATE_ADD(NOW(), INTERVAL 100 YEAR));",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute INSERT INTO user_subscriptions (userId, planId, tier, billingCycle, status, currentPeriodStart, currentPeriodEnd) VALUES (1, 30001, 'free', 'monthly', 'active', NOW(), DATE_ADD(NOW(), INTERVAL 100 YEAR));",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1292 (22007) at line 1: Incorrect timestamp value: '2126-01-02 09:11:39' for column 'currentPeriodEnd' at row 1"
+  ]
+}
