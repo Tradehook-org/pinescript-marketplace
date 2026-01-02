@@ -408,3 +408,4 @@ export const tradingViewSubmissions = mysqlTable("trading_view_submissions", {
 
 export type TradingViewSubmission = typeof tradingViewSubmissions.$inferSelect;
 export type InsertTradingViewSubmission = typeof tradingViewSubmissions.$inferInsert;
+

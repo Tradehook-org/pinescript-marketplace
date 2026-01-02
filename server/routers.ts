@@ -898,29 +898,96 @@ export const appRouter = router({
         
         // Notify admin when user sets their TradingView username
         const subscription = await db.getUserSubscription(ctx.user.id);
-        if (subscription && subscription.status === 'active') {
-          const { notifyOwner } = await import("./_core/notification");
-          const tierName = {
-            free: 'Free',
-            tier1: 'Pattern-Based',
-            tier2: 'Technical Indicator',
-            tier3: 'Advanced Scalping',
-            tier4: 'Specialty Suite',
-          }[subscription.tier] || subscription.tier;
-          
-          await notifyOwner({
-            title: oldUsername 
-              ? `📝 TradingView Username Updated: ${input.tradingViewUsername}`
-              : `🆕 TradingView Username Set: ${input.tradingViewUsername}`,
-            content: `A subscriber has ${oldUsername ? 'updated' : 'set'} their TradingView username.\n\n` +
-              `**User:** ${ctx.user.name || ctx.user.email}\n` +
-              `**Email:** ${ctx.user.email}\n` +
-              `**Plan:** ${tierName} (${subscription.billingCycle})\n` +
-              `**TradingView Username:** ${input.tradingViewUsername}\n` +
-              (oldUsername ? `**Previous Username:** ${oldUsername}\n` : '') +
-              `\nPlease grant TradingView access to this user.`
-          });
-        }
+        const tierName = subscription ? {
+          free: 'Free',
+          tier1: 'Pattern-Based',
+          tier2: 'Technical Indicator',
+          tier3: 'Advanced Scalping',
+          tier4: 'Specialty Suite',
+        }[subscription.tier] || subscription.tier : 'No subscription';
+        
+        // Send notification to owner via Manus notification system
+        const { notifyOwner } = await import("./_core/notification");
+        await notifyOwner({
+          title: oldUsername 
+            ? `📝 TradingView Username Updated: ${input.tradingViewUsername}`
+            : `🆕 TradingView Username Set: ${input.tradingViewUsername}`,
+          content: `A user has ${oldUsername ? 'updated' : 'set'} their TradingView username.\n\n` +
+            `**User:** ${ctx.user.name || ctx.user.email}\n` +
+            `**Email:** ${ctx.user.email}\n` +
+            `**Plan:** ${tierName}${subscription ? ` (${subscription.billingCycle})` : ''}\n` +
+            `**TradingView Username:** ${input.tradingViewUsername}\n` +
+            (oldUsername ? `**Previous Username:** ${oldUsername}\n` : '') +
+            `\nPlease grant TradingView access to this user.`
+        });
+        
+        // Also send email notification to mtmgbs@tradehook.tech
+        await sendEmailNotification({
+          to: 'mtmgbs@tradehook.tech',
+          subject: oldUsername 
+            ? `📝 TradingView Username Updated: ${input.tradingViewUsername}`
+            : `🆕 New TradingView Username Submission: ${input.tradingViewUsername}`,
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+              <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 30px; border-radius: 10px 10px 0 0;">
+                <h1 style="color: white; margin: 0; font-size: 24px;">
+                  ${oldUsername ? '📝 TradingView Username Updated' : '🆕 New TradingView Username Submission'}
+                </h1>
+              </div>
+              
+              <div style="background: #f8fafc; padding: 30px; border: 1px solid #e2e8f0; border-top: none;">
+                <p style="font-size: 16px; color: #334155;">
+                  A user has ${oldUsername ? 'updated' : 'submitted'} their TradingView username and needs access granted.
+                </p>
+                
+                <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 20px 0;">
+                  <h3 style="margin: 0 0 15px 0; color: #1e293b;">User Details</h3>
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                      <td style="padding: 8px 0; color: #64748b;">Name:</td>
+                      <td style="padding: 8px 0; color: #1e293b; font-weight: bold;">${ctx.user.name || 'Not provided'}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; color: #64748b;">Email:</td>
+                      <td style="padding: 8px 0; color: #1e293b;">${ctx.user.email || 'Not provided'}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; color: #64748b;">Subscription:</td>
+                      <td style="padding: 8px 0; color: #1e293b;">${tierName}${subscription ? ` (${subscription.billingCycle})` : ''}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; color: #64748b;">TradingView Username:</td>
+                      <td style="padding: 8px 0; color: #10b981; font-weight: bold; font-size: 18px;">${input.tradingViewUsername}</td>
+                    </tr>
+                    ${oldUsername ? `
+                    <tr>
+                      <td style="padding: 8px 0; color: #64748b;">Previous Username:</td>
+                      <td style="padding: 8px 0; color: #ef4444;">${oldUsername}</td>
+                    </tr>
+                    ` : ''}
+                  </table>
+                </div>
+                
+                <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 15px; margin: 20px 0;">
+                  <p style="color: #92400e; margin: 0; font-weight: bold;">⚠️ Action Required</p>
+                  <p style="color: #92400e; margin: 10px 0 0 0;">
+                    Please grant TradingView access to this user within 24 hours.
+                  </p>
+                </div>
+                
+                <p style="font-size: 12px; color: #64748b; margin-top: 30px;">
+                  This is an automated notification from PineScript Market.
+                </p>
+              </div>
+              
+              <div style="background: #1e293b; padding: 20px; border-radius: 0 0 10px 10px; text-align: center;">
+                <p style="color: #94a3b8; margin: 0; font-size: 12px;">
+                  © ${new Date().getFullYear()} PineScript Market. All rights reserved.
+                </p>
+              </div>
+            </div>
+          `,
+        });
         
         return { success: true };
       }),
@@ -1033,6 +1100,83 @@ export const appRouter = router({
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
         await db.deleteIndicator(input.id);
+        return { success: true };
+      }),
+  }),
+
+  // Contact form
+  contact: router({
+    submit: publicProcedure
+      .input(z.object({
+        name: z.string().min(1).max(100),
+        email: z.string().email(),
+        subject: z.string().min(1).max(200),
+        message: z.string().min(10).max(5000),
+      }))
+      .mutation(async ({ input }) => {
+        // Send notification to owner via Manus notification system
+        const { notifyOwner } = await import("./_core/notification");
+        await notifyOwner({
+          title: `📩 New Contact Form Submission: ${input.subject}`,
+          content: `A visitor has submitted the contact form.\n\n` +
+            `**Name:** ${input.name}\n` +
+            `**Email:** ${input.email}\n` +
+            `**Subject:** ${input.subject}\n\n` +
+            `**Message:**\n${input.message}`
+        });
+        
+        // Also send email notification to mtmgbs@tradehook.tech
+        await sendEmailNotification({
+          to: 'mtmgbs@tradehook.tech',
+          subject: `📩 New Contact Form: ${input.subject}`,
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+              <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 30px; border-radius: 10px 10px 0 0;">
+                <h1 style="color: white; margin: 0; font-size: 24px;">
+                  📩 New Contact Form Submission
+                </h1>
+              </div>
+              
+              <div style="background: #f8fafc; padding: 30px; border: 1px solid #e2e8f0; border-top: none;">
+                <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 0 0 20px 0;">
+                  <h3 style="margin: 0 0 15px 0; color: #1e293b;">Contact Details</h3>
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                      <td style="padding: 8px 0; color: #64748b; width: 100px;">Name:</td>
+                      <td style="padding: 8px 0; color: #1e293b; font-weight: bold;">${input.name}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; color: #64748b;">Email:</td>
+                      <td style="padding: 8px 0; color: #1e293b;">
+                        <a href="mailto:${input.email}" style="color: #10b981;">${input.email}</a>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; color: #64748b;">Subject:</td>
+                      <td style="padding: 8px 0; color: #1e293b;">${input.subject}</td>
+                    </tr>
+                  </table>
+                </div>
+                
+                <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px;">
+                  <h3 style="margin: 0 0 15px 0; color: #1e293b;">Message</h3>
+                  <p style="color: #334155; white-space: pre-wrap; margin: 0;">${input.message}</p>
+                </div>
+                
+                <p style="font-size: 12px; color: #64748b; margin-top: 30px;">
+                  This is an automated notification from PineScript Market.
+                </p>
+              </div>
+              
+              <div style="background: #1e293b; padding: 20px; border-radius: 0 0 10px 10px; text-align: center;">
+                <p style="color: #94a3b8; margin: 0; font-size: 12px;">
+                  © ${new Date().getFullYear()} PineScript Market. All rights reserved.
+                </p>
+              </div>
+            </div>
+          `,
+        });
+        
         return { success: true };
       }),
   }),
