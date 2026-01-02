@@ -539,3 +539,13 @@
 - [x] Include conversion annotations and warnings
 - [x] Add route and navigation link
 - [x] Test converter with sample PineScript code
+
+
+## NinjaTrader Ecosystem Compliance (Jan 2, 2026)
+- [x] Copy NinjaTrader Ecosystem logos to public assets folder
+- [x] Create dedicated NinjaTrader partner page at /ninjatrader
+- [x] Add NinjaTrader logo to footer "Partners" section
+- [x] Include NinjaTrader affiliate links (ninjatrader.com)
+- [x] Ensure all required disclaimers are in footer (already done)
+- [x] Add "Get Started for FREE" CTA with proper affiliate link
+- [x] Test all NinjaTrader links work correctly
