@@ -10,6 +10,8 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider, useTheme } from "./contexts/ThemeContext";
+import { LanguageProvider } from "./contexts/LanguageContext";
+import { LanguageSelector } from "./components/LanguageSelector";
 import Products from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
@@ -187,6 +189,8 @@ function Navigation() {
             </div>
           </div>
           <div className="flex items-center space-x-4">
+            {/* Language Selector */}
+            <LanguageSelector />
             {/* Theme Toggle Button */}
             {switchable && toggleTheme && (
               <Button
@@ -340,15 +344,17 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark" switchable={true}>
-        <CookieConsentProvider>
-          <TooltipProvider>
-            <GlobalLoginDialogProvider>
-            <Toaster />
-            <Router />
-          </GlobalLoginDialogProvider>
+        <LanguageProvider>
+          <CookieConsentProvider>
+            <TooltipProvider>
+              <GlobalLoginDialogProvider>
+                <Toaster />
+                <Router />
+              </GlobalLoginDialogProvider>
             </TooltipProvider>
           </CookieConsentProvider>
-        </ThemeProvider>
+        </LanguageProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }
