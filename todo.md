@@ -495,3 +495,10 @@
 - [x] Include Testimonial Disclosure
 - [x] Include NinjaTrader trademark notice
 - [x] Update copyright to TradeHook by MTM Global Solutions LLC
+
+
+## Legal Disclosures Page (Jan 2, 2026)
+- [x] Create dedicated Legal Disclosures page component
+- [x] Add route for /disclosures page
+- [x] Link to disclosures page from footer
+- [x] Test page displays correctly
