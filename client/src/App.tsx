@@ -5,7 +5,7 @@ import { Link, Route, Switch, useLocation } from "wouter";
 import { ShoppingCart, User, LogOut, CreditCard, Crown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
+import { LoginDialog } from "@/components/LoginDialog";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -32,6 +32,24 @@ import Profile from "./pages/Profile";
 import CategoryPage from "./pages/CategoryPage";
 import Indicators from "./pages/Indicators";
 import IndicatorDetail from "./pages/IndicatorDetail";
+
+// Login button component with dialog
+function LoginButton() {
+  const [showLogin, setShowLogin] = useState(false);
+  
+  return (
+    <>
+      <Button onClick={() => setShowLogin(true)}>
+        Log In
+      </Button>
+      <LoginDialog
+        open={showLogin}
+        onOpenChange={setShowLogin}
+        logo="/logo.png"
+      />
+    </>
+  );
+}
 
 function Navigation() {
   const [, setLocation] = useLocation();
@@ -178,9 +196,7 @@ function Navigation() {
                 </Button>
               </div>
             ) : (
-              <Button onClick={() => window.location.href = getLoginUrl()}>
-                Log In
-              </Button>
+              <LoginButton />
             )}
           </div>
         </div>

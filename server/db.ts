@@ -1317,3 +1317,67 @@ export async function removeIndicatorFromWishlist(userId: number, indicatorId: n
       eq(indicatorWishlists.indicatorId, indicatorId)
     ));
 }
+
+
+// ==================== Email/Password Authentication ====================
+
+// In-memory password hash storage (will be migrated to DB column later)
+const passwordHashes = new Map<string, string>();
+
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user by email: database not available");
+    return undefined;
+  }
+
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function setUserPasswordHash(openId: string, passwordHash: string): Promise<void> {
+  // Store password hash in memory for now
+  // In production, this should be stored in a database column
+  passwordHashes.set(openId, passwordHash);
+  
+  // Also try to store in database if passwordHash column exists
+  const db = await getDb();
+  if (db) {
+    try {
+      // Try to update the passwordHash column if it exists
+      await db.execute(
+        sql`UPDATE users SET passwordHash = ${passwordHash} WHERE openId = ${openId}`
+      );
+    } catch (error) {
+      // Column might not exist yet, that's okay - we have in-memory fallback
+      console.log("[Database] passwordHash column not available, using in-memory storage");
+    }
+  }
+}
+
+export async function getUserPasswordHash(openId: string): Promise<string | null> {
+  // First check in-memory storage
+  const inMemoryHash = passwordHashes.get(openId);
+  if (inMemoryHash) {
+    return inMemoryHash;
+  }
+
+  // Try to get from database
+  const db = await getDb();
+  if (db) {
+    try {
+      const result = await db.execute(
+        sql`SELECT passwordHash FROM users WHERE openId = ${openId} LIMIT 1`
+      );
+      const rows = result[0] as any[];
+      if (rows.length > 0 && rows[0].passwordHash) {
+        return rows[0].passwordHash;
+      }
+    } catch (error) {
+      // Column might not exist
+      console.log("[Database] Could not retrieve passwordHash from database");
+    }
+  }
+
+  return null;
+}
