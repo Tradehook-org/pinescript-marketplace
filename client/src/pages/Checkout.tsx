@@ -29,7 +29,7 @@ export default function Checkout() {
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       toast.error("Please log in to checkout");
-      window.location.href = getLoginUrl();
+      window.dispatchEvent(new CustomEvent("openLoginDialog"));
       return;
     }
 
@@ -55,7 +55,7 @@ export default function Checkout() {
   const handleCheckout = async () => {
     if (!isAuthenticated) {
       toast.error("Please log in to continue");
-      window.location.href = getLoginUrl();
+      window.dispatchEvent(new CustomEvent("openLoginDialog"));
       return;
     }
 

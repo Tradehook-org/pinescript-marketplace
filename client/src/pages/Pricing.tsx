@@ -72,7 +72,7 @@ export default function Pricing() {
 
   const handleSubscribe = async (tier: string) => {
     if (!isAuthenticated) {
-      window.location.href = getLoginUrl();
+      window.dispatchEvent(new CustomEvent("openLoginDialog"));
       return;
     }
 
