@@ -318,7 +318,7 @@ export default function Products() {
       </section>
 
       {/* Subscription Model Explanation Banner */}
-      <section className="py-8 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 border-y border-amber-200 dark:border-amber-800">
+      <section className="py-8 bg-gradient-to-r from-amber-950/50 to-orange-950/50 border-y border-amber-800/50">
         <div className="container">
           <div className="flex flex-col lg:flex-row items-center gap-6 lg:gap-12">
             <div className="flex-1">
@@ -353,7 +353,7 @@ export default function Products() {
                 </Button>
               </Link>
               <Link href="/faq">
-                <Button size="lg" variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/30">
+                <Button size="lg" variant="outline" className="border-amber-500 text-amber-400 hover:bg-amber-900/30">
                   Learn More
                 </Button>
               </Link>
