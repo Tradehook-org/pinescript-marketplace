@@ -127,6 +127,7 @@ export default function ProductDetail() {
         url={`/products/${product.slug}`}
         type="product"
         image={product.imageUrl || undefined}
+        keywords={`${product.name}, ${product.tradingStyle || 'trading'} algorithm, Pine Script, TradingView indicator, ${product.category || 'trading strategy'}`}
         product={{
           name: product.name,
           description: product.description,
@@ -138,6 +139,10 @@ export default function ProductDetail() {
           availability: 'InStock',
           sku: product.slug,
           category: product.tradingStyle || 'Trading Algorithm',
+          tradingStyle: product.tradingStyle || undefined,
+          complexity: product.complexity || undefined,
+          winRate: product.winRate ? parseFloat(product.winRate) : undefined,
+          profitFactor: product.profitFactor ? parseFloat(product.profitFactor) : undefined,
         }}
       />
       <div className="container py-8">

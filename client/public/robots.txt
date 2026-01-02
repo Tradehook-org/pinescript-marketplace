@@ -4,18 +4,33 @@
 User-agent: *
 Allow: /
 
-# Disallow admin and API routes
-Disallow: /api/
-Disallow: /admin
-Disallow: /checkout
-Disallow: /my-orders
-Disallow: /subscribers
-
-# Allow search engines to crawl product and category pages
+# Allow search engines to crawl public pages
 Allow: /products
+Allow: /indicators
 Allow: /category
 Allow: /pricing
-Allow: /help
+Allow: /faq
+Allow: /compare
+Allow: /leaderboard
+
+# Block admin directory
+Disallow: /admin
+Disallow: /admin/
+
+# Block user directory and user-specific pages
+Disallow: /user
+Disallow: /user/
+Disallow: /profile
+Disallow: /subscription
+Disallow: /cart
+Disallow: /checkout
+Disallow: /success
+Disallow: /orders
+Disallow: /referrals
+Disallow: /wishlist
+
+# Block API endpoints
+Disallow: /api/
 
 # Sitemap location
 Sitemap: https://pinemarket-hrt8jhu7.manus.space/sitemap.xml
