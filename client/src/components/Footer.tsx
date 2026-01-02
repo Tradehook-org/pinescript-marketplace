@@ -102,8 +102,36 @@ export function Footer() {
           </div>
         </div>
         
-        {/* Copyright Bar */}
+        {/* Partner Section */}
         <div className="border-t border-gray-800 mt-8 pt-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+            <div className="flex items-center gap-4">
+              <span className="text-gray-400 text-sm">Proud Member of</span>
+              <a 
+                href="/ninjatrader" 
+                className="hover:opacity-80 transition-opacity"
+              >
+                <img 
+                  src="/partners/ninjatrader-ecosystem-white.png" 
+                  alt="NinjaTrader Ecosystem" 
+                  className="h-8"
+                />
+              </a>
+            </div>
+            <a 
+              href="https://ninjatrader.com/GetStarted" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-[#ff5500] hover:bg-[#e64d00] text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
+            >
+              Get NinjaTrader FREE
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+        </div>
+        
+        {/* Copyright Bar */}
+        <div className="border-t border-gray-800 pt-8">
           <p className="text-gray-400 text-sm text-center mb-6">
             © {currentYear} TradeHook by MTM Global Solutions LLC. All rights reserved.
           </p>

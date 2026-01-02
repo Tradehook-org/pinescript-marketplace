@@ -39,6 +39,7 @@ import Profile from "./pages/Profile";
 import CategoryPage from "./pages/CategoryPage";
 import Indicators from "./pages/Indicators";
 import IndicatorDetail from "./pages/IndicatorDetail";
+import NinjaTrader from "./pages/NinjaTrader";
 
 // Global Login Dialog Context
 interface LoginDialogContextType {
@@ -268,6 +269,7 @@ function Router() {
         <Route path="/contact" component={Contact} />
         <Route path="/disclosures" component={Disclosures} />
         <Route path="/converter" component={Converter} />
+        <Route path="/ninjatrader" component={NinjaTrader} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
