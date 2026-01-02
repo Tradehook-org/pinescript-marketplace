@@ -564,3 +564,10 @@
 - [x] Include NinjaTrader and Kinetick partner logos with links
 - [x] Include Tradehook.org, PineTest, and Making Trades Matter
 - [x] Style section to match site design
+
+
+## TradingView Partner (Jan 2, 2026)
+- [x] Add TradingView to homepage Partners section with affiliate link
+- [x] Add TradingView logo to footer partners section
+- [x] Create dedicated TradingView partner page at /tradingview
+- [x] Use affiliate link: https://www.tradingview.com/?aff_id=160052&aff_sub=MTMGBS&source=Tradehook

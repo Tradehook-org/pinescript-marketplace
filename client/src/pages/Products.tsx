@@ -782,6 +782,17 @@ export default function Products() {
                 />
                 <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors">Market Data</span>
               </a>
+              <a 
+                href="/tradingview" 
+                className="group flex flex-col items-center gap-2 hover:opacity-80 transition-opacity"
+              >
+                <img 
+                  src="/partners/tradingview-logo.png" 
+                  alt="TradingView" 
+                  className="h-10 md:h-12"
+                />
+                <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors">Charting Platform</span>
+              </a>
             </div>
           </div>
           

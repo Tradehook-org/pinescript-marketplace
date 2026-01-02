@@ -127,6 +127,16 @@ export function Footer() {
                   className="h-8"
                 />
               </a>
+              <a 
+                href="/tradingview" 
+                className="hover:opacity-80 transition-opacity"
+              >
+                <img 
+                  src="/partners/tradingview-logo.png" 
+                  alt="TradingView" 
+                  className="h-8"
+                />
+              </a>
             </div>
             <a 
               href="https://ninjatraderus.pxf.io/MA4jPM?utm_source=pinescript-market&utm_medium=footer&utm_campaign=ninjatrader-partner" 
