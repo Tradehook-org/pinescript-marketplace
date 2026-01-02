@@ -119,7 +119,7 @@ export function Footer() {
               </a>
             </div>
             <a 
-              href="https://ninjatrader.com/GetStarted" 
+              href="https://ninjatraderus.pxf.io/MA4jPM" 
               target="_blank" 
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-[#ff5500] hover:bg-[#e64d00] text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
