@@ -519,3 +519,12 @@
 - [x] Link to Privacy Policy from banner
 - [x] Integrate banner into app layout
 - [x] Test banner displays on first visit and respects user choice
+
+
+## Cookie Preferences & Analytics (Jan 2, 2026)
+- [x] Add "Manage Cookie Preferences" link in footer
+- [x] Allow users to reopen cookie consent dialog
+- [x] Integrate analytics tracking with cookie consent
+- [x] Only load analytics when user has consented
+- [x] Expand Privacy Policy with cookie policy details
+- [x] Document all cookies used and their purposes

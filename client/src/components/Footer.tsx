@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { ManageCookiesButton } from "./CookieConsent";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -88,6 +89,9 @@ export function Footer() {
                 <Link href="/disclosures" className="text-gray-400 hover:text-emerald-400 transition-colors text-sm">
                   Legal Disclosures
                 </Link>
+              </li>
+              <li>
+                <ManageCookiesButton />
               </li>
             </ul>
           </div>
