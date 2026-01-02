@@ -3,7 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Link, Route, Switch, useLocation } from "wouter";
 import { ShoppingCart, User, LogOut, CreditCard, Crown } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, createContext, useContext, ReactNode } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { LoginDialog } from "@/components/LoginDialog";
 import { trpc } from "@/lib/trpc";
@@ -33,6 +33,22 @@ import CategoryPage from "./pages/CategoryPage";
 import Indicators from "./pages/Indicators";
 import IndicatorDetail from "./pages/IndicatorDetail";
 
+// Global Login Dialog Context
+interface LoginDialogContextType {
+  openLoginDialog: () => void;
+  closeLoginDialog: () => void;
+}
+
+const LoginDialogContext = createContext<LoginDialogContextType | null>(null);
+
+export function useLoginDialog() {
+  const context = useContext(LoginDialogContext);
+  if (!context) {
+    throw new Error("useLoginDialog must be used within LoginDialogProvider");
+  }
+  return context;
+}
+
 // Login button component with dialog
 function LoginButton() {
   const [showLogin, setShowLogin] = useState(false);
@@ -58,136 +74,106 @@ function Navigation() {
   const logoutMutation = trpc.auth.logout.useMutation();
   
   // Check if user has active subscription
-  const { data: subscription } = trpc.subscriptions.getCurrent.useQuery(undefined, {
-    enabled: isAuthenticated,
-  });
+  const hasSubscription = user?.subscriptionTier && user.subscriptionTier !== 'free';
 
   useEffect(() => {
-    updateCartCount();
-    window.addEventListener('cartUpdated', updateCartCount);
-    return () => window.removeEventListener('cartUpdated', updateCartCount);
-  }, []);
+    const savedCart = localStorage.getItem("cart");
+    if (savedCart) {
+      try {
+        const cart = JSON.parse(savedCart);
+        setCartCount(cart.length);
+      } catch {
+        setCartCount(0);
+      }
+    }
 
-  const updateCartCount = () => {
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-    setCartCount(cart.length);
-  };
+    const handleStorageChange = () => {
+      const savedCart = localStorage.getItem("cart");
+      if (savedCart) {
+        try {
+          const cart = JSON.parse(savedCart);
+          setCartCount(cart.length);
+        } catch {
+          setCartCount(0);
+        }
+      } else {
+        setCartCount(0);
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("cartUpdated", handleStorageChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("cartUpdated", handleStorageChange);
+    };
+  }, []);
 
   const handleLogout = async () => {
     try {
       await logoutMutation.mutateAsync();
       toast.success("Logged out successfully");
-      setLocation('/products');
+      window.location.href = "/";
     } catch (error) {
       toast.error("Failed to logout");
     }
   };
 
   return (
-    <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-      <div className="container">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link href="/products">
-              <span className="text-xl font-bold hover:text-primary transition-colors cursor-pointer">
+    <nav className="bg-white border-b sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          <div className="flex items-center space-x-8">
+            <Link href="/">
+              <a className="text-xl font-bold text-gray-900 hover:text-gray-700">
                 PineScript Market
-              </span>
+              </a>
             </Link>
-            <div className="hidden md:flex items-center gap-6">
+            <div className="hidden md:flex space-x-6">
               <Link href="/products">
-                <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                  Algorithms
-                </span>
+                <a className="text-gray-600 hover:text-gray-900">Algorithms</a>
               </Link>
               <Link href="/indicators">
-                <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                  Indicators
-                </span>
+                <a className="text-gray-600 hover:text-gray-900">Indicators</a>
               </Link>
               <Link href="/pricing">
-                <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer flex items-center gap-1">
-                  <Crown className="h-4 w-4" />
+                <a className="flex items-center text-gray-600 hover:text-gray-900">
+                  <CreditCard className="w-4 h-4 mr-1" />
                   Pricing
-                </span>
+                </a>
               </Link>
               <Link href="/faq">
-                <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                  Help
-                </span>
+                <a className="text-gray-600 hover:text-gray-900">Help</a>
               </Link>
               <Link href="/compare">
-                <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                  Compare
-                </span>
+                <a className="text-gray-600 hover:text-gray-900">Compare</a>
               </Link>
-              {isAuthenticated && (
-                <>
-                  <Link href="/subscription">
-                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer flex items-center gap-1">
-                      <CreditCard className="h-4 w-4" />
-                      {subscription ? 'My Plan' : 'Subscribe'}
-                    </span>
-                  </Link>
-                  <Link href="/orders">
-                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                      My Orders
-                    </span>
-                  </Link>
-                  <Link href="/referrals">
-                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                      Referrals
-                    </span>
-                  </Link>
-                  <Link href="/leaderboard">
-                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                      Leaderboard
-                    </span>
-                  </Link>
-                  <Link href="/wishlist">
-                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                      Wishlist
-                    </span>
-                  </Link>
-                </>
-              )}
-              {user?.role === 'admin' && (
-                <>
-                  <Link href="/admin/products">
-                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                      Admin
-                    </span>
-                  </Link>
-                  <Link href="/admin/coupons">
-                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                      Coupons
-                    </span>
-                  </Link>
-                  <Link href="/admin/subscriptions">
-                    <span className="text-sm font-medium hover:text-primary transition-colors cursor-pointer">
-                      Subscribers
-                    </span>
-                  </Link>
-                </>
-              )}
             </div>
           </div>
-
-          <div className="flex items-center gap-4">
+          <div className="flex items-center space-x-4">
             <Link href="/cart">
-              <Button variant="ghost" size="icon" className="relative">
+              <a className="relative p-2 text-gray-600 hover:text-gray-900">
                 <ShoppingCart className="w-5 h-5" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
-              </Button>
+              </a>
             </Link>
-
             {isAuthenticated ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center space-x-2">
+                {hasSubscription && (
+                  <Link href="/subscription">
+                    <Button variant="ghost" size="sm" className="text-yellow-600">
+                      <Crown className="w-4 h-4 mr-1" />
+                      {user?.subscriptionTier}
+                    </Button>
+                  </Link>
+                )}
                 <Link href="/profile">
-                  <Button variant="ghost" size="icon" title={user?.name || 'User'}>
+                  <Button variant="ghost" size="icon" title="Profile">
                     <User className="w-5 h-5" />
                   </Button>
                 </Link>
@@ -225,7 +211,6 @@ function Router() {
         <Route path="/orders" component={Orders} />
         <Route path="/referrals" component={Referrals} />
         <Route path="/faq" component={FAQ} />
-        <Route path="/help" component={FAQ} />
         <Route path="/wishlist" component={Wishlist} />
         <Route path="/compare" component={Compare} />
         <Route path="/leaderboard" component={Leaderboard} />
@@ -240,13 +225,64 @@ function Router() {
   );
 }
 
+// Global Login Dialog Provider
+function GlobalLoginDialogProvider({ children }: { children: ReactNode }) {
+  const [showGlobalLogin, setShowGlobalLogin] = useState(false);
+
+  // Listen for hash changes to trigger login dialog
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (window.location.hash === "#login") {
+        setShowGlobalLogin(true);
+        // Clear the hash without triggering another hashchange
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    };
+
+    // Check on mount
+    handleHashChange();
+
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  // Listen for custom login event
+  useEffect(() => {
+    const handleLoginEvent = () => setShowGlobalLogin(true);
+    window.addEventListener("openLoginDialog", handleLoginEvent);
+    return () => window.removeEventListener("openLoginDialog", handleLoginEvent);
+  }, []);
+
+  const contextValue: LoginDialogContextType = {
+    openLoginDialog: () => setShowGlobalLogin(true),
+    closeLoginDialog: () => setShowGlobalLogin(false),
+  };
+
+  return (
+    <LoginDialogContext.Provider value={contextValue}>
+      {children}
+      <LoginDialog
+        open={showGlobalLogin}
+        onOpenChange={setShowGlobalLogin}
+        logo="/logo.png"
+        onSuccess={() => {
+          setShowGlobalLogin(false);
+          window.location.reload();
+        }}
+      />
+    </LoginDialogContext.Provider>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
-          <Toaster />
-          <Router />
+          <GlobalLoginDialogProvider>
+            <Toaster />
+            <Router />
+          </GlobalLoginDialogProvider>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
