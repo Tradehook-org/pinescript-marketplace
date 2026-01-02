@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { SEO } from "@/components/SEO";
 import { Link } from "wouter";
 import { 
@@ -25,9 +26,14 @@ import {
   ChevronRight,
   Lightbulb,
   AlertCircle,
-  Shield
+  Shield,
+  ThumbsUp,
+  ThumbsDown,
+  X
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
 
 interface TroubleshootingItem {
   id: string;
@@ -38,6 +44,7 @@ interface TroubleshootingItem {
   causes: string[];
   solutions: { step: string; detail: string }[];
   stillNeedHelp?: string;
+  keywords: string[];
 }
 
 const troubleshootingItems: TroubleshootingItem[] = [
@@ -47,6 +54,7 @@ const troubleshootingItems: TroubleshootingItem[] = [
     icon: <EyeOff className="h-6 w-6" />,
     iconColor: "text-red-400",
     description: "You've added our indicator but it doesn't appear on your TradingView chart.",
+    keywords: ["not showing", "invisible", "missing", "can't see", "disappeared", "hidden", "blank", "empty chart"],
     causes: [
       "Indicator access hasn't been granted yet",
       "Wrong TradingView username submitted",
@@ -88,6 +96,7 @@ const troubleshootingItems: TroubleshootingItem[] = [
     icon: <BellOff className="h-6 w-6" />,
     iconColor: "text-amber-400",
     description: "You've set up alerts but they're not triggering when expected.",
+    keywords: ["alerts", "notifications", "not firing", "not triggering", "no alerts", "alert not working", "push notification", "email alert"],
     causes: [
       "Alert condition not met",
       "Alert is paused or expired",
@@ -129,6 +138,7 @@ const troubleshootingItems: TroubleshootingItem[] = [
     icon: <Lock className="h-6 w-6" />,
     iconColor: "text-purple-400",
     description: "You see 'Access Denied' or an error message when trying to use our indicator.",
+    keywords: ["access denied", "script error", "permission", "unauthorized", "forbidden", "can't access", "error message", "not authorized"],
     causes: [
       "Subscription expired or cancelled",
       "TradingView username changed",
@@ -166,6 +176,7 @@ const troubleshootingItems: TroubleshootingItem[] = [
     icon: <AlertCircle className="h-6 w-6" />,
     iconColor: "text-blue-400",
     description: "The indicator is displaying but the values or signals seem incorrect.",
+    keywords: ["wrong values", "incorrect", "bad signals", "wrong data", "inaccurate", "different values", "not matching", "calculation error"],
     causes: [
       "Incorrect indicator settings",
       "Wrong timeframe selected",
@@ -203,6 +214,7 @@ const troubleshootingItems: TroubleshootingItem[] = [
     icon: <Clock className="h-6 w-6" />,
     iconColor: "text-orange-400",
     description: "The indicator takes a long time to load or causes TradingView to lag.",
+    keywords: ["slow", "loading", "lag", "freeze", "performance", "stuck", "hanging", "unresponsive", "taking long"],
     causes: [
       "Too many indicators on chart",
       "Complex calculations on long history",
@@ -244,6 +256,7 @@ const troubleshootingItems: TroubleshootingItem[] = [
     icon: <Search className="h-6 w-6" />,
     iconColor: "text-cyan-400",
     description: "You're searching for our indicator but can't find it in TradingView's indicator list.",
+    keywords: ["can't find", "search", "not found", "where is", "looking for", "locate", "find indicator", "indicator list"],
     causes: [
       "Searching in wrong section",
       "Access not yet granted",
@@ -276,14 +289,68 @@ const troubleshootingItems: TroubleshootingItem[] = [
   }
 ];
 
-function TroubleshootingCard({ item }: { item: TroubleshootingItem }) {
-  const [isExpanded, setIsExpanded] = useState(false);
+function highlightText(text: string, searchQuery: string): React.ReactNode {
+  if (!searchQuery.trim()) return text;
+  
+  const regex = new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  const parts = text.split(regex);
+  
+  return parts.map((part, index) => 
+    regex.test(part) ? (
+      <mark key={index} className="bg-emerald-500/30 text-emerald-300 px-0.5 rounded">
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  );
+}
+
+function TroubleshootingCard({ 
+  item, 
+  searchQuery,
+  isExpanded,
+  onToggle
+}: { 
+  item: TroubleshootingItem; 
+  searchQuery: string;
+  isExpanded: boolean;
+  onToggle: () => void;
+}) {
+  const [feedbackGiven, setFeedbackGiven] = useState<'helpful' | 'not-helpful' | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const submitFeedback = trpc.troubleshooting.submitFeedback.useMutation({
+    onSuccess: () => {
+      toast.success("Thank you for your feedback!");
+    },
+    onError: () => {
+      toast.error("Failed to submit feedback. Please try again.");
+      setFeedbackGiven(null);
+    }
+  });
+
+  const handleFeedback = async (helpful: boolean) => {
+    if (feedbackGiven || isSubmitting) return;
+    
+    setIsSubmitting(true);
+    setFeedbackGiven(helpful ? 'helpful' : 'not-helpful');
+    
+    try {
+      await submitFeedback.mutateAsync({
+        issueId: item.id,
+        helpful
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <Card className="bg-card border-border" id={item.id}>
       <CardHeader 
         className="cursor-pointer hover:bg-muted/30 transition-colors"
-        onClick={() => setIsExpanded(!isExpanded)}
+        onClick={onToggle}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-4">
@@ -291,8 +358,12 @@ function TroubleshootingCard({ item }: { item: TroubleshootingItem }) {
               {item.icon}
             </div>
             <div>
-              <CardTitle className="text-xl mb-2">{item.title}</CardTitle>
-              <p className="text-sm text-muted-foreground">{item.description}</p>
+              <CardTitle className="text-xl mb-2">
+                {highlightText(item.title, searchQuery)}
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                {highlightText(item.description, searchQuery)}
+              </p>
             </div>
           </div>
           <div className="flex-shrink-0 mt-1">
@@ -317,7 +388,7 @@ function TroubleshootingCard({ item }: { item: TroubleshootingItem }) {
               {item.causes.map((cause, index) => (
                 <li key={index} className="flex items-start gap-2 text-sm text-muted-foreground">
                   <XCircle className="h-4 w-4 text-red-400 mt-0.5 flex-shrink-0" />
-                  {cause}
+                  {highlightText(cause, searchQuery)}
                 </li>
               ))}
             </ul>
@@ -336,11 +407,65 @@ function TroubleshootingCard({ item }: { item: TroubleshootingItem }) {
                     {index + 1}
                   </div>
                   <div>
-                    <h5 className="font-semibold mb-1">{solution.step}</h5>
-                    <p className="text-sm text-muted-foreground">{solution.detail}</p>
+                    <h5 className="font-semibold mb-1">{highlightText(solution.step, searchQuery)}</h5>
+                    <p className="text-sm text-muted-foreground">{highlightText(solution.detail, searchQuery)}</p>
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Was This Helpful? */}
+          <div className="mb-6 p-4 bg-muted/20 rounded-lg border border-border">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div className="flex items-center gap-2">
+                <HelpCircle className="h-5 w-5 text-muted-foreground" />
+                <span className="font-medium">Was this helpful?</span>
+              </div>
+              {feedbackGiven ? (
+                <div className="flex items-center gap-2 text-sm">
+                  {feedbackGiven === 'helpful' ? (
+                    <span className="text-emerald-400 flex items-center gap-1">
+                      <ThumbsUp className="h-4 w-4" />
+                      Thanks for your feedback!
+                    </span>
+                  ) : (
+                    <span className="text-amber-400 flex items-center gap-1">
+                      <ThumbsDown className="h-4 w-4" />
+                      We'll work to improve this. <Link href="/contact" className="underline hover:text-amber-300">Contact us</Link> for more help.
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1 hover:bg-emerald-500/20 hover:border-emerald-500 hover:text-emerald-400"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleFeedback(true);
+                    }}
+                    disabled={isSubmitting}
+                  >
+                    <ThumbsUp className="h-4 w-4" />
+                    Yes
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1 hover:bg-red-500/20 hover:border-red-500 hover:text-red-400"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleFeedback(false);
+                    }}
+                    disabled={isSubmitting}
+                  >
+                    <ThumbsDown className="h-4 w-4" />
+                    No
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
           
@@ -367,6 +492,47 @@ function TroubleshootingCard({ item }: { item: TroubleshootingItem }) {
 }
 
 export default function Troubleshooting() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+
+  const filteredItems = useMemo(() => {
+    if (!searchQuery.trim()) return troubleshootingItems;
+    
+    const query = searchQuery.toLowerCase();
+    return troubleshootingItems.filter(item => {
+      // Search in title, description, keywords, causes, and solutions
+      const searchableText = [
+        item.title,
+        item.description,
+        ...item.keywords,
+        ...item.causes,
+        ...item.solutions.map(s => `${s.step} ${s.detail}`)
+      ].join(' ').toLowerCase();
+      
+      return searchableText.includes(query);
+    });
+  }, [searchQuery]);
+
+  const toggleItem = (id: string) => {
+    setExpandedItems(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const expandAll = () => {
+    setExpandedItems(new Set(filteredItems.map(item => item.id)));
+  };
+
+  const collapseAll = () => {
+    setExpandedItems(new Set());
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <SEO 
@@ -408,22 +574,63 @@ export default function Troubleshooting() {
         </div>
       </section>
 
-      {/* Quick Links */}
-      <section className="py-8 bg-muted/30 border-b border-border">
+      {/* Search Section */}
+      <section className="py-8 bg-muted/30 border-b border-border sticky top-0 z-10">
         <div className="container">
-          <div className="flex flex-wrap items-center gap-4 text-sm">
-            <span className="text-muted-foreground font-medium">Jump to:</span>
-            {troubleshootingItems.map((item, index) => (
-              <span key={item.id} className="flex items-center gap-2">
-                {index > 0 && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
-                <a href={`#${item.id}`} className="text-emerald-400 hover:text-emerald-300 transition-colors">
-                  {item.title.split(' ').slice(0, 2).join(' ')}
-                </a>
+          <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+            <div className="relative flex-1 max-w-xl">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search issues... (e.g., 'alerts not firing', 'access denied')"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 pr-10 bg-background"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="text-sm text-muted-foreground">
+                {filteredItems.length} {filteredItems.length === 1 ? 'issue' : 'issues'} found
               </span>
-            ))}
+              <div className="flex gap-2">
+                <Button size="sm" variant="ghost" onClick={expandAll}>
+                  Expand All
+                </Button>
+                <Button size="sm" variant="ghost" onClick={collapseAll}>
+                  Collapse All
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Quick Links */}
+      {!searchQuery && (
+        <section className="py-6 bg-background border-b border-border">
+          <div className="container">
+            <div className="flex flex-wrap items-center gap-4 text-sm">
+              <span className="text-muted-foreground font-medium">Jump to:</span>
+              {troubleshootingItems.map((item, index) => (
+                <span key={item.id} className="flex items-center gap-2">
+                  {index > 0 && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+                  <a href={`#${item.id}`} className="text-emerald-400 hover:text-emerald-300 transition-colors">
+                    {item.title.split(' ').slice(0, 2).join(' ')}
+                  </a>
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Quick Tips */}
       <section className="py-12 bg-background">
@@ -464,11 +671,32 @@ export default function Troubleshooting() {
       {/* Troubleshooting Items */}
       <section className="py-12 bg-background">
         <div className="container">
-          <div className="space-y-6">
-            {troubleshootingItems.map((item) => (
-              <TroubleshootingCard key={item.id} item={item} />
-            ))}
-          </div>
+          {filteredItems.length === 0 ? (
+            <Card className="bg-card border-border">
+              <CardContent className="py-12 text-center">
+                <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-xl font-semibold mb-2">No matching issues found</h3>
+                <p className="text-muted-foreground mb-4">
+                  Try different keywords or browse all issues below.
+                </p>
+                <Button variant="outline" onClick={() => setSearchQuery("")}>
+                  Clear Search
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-6">
+              {filteredItems.map((item) => (
+                <TroubleshootingCard 
+                  key={item.id} 
+                  item={item} 
+                  searchQuery={searchQuery}
+                  isExpanded={expandedItems.has(item.id)}
+                  onToggle={() => toggleItem(item.id)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

@@ -1,7 +1,7 @@
 import { eq, desc, asc, sql, gte, lte, inArray, ne, or, and, gt } from "drizzle-orm";
 import { calculateTier, getTierConfig, TierName } from "../shared/tiers";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward, wishlists, Wishlist, InsertWishlist, subscriptionPlans, SubscriptionPlan, InsertSubscriptionPlan, userSubscriptions, UserSubscription, InsertUserSubscription, indicators, Indicator, InsertIndicator, userIndicatorPurchases, InsertUserIndicatorPurchase, indicatorReviews, InsertIndicatorReview, indicatorWishlists, InsertIndicatorWishlist, tradingViewSubmissions, TradingViewSubmission, InsertTradingViewSubmission } from "../drizzle/schema";
+import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward, wishlists, Wishlist, InsertWishlist, subscriptionPlans, SubscriptionPlan, InsertSubscriptionPlan, userSubscriptions, UserSubscription, InsertUserSubscription, indicators, Indicator, InsertIndicator, userIndicatorPurchases, InsertUserIndicatorPurchase, indicatorReviews, InsertIndicatorReview, indicatorWishlists, InsertIndicatorWishlist, tradingViewSubmissions, TradingViewSubmission, InsertTradingViewSubmission, troubleshootingFeedback, TroubleshootingFeedback, InsertTroubleshootingFeedback } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -1380,4 +1380,58 @@ export async function getUserPasswordHash(openId: string): Promise<string | null
   }
 
   return null;
+}
+
+
+// ============================================
+// TROUBLESHOOTING FEEDBACK HELPERS
+// ============================================
+
+export async function createTroubleshootingFeedback(data: {
+  issueId: string;
+  helpful: boolean;
+  userId?: number | null;
+}) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create troubleshooting feedback: database not available");
+    return null;
+  }
+
+  const result = await db.insert(troubleshootingFeedback).values({
+    issueId: data.issueId,
+    helpful: data.helpful,
+    userId: data.userId || null,
+  });
+
+  return result;
+}
+
+export async function getTroubleshootingFeedbackStats() {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get troubleshooting feedback stats: database not available");
+    return [];
+  }
+
+  const stats = await db
+    .select({
+      issueId: troubleshootingFeedback.issueId,
+      helpfulCount: sql<number>`SUM(CASE WHEN ${troubleshootingFeedback.helpful} = true THEN 1 ELSE 0 END)`,
+      notHelpfulCount: sql<number>`SUM(CASE WHEN ${troubleshootingFeedback.helpful} = false THEN 1 ELSE 0 END)`,
+      totalCount: sql<number>`COUNT(*)`,
+    })
+    .from(troubleshootingFeedback)
+    .groupBy(troubleshootingFeedback.issueId)
+    .orderBy(desc(sql`COUNT(*)`));
+
+  return stats.map(s => ({
+    issueId: s.issueId,
+    helpfulCount: Number(s.helpfulCount) || 0,
+    notHelpfulCount: Number(s.notHelpfulCount) || 0,
+    totalCount: Number(s.totalCount) || 0,
+    helpfulPercentage: s.totalCount > 0 
+      ? Math.round((Number(s.helpfulCount) / Number(s.totalCount)) * 100) 
+      : 0,
+  }));
 }

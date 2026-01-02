@@ -50,7 +50,7 @@ alertcondition(bullishCross, "Bullish Crossover", "Fast MA crossed above Slow MA
 alertcondition(bearishCross, "Bearish Crossover", "Fast MA crossed below Slow MA")`;
 
 export default function Converter() {
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [pineScript, setPineScript] = useState("");
   const [ninjaScript, setNinjaScript] = useState("");
   const [copied, setCopied] = useState(false);
