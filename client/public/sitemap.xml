@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Homepage / Products -->
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  
+  <!-- Products Page -->
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/products</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  
+  <!-- Indicators Page -->
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/indicators</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  
+  <!-- Pricing Page -->
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/pricing</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  
+  <!-- FAQ / Help Page -->
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/faq</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <!-- Compare Page -->
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/compare</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  
+  <!-- Leaderboard Page -->
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/leaderboard</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  
+  <!-- Category Pages -->
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/category/scalping</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/category/swing-trading</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/category/trend-following</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/category/mean-reversion</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/category/breakout</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pinemarket-hrt8jhu7.manus.space/category/pattern-recognition</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+</urlset>

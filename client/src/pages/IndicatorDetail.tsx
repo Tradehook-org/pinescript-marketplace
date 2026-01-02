@@ -93,17 +93,21 @@ export default function IndicatorDetail() {
   return (
     <>
       <SEO
-        title={`${indicator.name} | Pine Script Algorithm Marketplace`}
-        description={indicator.description}
+        title={indicator.name}
+        description={indicator.description.substring(0, 160)}
         url={`/indicators/${indicator.slug}`}
         image={indicator.imageUrl || undefined}
         type="product"
+        keywords={`${indicator.name}, TradingView indicator, Pine Script, ${indicator.category || 'technical indicator'}, trading tool`}
         product={{
           name: indicator.name,
           description: indicator.description,
           price: parseFloat(indicator.price),
           currency: "USD",
-          category: indicator.category || "Indicator",
+          category: indicator.category || "TradingView Indicator",
+          sku: indicator.slug,
+          availability: 'InStock',
+          complexity: indicator.complexity || undefined,
         }}
       />
 

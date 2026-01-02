@@ -19,6 +19,10 @@ interface SEOProps {
     availability?: 'InStock' | 'OutOfStock' | 'PreOrder';
     sku?: string;
     category?: string;
+    tradingStyle?: string;
+    complexity?: string;
+    winRate?: number;
+    profitFactor?: number;
   };
 }
 
@@ -26,6 +30,13 @@ const BASE_URL = typeof window !== 'undefined' ? window.location.origin : '';
 const SITE_NAME = 'Pine Script Algorithm Marketplace';
 const DEFAULT_DESCRIPTION = 'Access 28+ professional Pine Script algorithms for TradingView. Scalping, swing trading, and trend-following strategies with proven backtested performance.';
 const DEFAULT_IMAGE = '/og-image.png';
+
+// Organization/Brand info for structured data
+const ORGANIZATION = {
+  name: 'Pine Script Algorithm Marketplace',
+  url: 'https://pinemarket-hrt8jhu7.manus.space',
+  logo: 'https://pinemarket-hrt8jhu7.manus.space/logo.png',
+};
 
 export function SEO({ 
   title, 
@@ -107,7 +118,7 @@ export function SEO({
     }
 
     if (product) {
-      // Product schema
+      // Enhanced Product schema with SoftwareApplication
       const productSchema = {
         '@context': 'https://schema.org',
         '@type': 'Product',
@@ -115,36 +126,115 @@ export function SEO({
         description: product.description,
         image: product.image || fullImage,
         sku: product.sku || product.name.toLowerCase().replace(/\s+/g, '-'),
+        mpn: product.sku || product.name.toLowerCase().replace(/\s+/g, '-'),
         category: product.category || 'Trading Algorithm',
+        brand: {
+          '@type': 'Brand',
+          name: ORGANIZATION.name,
+        },
+        manufacturer: {
+          '@type': 'Organization',
+          name: ORGANIZATION.name,
+          url: ORGANIZATION.url,
+          logo: ORGANIZATION.logo,
+        },
         offers: {
           '@type': 'Offer',
           price: product.price,
           priceCurrency: product.currency || 'USD',
           availability: `https://schema.org/${product.availability || 'InStock'}`,
           url: fullUrl,
+          seller: {
+            '@type': 'Organization',
+            name: ORGANIZATION.name,
+            url: ORGANIZATION.url,
+          },
+          priceValidUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         },
         ...(product.rating && product.reviewCount && {
           aggregateRating: {
             '@type': 'AggregateRating',
-            ratingValue: product.rating,
+            ratingValue: product.rating.toFixed(1),
+            reviewCount: product.reviewCount,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }),
+        // Additional product attributes
+        additionalProperty: [
+          ...(product.tradingStyle ? [{
+            '@type': 'PropertyValue',
+            name: 'Trading Style',
+            value: product.tradingStyle,
+          }] : []),
+          ...(product.complexity ? [{
+            '@type': 'PropertyValue',
+            name: 'Complexity Level',
+            value: product.complexity,
+          }] : []),
+          ...(product.winRate ? [{
+            '@type': 'PropertyValue',
+            name: 'Win Rate',
+            value: `${product.winRate}%`,
+          }] : []),
+          ...(product.profitFactor ? [{
+            '@type': 'PropertyValue',
+            name: 'Profit Factor',
+            value: product.profitFactor.toString(),
+          }] : []),
+        ],
+      };
+
+      // Also add SoftwareApplication schema for trading algorithms
+      const softwareSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: product.name,
+        description: product.description,
+        applicationCategory: 'FinanceApplication',
+        operatingSystem: 'TradingView',
+        offers: {
+          '@type': 'Offer',
+          price: product.price,
+          priceCurrency: product.currency || 'USD',
+        },
+        ...(product.rating && product.reviewCount && {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: product.rating.toFixed(1),
             reviewCount: product.reviewCount,
             bestRating: 5,
             worstRating: 1,
           },
         }),
       };
-      scriptElement.textContent = JSON.stringify(productSchema);
+
+      // Combine both schemas
+      const combinedSchema = [productSchema, softwareSchema];
+      scriptElement.textContent = JSON.stringify(combinedSchema);
     } else {
       // Organization/Website schema for non-product pages
       const orgSchema = {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         name: SITE_NAME,
-        url: BASE_URL,
+        url: BASE_URL || ORGANIZATION.url,
         description: DEFAULT_DESCRIPTION,
+        publisher: {
+          '@type': 'Organization',
+          name: ORGANIZATION.name,
+          url: ORGANIZATION.url,
+          logo: {
+            '@type': 'ImageObject',
+            url: ORGANIZATION.logo,
+          },
+        },
         potentialAction: {
           '@type': 'SearchAction',
-          target: `${BASE_URL}/products?search={search_term_string}`,
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: `${BASE_URL || ORGANIZATION.url}/products?search={search_term_string}`,
+          },
           'query-input': 'required name=search_term_string',
         },
       };
@@ -156,7 +246,7 @@ export function SEO({
       // We don't remove meta tags on unmount as they should persist
       // until the next page sets them
     };
-  }, [fullTitle, description, fullImage, fullUrl, type, product]);
+  }, [fullTitle, description, fullImage, fullUrl, type, product, keywords]);
 
   return null; // This component doesn't render anything visible
 }
@@ -178,21 +268,37 @@ export const SEOConfigs = {
   pricing: {
     title: 'Subscription Plans & Pricing',
     description: 'Choose from flexible subscription tiers to access professional Pine Script algorithms. From free browsing to full access with all 28 algorithms.',
+    keywords: 'Pine Script subscription, TradingView indicators pricing, trading algorithm plans, algorithm marketplace pricing',
     url: '/pricing',
   },
   help: {
     title: 'Help & Documentation',
     description: 'Get help with Pine Script algorithms, TradingView integration, and subscription management. FAQs and guides for all your trading needs.',
+    keywords: 'Pine Script help, TradingView setup, trading algorithm support, indicator installation guide',
     url: '/help',
   },
   compare: {
     title: 'Compare Algorithms',
     description: 'Compare Pine Script trading algorithms side by side. Analyze win rates, profit factors, and performance metrics to make informed decisions.',
+    keywords: 'compare trading algorithms, algorithm comparison, Pine Script comparison, trading strategy comparison',
     url: '/compare',
+  },
+  indicators: {
+    title: 'TradingView Indicators',
+    description: 'Professional TradingView indicators built with Pine Script. Technical analysis tools for scalping, swing trading, and trend following.',
+    keywords: 'TradingView indicators, Pine Script indicators, technical indicators, trading indicators, chart indicators',
+    url: '/indicators',
+  },
+  leaderboard: {
+    title: 'Algorithm Leaderboard',
+    description: 'See the top performing Pine Script algorithms ranked by win rate, profit factor, and user ratings.',
+    keywords: 'best trading algorithms, top Pine Script indicators, algorithm rankings, trading strategy leaderboard',
+    url: '/leaderboard',
   },
   category: (category: string) => ({
     title: `${category.charAt(0).toUpperCase() + category.slice(1).replace(/-/g, ' ')} Trading Algorithms`,
     description: `Discover professional ${category.replace(/-/g, ' ')} algorithms for TradingView. Proven strategies with detailed backtesting results and performance metrics.`,
+    keywords: `${category.replace(/-/g, ' ')} algorithms, ${category.replace(/-/g, ' ')} trading, Pine Script ${category.replace(/-/g, ' ')}, TradingView ${category.replace(/-/g, ' ')}`,
     url: `/category/${category}`,
   }),
 };
