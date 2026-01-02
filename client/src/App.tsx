@@ -126,17 +126,19 @@ function Navigation() {
   return (
     <>
       {/* Top Banner with Tradehook.org link */}
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-2">
+      <div className="bg-gradient-to-r from-gray-900 via-slate-900 to-gray-900 text-gray-100 py-2.5 border-b border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-4">
-          <span className="text-sm">Visit our main site for more trading resources</span>
+          <span className="text-sm text-gray-300">
+            <span className="font-semibold text-white">Tradehook</span> — Trading Automation Service
+          </span>
           <a 
             href="https://tradehook.org" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 bg-white text-blue-600 px-3 py-1 rounded-full text-sm font-medium hover:bg-blue-50 transition-colors"
+            className="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
           >
-            Tradehook.org
-            <ExternalLink className="w-3 h-3" />
+            Visit Tradehook.org
+            <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
