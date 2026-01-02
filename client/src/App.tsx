@@ -29,6 +29,7 @@ import Subscription from "./pages/Subscription";
 import SubscriptionSuccess from "./pages/SubscriptionSuccess";
 import NotFound from "./pages/NotFound";
 import { Footer } from "./components/Footer";
+import { CookieConsentBanner } from "./components/CookieConsent";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import Contact from "./pages/Contact";
@@ -269,6 +270,7 @@ function Router() {
         <Route component={NotFound} />
       </Switch>
       <Footer />
+      <CookieConsentBanner />
     </>
   );
 }
