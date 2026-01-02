@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Link, Route, Switch, useLocation } from "wouter";
-import { ShoppingCart, User, LogOut, CreditCard, Crown } from "lucide-react";
+import { ShoppingCart, User, LogOut, CreditCard, Crown, ExternalLink } from "lucide-react";
 import { useState, useEffect, createContext, useContext, ReactNode } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { LoginDialog } from "@/components/LoginDialog";
@@ -124,13 +124,29 @@ function Navigation() {
   };
 
   return (
-    <nav className="bg-white border-b sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center space-x-8">
-            <Link href="/" className="text-xl font-bold text-gray-900 hover:text-gray-700">
-              PineScript Market
-            </Link>
+    <>
+      {/* Top Banner with Tradehook.org link */}
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-4">
+          <span className="text-sm">Visit our main site for more trading resources</span>
+          <a 
+            href="https://tradehook.org" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 bg-white text-blue-600 px-3 py-1 rounded-full text-sm font-medium hover:bg-blue-50 transition-colors"
+          >
+            Tradehook.org
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+      </div>
+      <nav className="bg-white border-b sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-8">
+              <Link href="/" className="text-xl font-bold text-gray-900 hover:text-gray-700">
+                PineScript Market
+              </Link>
             <div className="hidden md:flex space-x-6">
               <Link href="/products" className="text-gray-600 hover:text-gray-900">Algorithms</Link>
               <Link href="/indicators" className="text-gray-600 hover:text-gray-900">Indicators</Link>
@@ -176,7 +192,8 @@ function Navigation() {
           </div>
         </div>
       </div>
-    </nav>
+      </nav>
+    </>
   );
 }
 
