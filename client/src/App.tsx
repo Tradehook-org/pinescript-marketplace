@@ -46,6 +46,7 @@ import Kinetick from "./pages/Kinetick";
 import TradingViewPartner from "./pages/TradingView";
 import GettingStarted from "./pages/GettingStarted";
 import Troubleshooting from "./pages/Troubleshooting";
+import Partners from "./pages/Partners";
 
 // Global Login Dialog Context
 interface LoginDialogContextType {
@@ -207,6 +208,7 @@ function Navigation() {
               <Link href="/faq" className="text-gray-300 hover:text-white">Help</Link>
               <Link href="/compare" className="text-gray-300 hover:text-white">Compare</Link>
               <Link href="/converter" className="text-gray-300 hover:text-white">Converter</Link>
+              <Link href="/partners" className="text-gray-300 hover:text-white">Partners</Link>
             </div>
           </div>
           <div className="flex items-center space-x-4">
@@ -303,6 +305,7 @@ function Router() {
         <Route path="/tradingview" component={TradingViewPartner} />
         <Route path="/getting-started" component={GettingStarted} />
         <Route path="/troubleshooting" component={Troubleshooting} />
+        <Route path="/partners" component={Partners} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

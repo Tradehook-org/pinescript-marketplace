@@ -640,3 +640,5 @@
 - [x] Add Code Converter link next to Compare button
 - [x] Add NinjaTrader orange button to top banner (next to Tradehook and PineTest)
 - [x] Add TradingView button to top banner in signature blue color
+- [x] Create dedicated Partners page with all partner integrations
+- [x] Add route and navigation link for Partners page
