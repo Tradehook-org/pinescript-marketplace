@@ -557,3 +557,10 @@
 - [x] Copy Kinetick logos to public assets folder
 - [x] Add Kinetick to footer partners section
 - [x] Test all affiliate links work correctly
+
+
+## Homepage Partners Section (Jan 2, 2026)
+- [x] Add "Our Partners & Ecosystem" section to homepage
+- [x] Include NinjaTrader and Kinetick partner logos with links
+- [x] Include Tradehook.org, PineTest, and Making Trades Matter
+- [x] Style section to match site design
