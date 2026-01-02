@@ -1,0 +1,1 @@
+ALTER TABLE `user_subscriptions` MODIFY COLUMN `tier` enum('free','tier1','tier2','tier3','tier4') NOT NULL;
