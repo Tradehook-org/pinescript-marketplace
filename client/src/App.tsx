@@ -126,21 +126,32 @@ function Navigation() {
 
   return (
     <>
-      {/* Top Banner with Tradehook.org link */}
+      {/* Top Banner with Tradehook.org and PineTest links */}
       <div className="bg-gradient-to-r from-gray-900 via-slate-900 to-gray-900 text-gray-100 py-2.5 border-b border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-4 flex-wrap">
           <span className="text-sm text-gray-300">
             <span className="font-semibold text-white">Tradehook</span> — Trading Automation Service
           </span>
-          <a 
-            href="https://tradehook.org" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
-          >
-            Visit Tradehook.org
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          <div className="flex items-center gap-2">
+            <a 
+              href="https://tradehook.org" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
+            >
+              Tradehook.org
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <a 
+              href="https://pinetest.manus.space" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 bg-blue-500 hover:bg-blue-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
+            >
+              PineTest
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
       </div>
       <nav className="bg-gray-900 border-b border-gray-800 sticky top-0 z-50">

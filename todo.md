@@ -438,3 +438,8 @@
 - [x] Update Learn More button to emerald green outline
 - [x] Add hover effects to green buttons
 - [x] Create custom logo with emerald green color scheme
+
+
+## SEO & Navigation Updates (Jan 2, 2026)
+- [x] Reduce keywords from 13 to 5-6 focused ones
+- [x] Add link to pinetest.manus.space at top of page
