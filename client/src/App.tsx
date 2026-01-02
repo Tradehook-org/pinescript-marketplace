@@ -2,14 +2,14 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Link, Route, Switch, useLocation } from "wouter";
-import { ShoppingCart, User, LogOut, CreditCard, Crown, ExternalLink } from "lucide-react";
+import { ShoppingCart, User, LogOut, CreditCard, Crown, ExternalLink, Sun, Moon } from "lucide-react";
 import { useState, useEffect, createContext, useContext, ReactNode } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { LoginDialog } from "@/components/LoginDialog";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { ThemeProvider } from "./contexts/ThemeContext";
+import { ThemeProvider, useTheme } from "./contexts/ThemeContext";
 import Products from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
@@ -72,6 +72,7 @@ function Navigation() {
   const { user, isAuthenticated } = useAuth();
   const [cartCount, setCartCount] = useState(0);
   const logoutMutation = trpc.auth.logout.useMutation();
+  const { theme, toggleTheme, switchable } = useTheme();
   
   // Check if user has active subscription
   const { data: subscription } = trpc.subscriptions.getCurrent.useQuery(undefined, {
@@ -161,6 +162,22 @@ function Navigation() {
             </div>
           </div>
           <div className="flex items-center space-x-4">
+            {/* Theme Toggle Button */}
+            {switchable && toggleTheme && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleTheme}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="text-gray-300 hover:text-white"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="w-5 h-5" />
+                ) : (
+                  <Moon className="w-5 h-5" />
+                )}
+              </Button>
+            )}
             <Link href="/cart" className="relative p-2 text-gray-300 hover:text-white">
               <ShoppingCart className="w-5 h-5" />
               {cartCount > 0 && (
@@ -285,7 +302,7 @@ function GlobalLoginDialogProvider({ children }: { children: ReactNode }) {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="dark">
+      <ThemeProvider defaultTheme="dark" switchable={true}>
         <TooltipProvider>
           <GlobalLoginDialogProvider>
             <Toaster />
