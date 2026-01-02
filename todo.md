@@ -383,3 +383,11 @@
 - [x] Add admin notification when user sets/updates TradingView username
 - [x] Merge email/password authentication from GitHub remote
 
+
+## Homepage SEO Fixes (Jan 2, 2026)
+- [x] Fix nested anchor tag error on homepage
+- [x] Add H1 heading to homepage
+- [x] Add H2 headings to homepage sections
+- [x] Fix meta description (50-160 characters)
+- [x] Ensure keywords meta tag is properly rendered
+
