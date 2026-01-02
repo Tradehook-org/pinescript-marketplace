@@ -218,6 +218,11 @@ export default function TradingViewPartner() {
                   View Our Algorithms
                 </Button>
               </a>
+              <a href="/getting-started">
+                <Button size="lg" variant="outline" className="border-[#2962ff] text-[#2962ff] hover:bg-[#2962ff]/10 gap-2">
+                  Getting Started Guide
+                </Button>
+              </a>
             </div>
           </div>
         </div>

@@ -42,6 +42,7 @@ import IndicatorDetail from "./pages/IndicatorDetail";
 import NinjaTrader from "./pages/NinjaTrader";
 import Kinetick from "./pages/Kinetick";
 import TradingViewPartner from "./pages/TradingView";
+import GettingStarted from "./pages/GettingStarted";
 
 // Global Login Dialog Context
 interface LoginDialogContextType {
@@ -274,6 +275,7 @@ function Router() {
         <Route path="/ninjatrader" component={NinjaTrader} />
         <Route path="/kinetick" component={Kinetick} />
         <Route path="/tradingview" component={TradingViewPartner} />
+        <Route path="/getting-started" component={GettingStarted} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

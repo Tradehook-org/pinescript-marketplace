@@ -571,3 +571,12 @@
 - [x] Add TradingView logo to footer partners section
 - [x] Create dedicated TradingView partner page at /tradingview
 - [x] Use affiliate link: https://www.tradingview.com/?aff_id=160052&aff_sub=MTMGBS&source=Tradehook
+
+
+## Getting Started Tutorial (Jan 2, 2026)
+- [x] Create Getting Started with TradingView tutorial page
+- [x] Include step-by-step account setup guide
+- [x] Add indicator installation instructions
+- [x] Include alert configuration guide
+- [x] Add route and navigation links
+- [x] Link from TradingView partner page and footer
