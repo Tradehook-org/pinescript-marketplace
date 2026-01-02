@@ -74,7 +74,10 @@ function Navigation() {
   const logoutMutation = trpc.auth.logout.useMutation();
   
   // Check if user has active subscription
-  const hasSubscription = user?.subscriptionTier && user.subscriptionTier !== 'free';
+  const { data: subscription } = trpc.subscriptions.getCurrent.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+  const hasSubscription = subscription?.tier && subscription.tier !== 'free';
 
   useEffect(() => {
     const savedCart = localStorage.getItem("cart");
@@ -125,42 +128,28 @@ function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center space-x-8">
-            <Link href="/">
-              <a className="text-xl font-bold text-gray-900 hover:text-gray-700">
-                PineScript Market
-              </a>
+            <Link href="/" className="text-xl font-bold text-gray-900 hover:text-gray-700">
+              PineScript Market
             </Link>
             <div className="hidden md:flex space-x-6">
-              <Link href="/products">
-                <a className="text-gray-600 hover:text-gray-900">Algorithms</a>
+              <Link href="/products" className="text-gray-600 hover:text-gray-900">Algorithms</Link>
+              <Link href="/indicators" className="text-gray-600 hover:text-gray-900">Indicators</Link>
+              <Link href="/pricing" className="flex items-center text-gray-600 hover:text-gray-900">
+                <CreditCard className="w-4 h-4 mr-1" />
+                Pricing
               </Link>
-              <Link href="/indicators">
-                <a className="text-gray-600 hover:text-gray-900">Indicators</a>
-              </Link>
-              <Link href="/pricing">
-                <a className="flex items-center text-gray-600 hover:text-gray-900">
-                  <CreditCard className="w-4 h-4 mr-1" />
-                  Pricing
-                </a>
-              </Link>
-              <Link href="/faq">
-                <a className="text-gray-600 hover:text-gray-900">Help</a>
-              </Link>
-              <Link href="/compare">
-                <a className="text-gray-600 hover:text-gray-900">Compare</a>
-              </Link>
+              <Link href="/faq" className="text-gray-600 hover:text-gray-900">Help</Link>
+              <Link href="/compare" className="text-gray-600 hover:text-gray-900">Compare</Link>
             </div>
           </div>
           <div className="flex items-center space-x-4">
-            <Link href="/cart">
-              <a className="relative p-2 text-gray-600 hover:text-gray-900">
-                <ShoppingCart className="w-5 h-5" />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                )}
-              </a>
+            <Link href="/cart" className="relative p-2 text-gray-600 hover:text-gray-900">
+              <ShoppingCart className="w-5 h-5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
             </Link>
             {isAuthenticated ? (
               <div className="flex items-center space-x-2">
@@ -168,7 +157,7 @@ function Navigation() {
                   <Link href="/subscription">
                     <Button variant="ghost" size="sm" className="text-yellow-600">
                       <Crown className="w-4 h-4 mr-1" />
-                      {user?.subscriptionTier}
+                      {subscription?.tier}
                     </Button>
                   </Link>
                 )}
