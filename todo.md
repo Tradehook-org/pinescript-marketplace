@@ -432,3 +432,9 @@
 
 ## Color Update (Jan 2, 2026)
 - [x] Change light blue accent color to emerald green
+
+
+## UI Improvements (Jan 2, 2026)
+- [x] Update Learn More button to emerald green outline
+- [x] Add hover effects to green buttons
+- [x] Create custom logo with emerald green color scheme

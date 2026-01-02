@@ -318,12 +318,12 @@ export default function Products() {
       </section>
 
       {/* Subscription Model Explanation Banner */}
-      <section className="py-8 bg-gradient-to-r from-amber-950/50 to-orange-950/50 border-y border-amber-800/50">
+      <section className="py-8 bg-gradient-to-r from-emerald-950/50 to-green-950/50 border-y border-emerald-800/50">
         <div className="container">
           <div className="flex flex-col lg:flex-row items-center gap-6 lg:gap-12">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
-                <Badge className="bg-amber-500 text-white hover:bg-amber-600">How It Works</Badge>
+                <Badge className="bg-emerald-500 text-white hover:bg-emerald-600">How It Works</Badge>
               </div>
               <h2 className="text-2xl lg:text-3xl font-bold mb-3">Subscription-Based TradingView Access</h2>
               <p className="text-muted-foreground mb-4">
@@ -332,28 +332,28 @@ export default function Products() {
               </p>
               <div className="flex flex-wrap gap-4 text-sm">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                  <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
                   <span>Monthly or yearly subscriptions</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                  <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
                   <span>TradingView invite-only access</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                  <div className="w-2 h-2 rounded-full bg-emerald-400"></div>
                   <span>Source code purchase optional</span>
                 </div>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-3">
               <Link href="/pricing">
-                <Button size="lg" className="bg-amber-500 hover:bg-amber-600 text-white shadow-lg">
+                <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 hover:scale-105 text-white shadow-lg transition-all duration-200">
                   <DollarSign className="mr-2 h-5 w-5" />
                   View Subscription Plans
                 </Button>
               </Link>
               <Link href="/faq">
-                <Button size="lg" variant="outline" className="border-amber-500 text-amber-400 hover:bg-amber-900/30">
+                <Button size="lg" variant="outline" className="border-emerald-500 text-emerald-400 hover:bg-emerald-900/30 hover:scale-105 transition-all duration-200">
                   Learn More
                 </Button>
               </Link>
