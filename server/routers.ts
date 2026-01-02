@@ -1104,6 +1104,109 @@ export const appRouter = router({
       }),
   }),
 
+  // PineScript to NinjaScript Converter (subscription-only)
+  converter: router({
+    convert: protectedProcedure
+      .input(z.object({
+        pineScript: z.string().min(1).max(50000),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        // Check if user has an active subscription
+        const subscription = await db.getUserSubscription(ctx.user.id);
+        if (!subscription || subscription.status !== 'active') {
+          throw new TRPCError({ 
+            code: 'FORBIDDEN', 
+            message: 'An active subscription is required to use the converter. Please subscribe to access this feature.' 
+          });
+        }
+
+        // Import LLM helper
+        const { invokeLLM } = await import("./_core/llm");
+
+        const systemPrompt = `You are an expert code converter specializing in converting TradingView PineScript v5 indicators to NinjaTrader 8 NinjaScript (C#).
+
+Key conversion rules:
+
+1. **Class Structure:**
+   - Inherit directly from Indicator class
+   - Use OnStateChange() with State.SetDefaults, State.Configure, State.DataLoaded
+   - Use OnBarUpdate() for bar processing
+
+2. **State Machine:**
+   - State.SetDefaults: Name, Description, Calculate, IsOverlay, AddPlot(), property defaults
+   - State.Configure: AddDataSeries() calls only
+   - State.DataLoaded: Series<T>, indicator instances, Brushes
+
+3. **Type Conversions:**
+   - float → double
+   - na → double.NaN
+   - na(value) → double.IsNaN(value)
+   - nz(value, default) → (double.IsNaN(value) ? default : value)
+
+4. **Function Mappings:**
+   - ta.sma(src, len) → SMA(src, len)[0]
+   - ta.ema(src, len) → EMA(src, len)[0]
+   - ta.rsi(src, len) → RSI(len, 3)[0]
+   - ta.macd(...) → MACD(fast, slow, signal) with .Default, .Avg, .Diff
+   - ta.atr(len) → ATR(len)[0]
+   - ta.highest(src, len) → MAX(src, len)[0]
+   - ta.lowest(src, len) → MIN(src, len)[0]
+   - ta.crossover(a, b) → CrossAbove(a, b, 1)
+   - ta.crossunder(a, b) → CrossBelow(a, b, 1)
+   - ta.stdev(src, len) → StdDev(src, len)[0]
+   - close → Close[0], close[n] → Close[n]
+   - open → Open[0], high → High[0], low → Low[0], volume → Volume[0]
+   - bar_index → CurrentBar
+
+5. **Critical Requirements:**
+   - Add \`if (CurrentBar < Period) return;\` guard at start of OnBarUpdate()
+   - Cache indicator references in State.DataLoaded
+   - Use [NinjaScriptProperty], [Range], [Display] attributes for parameters
+   - Use AddPlot() in SetDefaults, assign via Values[n][0] in OnBarUpdate()
+   - Handle Brush serialization with [XmlIgnore] and serialize helper
+
+6. **Output Format:**
+   - Provide complete, compilable C# code
+   - Include all necessary using statements
+   - Add helpful comments explaining conversions
+   - Note any manual review items at the top as comments
+
+Convert the provided PineScript code to NinjaScript, ensuring it compiles and functions correctly.`;
+
+        try {
+          const response = await invokeLLM({
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: `Convert this PineScript v5 code to NinjaScript:\n\n\`\`\`pinescript\n${input.pineScript}\n\`\`\`` }
+            ],
+          });
+
+          const ninjaScript = response.choices[0]?.message?.content;
+          if (!ninjaScript || typeof ninjaScript !== 'string') {
+            throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to generate NinjaScript code' });
+          }
+
+          // Extract code from markdown code blocks if present
+          let cleanCode = ninjaScript;
+          const codeBlockMatch = ninjaScript.match(/```(?:csharp|cs)?\n([\s\S]*?)```/);
+          if (codeBlockMatch) {
+            cleanCode = codeBlockMatch[1].trim();
+          }
+
+          return { 
+            ninjaScript: cleanCode,
+            fullResponse: ninjaScript,
+          };
+        } catch (error) {
+          console.error('Converter error:', error);
+          throw new TRPCError({ 
+            code: 'INTERNAL_SERVER_ERROR', 
+            message: error instanceof Error ? error.message : 'Failed to convert code' 
+          });
+        }
+      }),
+  }),
+
   // Contact form
   contact: router({
     submit: publicProcedure

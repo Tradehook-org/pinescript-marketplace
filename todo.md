@@ -528,3 +528,14 @@
 - [x] Only load analytics when user has consented
 - [x] Expand Privacy Policy with cookie policy details
 - [x] Document all cookies used and their purposes
+
+
+## PineScript to NinjaScript Converter (Jan 2, 2026)
+- [x] Create converter service with parsing logic
+- [x] Build converter UI page with code editors
+- [x] Gate converter behind subscription plans (subscribers only)
+- [x] Add tRPC endpoint for LLM-powered conversion
+- [x] Add function mapping table for common conversions
+- [x] Include conversion annotations and warnings
+- [x] Add route and navigation link
+- [x] Test converter with sample PineScript code

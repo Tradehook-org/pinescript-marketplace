@@ -34,6 +34,7 @@ import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import Contact from "./pages/Contact";
 import Disclosures from "./pages/Disclosures";
+import Converter from "./pages/Converter";
 import Profile from "./pages/Profile";
 import CategoryPage from "./pages/CategoryPage";
 import Indicators from "./pages/Indicators";
@@ -266,6 +267,7 @@ function Router() {
         <Route path="/privacy" component={Privacy} />
         <Route path="/contact" component={Contact} />
         <Route path="/disclosures" component={Disclosures} />
+        <Route path="/converter" component={Converter} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
