@@ -317,6 +317,51 @@ export default function Products() {
         </div>
       </section>
 
+      {/* Subscription Model Explanation Banner */}
+      <section className="py-8 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 border-y border-amber-200 dark:border-amber-800">
+        <div className="container">
+          <div className="flex flex-col lg:flex-row items-center gap-6 lg:gap-12">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-2">
+                <Badge className="bg-amber-500 text-white hover:bg-amber-600">How It Works</Badge>
+              </div>
+              <h2 className="text-2xl lg:text-3xl font-bold mb-3">Subscription-Based TradingView Access</h2>
+              <p className="text-muted-foreground mb-4">
+                Get instant access to our professional Pine Script indicators through TradingView's invite-only system. 
+                Subscribe to unlock algorithms based on your trading style, and we'll grant your TradingView account access within 24 hours.
+              </p>
+              <div className="flex flex-wrap gap-4 text-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                  <span>Monthly or yearly subscriptions</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                  <span>TradingView invite-only access</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                  <span>Source code purchase optional</span>
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link href="/pricing">
+                <Button size="lg" className="bg-amber-500 hover:bg-amber-600 text-white shadow-lg">
+                  <DollarSign className="mr-2 h-5 w-5" />
+                  View Subscription Plans
+                </Button>
+              </Link>
+              <Link href="/faq">
+                <Button size="lg" variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/30">
+                  Learn More
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Products Section */}
       <section className="py-16">
         <div className="container">
