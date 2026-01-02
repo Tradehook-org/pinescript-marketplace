@@ -1,5 +1,5 @@
 import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Link, Route, Switch, useLocation } from "wouter";
 import { ShoppingCart, User, LogOut, CreditCard, Crown, ExternalLink, Sun, Moon } from "lucide-react";
@@ -149,49 +149,78 @@ function Navigation() {
             <span className="font-semibold text-white">Tradehook</span> — Trading Automation Service
           </span>
           <div className="flex items-center gap-2">
-            <a 
-              href="https://tradehook.org" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
-            >
-              <img src="/partners/tradehook-logo.png" alt="" className="w-4 h-4" />
-              Tradehook.org
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-            <a 
-              href="https://pinetest.manus.space" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              title="A powerful Pine Script strategy testing tool"
-              className="inline-flex items-center gap-1.5 bg-blue-500 hover:bg-blue-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
-            >
-              <img src="/partners/pinetest-logo.png" alt="" className="w-4 h-4" />
-              PineTest
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-            <a 
-              href="https://ninjatraderus.pxf.io/MA4jPM?utm_source=pinescript-market&utm_medium=banner&utm_campaign=ninjatrader-partner" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              title="Professional trading platform - Get NinjaTrader FREE"
-              className="inline-flex items-center gap-1.5 bg-orange-500 hover:bg-orange-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
-            >
-              <img src="/partners/ninjatrader-logo.png" alt="" className="w-4 h-4" />
-              NinjaTrader
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-            <a 
-              href="https://www.tradingview.com/?aff_id=160052&aff_sub=MTMGBS&source=Tradehook" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              title="Advanced charting platform - Get TradingView"
-              className="inline-flex items-center gap-1.5 bg-[#2962FF] hover:bg-[#1E88E5] text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
-            >
-              <img src="/partners/tradingview-logo.png" alt="" className="w-4 h-4" />
-              TradingView
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <a 
+                  href="https://tradehook.org" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
+                >
+                  <img src="/partners/tradehook-logo.png" alt="" className="w-4 h-4" />
+                  Tradehook.org
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="max-w-xs">
+                <p className="font-semibold">Trading Automation Platform</p>
+                <p className="text-xs text-muted-foreground">Automate your TradingView strategies with webhook-based order execution across multiple brokers.</p>
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <a 
+                  href="https://pinetest.manus.space" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-blue-500 hover:bg-blue-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
+                >
+                  <img src="/partners/pinetest-logo.png" alt="" className="w-4 h-4" />
+                  PineTest
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="max-w-xs">
+                <p className="font-semibold">Pine Script Strategy Tester</p>
+                <p className="text-xs text-muted-foreground">Validate and optimize your trading algorithms with multi-parameter testing and walk-forward analysis.</p>
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <a 
+                  href="https://ninjatraderus.pxf.io/MA4jPM?utm_source=pinescript-market&utm_medium=banner&utm_campaign=ninjatrader-partner" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-orange-500 hover:bg-orange-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
+                >
+                  <img src="/partners/ninjatrader-logo.png" alt="" className="w-4 h-4" />
+                  NinjaTrader
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="max-w-xs">
+                <p className="font-semibold">Professional Trading Platform</p>
+                <p className="text-xs text-muted-foreground">Award-winning platform for futures & forex trading. Get NinjaTrader FREE with advanced charting and automation.</p>
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <a 
+                  href="https://www.tradingview.com/?aff_id=160052&aff_sub=MTMGBS&source=Tradehook" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-[#2962FF] hover:bg-[#1E88E5] text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
+                >
+                  <img src="/partners/tradingview-logo.png" alt="" className="w-4 h-4" />
+                  TradingView
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="max-w-xs">
+                <p className="font-semibold">Advanced Charting Platform</p>
+                <p className="text-xs text-muted-foreground">World's most popular charting platform with 50M+ traders. Run Pine Script algorithms with real-time data.</p>
+              </TooltipContent>
+            </Tooltip>
           </div>
         </div>
       </div>

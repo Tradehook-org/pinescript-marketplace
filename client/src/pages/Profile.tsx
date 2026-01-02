@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "wouter";
 import { 
   Loader2, ArrowLeft, User, ExternalLink, Check, AlertTriangle, 
-  CreditCard, ShoppingBag, Calendar, Receipt, Crown, Clock
+  CreditCard, ShoppingBag, Calendar, Receipt, Crown, Clock, Settings, Users, Package, Ticket
 } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
@@ -114,10 +114,13 @@ export default function Profile() {
           </div>
 
           <Tabs defaultValue="account" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className={`grid w-full ${user?.role === 'admin' ? 'grid-cols-4' : 'grid-cols-3'}`}>
               <TabsTrigger value="account">Account</TabsTrigger>
               <TabsTrigger value="orders">Order History</TabsTrigger>
               <TabsTrigger value="billing">Billing</TabsTrigger>
+              {user?.role === 'admin' && (
+                <TabsTrigger value="admin">Admin</TabsTrigger>
+              )}
             </TabsList>
 
             {/* Account Tab */}
@@ -465,6 +468,49 @@ export default function Profile() {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {/* Admin Tab - Only visible to admins */}
+            {user?.role === 'admin' && (
+              <TabsContent value="admin" className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Settings className="w-5 h-5" />
+                      Admin Dashboard
+                    </CardTitle>
+                    <CardDescription>
+                      Manage your marketplace settings and content
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <Link href="/admin/products">
+                      <Button variant="outline" className="w-full justify-start">
+                        <Package className="w-4 h-4 mr-2" />
+                        Manage Products
+                      </Button>
+                    </Link>
+                    <Link href="/admin/coupons">
+                      <Button variant="outline" className="w-full justify-start">
+                        <Ticket className="w-4 h-4 mr-2" />
+                        Manage Coupons
+                      </Button>
+                    </Link>
+                    <Link href="/admin/subscriptions">
+                      <Button variant="outline" className="w-full justify-start">
+                        <Crown className="w-4 h-4 mr-2" />
+                        Manage Subscriptions
+                      </Button>
+                    </Link>
+                    <Link href="/admin/partners">
+                      <Button variant="outline" className="w-full justify-start">
+                        <Users className="w-4 h-4 mr-2" />
+                        Partner Inquiries
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            )}
           </Tabs>
         </div>
       </div>

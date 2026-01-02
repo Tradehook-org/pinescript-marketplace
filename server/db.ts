@@ -1486,6 +1486,22 @@ export async function getAllPartnerInquiries() {
     .orderBy(desc(partnerInquiries.createdAt));
 }
 
+export async function getPartnerInquiryById(id: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get partner inquiry: database not available");
+    return null;
+  }
+  
+  const results = await db
+    .select()
+    .from(partnerInquiries)
+    .where(eq(partnerInquiries.id, id))
+    .limit(1);
+  
+  return results[0] || null;
+}
+
 export async function updatePartnerInquiryStatus(id: number, status: 'pending' | 'contacted' | 'in_progress' | 'approved' | 'rejected') {
   const db = await getDb();
   if (!db) {

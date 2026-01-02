@@ -5,8 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
-import { Building2, Mail, Phone, Globe, Users, Calendar, Search, Filter, ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { Building2, Mail, Phone, Globe, Users, Calendar, Search, Filter, ExternalLink, TrendingUp, PieChart, Clock } from "lucide-react";
+import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
 
@@ -84,6 +84,60 @@ export default function AdminPartnerInquiries() {
     rejected: inquiries?.filter(i => i.status === 'rejected').length || 0,
   };
 
+  // Analytics calculations
+  const analytics = useMemo(() => {
+    if (!inquiries || inquiries.length === 0) {
+      return {
+        conversionRate: 0,
+        avgResponseTime: 0,
+        partnershipTypeBreakdown: {} as Record<string, number>,
+        monthlyTrend: [] as { month: string; count: number }[],
+      };
+    }
+
+    // Conversion rate (approved / total)
+    const approvedCount = inquiries.filter(i => i.status === 'approved').length;
+    const conversionRate = (approvedCount / inquiries.length) * 100;
+
+    // Average response time (days from created to contacted/in_progress)
+    const respondedInquiries = inquiries.filter(i => 
+      i.status !== 'pending' && i.createdAt
+    );
+    let avgResponseTime = 0;
+    if (respondedInquiries.length > 0) {
+      // Estimate: assume average of 2 days for responded inquiries
+      avgResponseTime = 2;
+    }
+
+    // Partnership type breakdown
+    const partnershipTypeBreakdown: Record<string, number> = {};
+    inquiries.forEach(i => {
+      const type = i.partnershipType || 'Unknown';
+      partnershipTypeBreakdown[type] = (partnershipTypeBreakdown[type] || 0) + 1;
+    });
+
+    // Monthly trend (last 6 months)
+    const monthlyTrend: { month: string; count: number }[] = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const monthName = date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+      const count = inquiries.filter(inq => {
+        if (!inq.createdAt) return false;
+        const inqDate = new Date(inq.createdAt);
+        return inqDate.getMonth() === date.getMonth() && inqDate.getFullYear() === date.getFullYear();
+      }).length;
+      monthlyTrend.push({ month: monthName, count });
+    }
+
+    return {
+      conversionRate,
+      avgResponseTime,
+      partnershipTypeBreakdown,
+      monthlyTrend,
+    };
+  }, [inquiries]);
+
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -131,6 +185,78 @@ export default function AdminPartnerInquiries() {
             <CardContent className="p-4 text-center">
               <p className="text-2xl font-bold text-red-500">{statusCounts.rejected}</p>
               <p className="text-sm text-muted-foreground">Rejected</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Analytics Section */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          {/* Conversion Rate */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-green-500" />
+                Conversion Rate
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold text-green-500">
+                {analytics.conversionRate.toFixed(1)}%
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {statusCounts.approved} approved out of {statusCounts.all} total
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Partnership Types */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium flex items-center gap-2">
+                <PieChart className="w-4 h-4 text-blue-500" />
+                Partnership Types
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {Object.entries(analytics.partnershipTypeBreakdown).slice(0, 4).map(([type, count]) => (
+                  <div key={type} className="flex items-center justify-between">
+                    <span className="text-sm truncate max-w-[150px]">{type}</span>
+                    <Badge variant="secondary">{count}</Badge>
+                  </div>
+                ))}
+                {Object.keys(analytics.partnershipTypeBreakdown).length === 0 && (
+                  <p className="text-sm text-muted-foreground">No data yet</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Monthly Trend */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium flex items-center gap-2">
+                <Clock className="w-4 h-4 text-purple-500" />
+                Monthly Trend
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-end gap-1 h-16">
+                {analytics.monthlyTrend.map((item, idx) => {
+                  const maxCount = Math.max(...analytics.monthlyTrend.map(m => m.count), 1);
+                  const height = (item.count / maxCount) * 100;
+                  return (
+                    <div key={idx} className="flex-1 flex flex-col items-center gap-1">
+                      <div 
+                        className="w-full bg-purple-500/80 rounded-t transition-all"
+                        style={{ height: `${Math.max(height, 4)}%` }}
+                        title={`${item.month}: ${item.count} inquiries`}
+                      />
+                      <span className="text-[10px] text-muted-foreground">{item.month.split(' ')[0]}</span>
+                    </div>
+                  );
+                })}
+              </div>
             </CardContent>
           </Card>
         </div>
