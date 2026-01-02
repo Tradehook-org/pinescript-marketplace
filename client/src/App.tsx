@@ -28,6 +28,10 @@ import Pricing from "./pages/Pricing";
 import Subscription from "./pages/Subscription";
 import SubscriptionSuccess from "./pages/SubscriptionSuccess";
 import NotFound from "./pages/NotFound";
+import { Footer } from "./components/Footer";
+import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
+import Contact from "./pages/Contact";
 import Profile from "./pages/Profile";
 import CategoryPage from "./pages/CategoryPage";
 import Indicators from "./pages/Indicators";
@@ -256,9 +260,13 @@ function Router() {
         <Route path="/admin/coupons" component={AdminCoupons} />
         <Route path="/admin/subscriptions" component={AdminSubscriptions} />
         <Route path="/profile" component={Profile} />
+        <Route path="/terms" component={Terms} />
+        <Route path="/privacy" component={Privacy} />
+        <Route path="/contact" component={Contact} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
+      <Footer />
     </>
   );
 }
