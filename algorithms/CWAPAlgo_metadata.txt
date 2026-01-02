@@ -1,0 +1,3 @@
+Name: CWAPAlgo
+Description: A volume-based trading strategy that uses the Cumulative Weighted Average Price (CWAP) as a dynamic support and resistance level. It generates long and short entry signals based on price bouncing off or rejecting the CWAP line.
+Features: CWAP calculation with reset options, ATR-based Stop Loss/Take Profit, CWAP-based Trailing Stop, Bounce/Rejection entry logic, Customizable sensitivity

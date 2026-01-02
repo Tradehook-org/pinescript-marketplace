@@ -1,0 +1,106 @@
+{
+  "query": "SELECT name, slug FROM products ORDER BY name;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT name, slug FROM products ORDER BY name;",
+  "rows": [
+    {
+      "name": "APSAlgo",
+      "slug": "apsalgo"
+    },
+    {
+      "name": "ATTraderAlgo",
+      "slug": "attraderalgo"
+    },
+    {
+      "name": "AutoFibAlgo",
+      "slug": "autofibalgo"
+    },
+    {
+      "name": "BOSFibAlgo",
+      "slug": "bosfibalgo"
+    },
+    {
+      "name": "CWAPAlgo",
+      "slug": "cwapalgo"
+    },
+    {
+      "name": "CloseFlipAlgo",
+      "slug": "closeflipalgo"
+    },
+    {
+      "name": "DivAlgo",
+      "slug": "divalgo"
+    },
+    {
+      "name": "FractalBreakoutAlgo",
+      "slug": "fractalbreakoutalgo"
+    },
+    {
+      "name": "HFTAlgo",
+      "slug": "hftalgo"
+    },
+    {
+      "name": "HybridAlgo",
+      "slug": "hybridalgo"
+    },
+    {
+      "name": "IBOBAlgo",
+      "slug": "ibobalgo"
+    },
+    {
+      "name": "MatrixScalperAlgo",
+      "slug": "matrixscalperalgo"
+    },
+    {
+      "name": "MegaBarAlgo",
+      "slug": "megabaralgo"
+    },
+    {
+      "name": "NRBOAlgo",
+      "slug": "nrboalgo"
+    },
+    {
+      "name": "RSGAlgo",
+      "slug": "rsgalgo"
+    },
+    {
+      "name": "SpringboardAlgo",
+      "slug": "springboardalgo"
+    },
+    {
+      "name": "TSScalperAlgo (TrendStepper Scalper)",
+      "slug": "tsscalperalgo"
+    },
+    {
+      "name": "ThrustBreakoutAlgo",
+      "slug": "thrustbreakoutalgo"
+    },
+    {
+      "name": "UnizonesAlgo",
+      "slug": "unizonesalgo"
+    },
+    {
+      "name": "VABOAlgo",
+      "slug": "vaboalgo"
+    },
+    {
+      "name": "VBandsAlgo",
+      "slug": "vbandsalgo"
+    },
+    {
+      "name": "VP_ScalperAlgo",
+      "slug": "vp-scalperalgo"
+    },
+    {
+      "name": "VWapperAlgo",
+      "slug": "vwapperalgo"
+    },
+    {
+      "name": "VolDivAlgo",
+      "slug": "voldivalgo"
+    }
+  ],
+  "messages": [],
+  "stdout": "name\tslug\nAPSAlgo\tapsalgo\nATTraderAlgo\tattraderalgo\nAutoFibAlgo\tautofibalgo\nBOSFibAlgo\tbosfibalgo\nCWAPAlgo\tcwapalgo\nCloseFlipAlgo\tcloseflipalgo\nDivAlgo\tdivalgo\nFractalBreakoutAlgo\tfractalbreakoutalgo\nHFTAlgo\thftalgo\nHybridAlgo\thybridalgo\nIBOBAlgo\tibobalgo\nMatrixScalperAlgo\tmatrixscalperalgo\nMegaBarAlgo\tmegabaralgo\nNRBOAlgo\tnrboalgo\nRSGAlgo\trsgalgo\nSpringboardAlgo\tspringboardalgo\nTSScalperAlgo (TrendStepper Scalper)\ttsscalperalgo\nThrustBreakoutAlgo\tthrustbreakoutalgo\nUnizonesAlgo\tunizonesalgo\nVABOAlgo\tvaboalgo\nVBandsAlgo\tvbandsalgo\nVP_ScalperAlgo\tvp-scalperalgo\nVWapperAlgo\tvwapperalgo\nVolDivAlgo\tvoldivalgo\n",
+  "stderr": "",
+  "execution_time_ms": 66
+}

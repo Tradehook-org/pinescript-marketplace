@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE indicators SET name = REPLACE(name, 'TH_MTMGBS_', 'Tradehook.tech-MTMGBS-') WHERE name LIKE 'TH_MTMGBS_%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute UPDATE indicators SET name = REPLACE(name, 'TH_MTMGBS_', 'Tradehook.tech-MTMGBS-') WHERE name LIKE 'TH_MTMGBS_%';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 74
+}

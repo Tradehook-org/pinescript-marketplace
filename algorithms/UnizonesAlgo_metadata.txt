@@ -1,0 +1,3 @@
+Name: UnizonesAlgo
+Description: This indicator identifies universal supply and demand zones from a higher timeframe and generates entry signals when price returns to a zone with a candlestick rejection and high volume confirmation. It includes dynamic ATR-based stop loss and take profit levels for risk management.
+Features: Multi-Timeframe Zone Detection, ATR-Based Risk Management, Volume Confirmation, Visual Zone Plotting, Alert Conditions

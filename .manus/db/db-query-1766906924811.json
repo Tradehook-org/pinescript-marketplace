@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE products SET winRate = 78.27, profitFactor = 3.36, maxDrawdown = 1.71, avgTrade = 150.63, totalTrades = 695 WHERE slug = 'apsalgo';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute UPDATE products SET winRate = 78.27, profitFactor = 3.36, maxDrawdown = 1.71, avgTrade = 150.63, totalTrades = 695 WHERE slug = 'apsalgo';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 59
+}

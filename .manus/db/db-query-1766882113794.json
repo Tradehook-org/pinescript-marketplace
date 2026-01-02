@@ -1,0 +1,13 @@
+{
+  "query": "SELECT name FROM products WHERE name LIKE '%VM%' OR name LIKE '%Engulf%' OR name LIKE '%PinBar%' OR name LIKE '%Trend%' OR name LIKE '%TS%' LIMIT 20;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT name FROM products WHERE name LIKE '%VM%' OR name LIKE '%Engulf%' OR name LIKE '%PinBar%' OR name LIKE '%Trend%' OR name LIKE '%TS%' LIMIT 20;",
+  "rows": [
+    {
+      "name": "TSScalperAlgo (TrendStepper Scalper)"
+    }
+  ],
+  "messages": [],
+  "stdout": "name\nTSScalperAlgo (TrendStepper Scalper)\n",
+  "stderr": "",
+  "execution_time_ms": 59
+}

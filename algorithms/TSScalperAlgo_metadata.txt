@@ -1,0 +1,3 @@
+Name: TSScalperAlgo (TrendStepper Scalper)
+Description: A scalping strategy that uses a Supertrend-based indicator (proxy for TrendStepper) to identify trend direction and enters on pullbacks to the trend line, exiting at the next step level with an ATR-based stop loss.
+Features: Supertrend-based Trend Stepper proxy, Pullback entry logic, ATR-based Stop Loss and Take Profit, Customizable ATR parameters, Visual signals and alerts

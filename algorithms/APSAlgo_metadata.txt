@@ -1,0 +1,3 @@
+Name: APSAlgo
+Description: Dynamically adapts to market conditions by switching between specialized sub-strategies for trending and ranging markets, while adjusting risk and position size for volatile periods.
+Features: Adaptive Market Regime Detection, ATR-based Risk Management, EMA Crossover for Trending, Bollinger Bands for Ranging, Volatility-Adjusted Sizing

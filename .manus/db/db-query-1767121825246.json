@@ -1,0 +1,13 @@
+{
+  "query": "SELECT COUNT(*) as count FROM indicators WHERE name LIKE '%TH_MTMGBS%' OR description LIKE '%TH_MTMGBS%' OR longDescription LIKE '%TH_MTMGBS%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT COUNT(*) as count FROM indicators WHERE name LIKE '%TH_MTMGBS%' OR description LIKE '%TH_MTMGBS%' OR longDescription LIKE '%TH_MTMGBS%';",
+  "rows": [
+    {
+      "count": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "count\n0\n",
+  "stderr": "",
+  "execution_time_ms": 69
+}

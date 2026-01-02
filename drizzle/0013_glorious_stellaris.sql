@@ -1,0 +1,1 @@
+ALTER TABLE `products` ADD `tradingStyle` enum('scalping','swing-trading','trend-following','mean-reversion','breakout','pattern-recognition');

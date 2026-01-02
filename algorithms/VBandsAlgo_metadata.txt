@@ -1,0 +1,3 @@
+Name: VBandsAlgo
+Description: The VBandsAlgo is a mean reversion strategy that uses volatility bands (SMA ± StdDev) to identify oversold and overbought conditions. Trades are entered on a reversal from an outer band, with exits targeted at the middle band or the opposite band, and managed by ATR-based stop-loss and take-profit levels.
+Features: Volatility Bands, Mean Reversion Entry/Exit Logic, ATR-based Stop Loss and Take Profit, Customizable Band Parameters, Visual Signals and Alerts
