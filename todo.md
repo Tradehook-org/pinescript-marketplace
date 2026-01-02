@@ -374,3 +374,12 @@
 - [ ] Create React form component
 - [ ] Add form to subscription/account pages
 - [ ] Test email delivery
+
+
+## SEO & Bug Fixes (Jan 2, 2026)
+- [x] Add keywords meta tag to homepage SEO
+- [x] Fix free subscription signup bug (database tier enum + timestamp limit)
+- [x] Add TradingView Access section to Subscription page with link to Profile
+- [x] Add admin notification when user sets/updates TradingView username
+- [x] Merge email/password authentication from GitHub remote
+
