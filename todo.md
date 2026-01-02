@@ -428,3 +428,7 @@
 ## Theme Toggle (Jan 2, 2026)
 - [x] Add theme toggle button to navigation bar
 - [x] Implement dark/light mode switching functionality
+
+
+## Color Update (Jan 2, 2026)
+- [x] Change light blue accent color to emerald green
