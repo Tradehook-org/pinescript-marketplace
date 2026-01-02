@@ -397,3 +397,10 @@
 - [x] Create robots.txt to block /admin and /user directories
 - [x] Implement Schema.org structured data for product pages
 
+
+
+## Homepage Pricing Banner (Jan 2, 2026)
+- [x] Add prominent pricing explanation banner to homepage
+- [x] Explain subscription-based indicator service model
+- [x] Mention optional source code purchase availability
+- [x] Add clear CTA button to pricing page
