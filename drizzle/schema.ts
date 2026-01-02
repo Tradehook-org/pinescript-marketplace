@@ -409,3 +409,19 @@ export const tradingViewSubmissions = mysqlTable("trading_view_submissions", {
 export type TradingViewSubmission = typeof tradingViewSubmissions.$inferSelect;
 export type InsertTradingViewSubmission = typeof tradingViewSubmissions.$inferInsert;
 
+
+/**
+ * Troubleshooting feedback - Track user feedback on help articles
+ */
+export const troubleshootingFeedback = mysqlTable("troubleshooting_feedback", {
+  id: int("id").autoincrement().primaryKey(),
+  issueId: varchar("issueId", { length: 100 }).notNull(), // e.g., "indicator-not-showing"
+  userId: int("userId").references(() => users.id), // nullable for anonymous feedback
+  helpful: boolean("helpful").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  userAgent: text("userAgent"), // optional browser info for debugging
+  ipHash: varchar("ipHash", { length: 64 }), // hashed IP for rate limiting
+});
+
+export type TroubleshootingFeedback = typeof troubleshootingFeedback.$inferSelect;
+export type InsertTroubleshootingFeedback = typeof troubleshootingFeedback.$inferInsert;

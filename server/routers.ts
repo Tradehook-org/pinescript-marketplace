@@ -1283,6 +1283,28 @@ Convert the provided PineScript code to NinjaScript, ensuring it compiles and fu
         return { success: true };
       }),
   }),
+
+  // Troubleshooting feedback
+  troubleshooting: router({
+    submitFeedback: publicProcedure
+      .input(z.object({
+        issueId: z.string().min(1).max(100),
+        helpful: z.boolean(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await db.createTroubleshootingFeedback({
+          issueId: input.issueId,
+          helpful: input.helpful,
+          userId: ctx.user?.id || null,
+        });
+        return { success: true };
+      }),
+
+    // Admin endpoint to get feedback stats
+    getStats: adminProcedure.query(async () => {
+      return db.getTroubleshootingFeedbackStats();
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

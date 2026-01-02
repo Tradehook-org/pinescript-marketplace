@@ -592,3 +592,15 @@
 - [x] Add "indicator loading slowly" troubleshooting section
 - [x] Add "can't find indicator" troubleshooting section
 - [x] Add route and navigation links
+
+
+## Troubleshooting Enhancements (Jan 2, 2026)
+- [x] Add search/filter input to Troubleshooting page
+- [x] Filter issues in real-time as user types
+- [x] Highlight matching text in search results
+- [x] Add "Was this helpful?" feedback buttons to each solution
+- [x] Create database table for feedback storage
+- [x] Create tRPC endpoint for submitting feedback
+- [x] Display feedback submission confirmation
+- [x] Add Expand All / Collapse All buttons
+- [x] Add quick jump links to issues
