@@ -423,3 +423,8 @@
 - [x] Update pricing page to dark theme
 - [x] Update all other pages to dark theme
 - [x] Update cards and UI components for dark theme
+
+
+## Theme Toggle (Jan 2, 2026)
+- [x] Add theme toggle button to navigation bar
+- [x] Implement dark/light mode switching functionality
