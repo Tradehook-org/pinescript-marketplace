@@ -1305,6 +1305,63 @@ Convert the provided PineScript code to NinjaScript, ensuring it compiles and fu
       return db.getTroubleshootingFeedbackStats();
     }),
   }),
+
+  partner: router({
+    submitInquiry: publicProcedure
+      .input(z.object({
+        companyName: z.string().min(1).max(200),
+        contactName: z.string().min(1).max(200),
+        email: z.string().email(),
+        phone: z.string().max(50).optional(),
+        website: z.string().url().optional().or(z.literal('')),
+        companySize: z.string().max(50).optional(),
+        partnershipType: z.string().min(1).max(100),
+        message: z.string().min(10).max(5000),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        // Store the inquiry in database
+        await db.createPartnerInquiry({
+          companyName: input.companyName,
+          contactName: input.contactName,
+          email: input.email,
+          phone: input.phone || null,
+          website: input.website || null,
+          companySize: input.companySize || null,
+          partnershipType: input.partnershipType,
+          message: input.message,
+          userId: ctx.user?.id || null,
+        });
+
+        // Send notification email to owner
+        try {
+          const { notifyOwner } = await import('./_core/notification');
+          await notifyOwner({
+            title: `New Partnership Inquiry from ${input.companyName}`,
+            content: `**Company:** ${input.companyName}\n**Contact:** ${input.contactName}\n**Email:** ${input.email}\n**Phone:** ${input.phone || 'Not provided'}\n**Website:** ${input.website || 'Not provided'}\n**Company Size:** ${input.companySize || 'Not provided'}\n**Partnership Type:** ${input.partnershipType}\n\n**Message:**\n${input.message}`,
+          });
+        } catch (e) {
+          console.error('Failed to send partner inquiry notification:', e);
+        }
+
+        return { success: true };
+      }),
+
+    // Admin endpoint to list all inquiries
+    list: adminProcedure.query(async () => {
+      return db.getAllPartnerInquiries();
+    }),
+
+    // Admin endpoint to update inquiry status
+    updateStatus: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        status: z.enum(['pending', 'contacted', 'in_progress', 'approved', 'rejected']),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updatePartnerInquiryStatus(input.id, input.status);
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

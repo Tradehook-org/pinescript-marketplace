@@ -425,3 +425,25 @@ export const troubleshootingFeedback = mysqlTable("troubleshooting_feedback", {
 
 export type TroubleshootingFeedback = typeof troubleshootingFeedback.$inferSelect;
 export type InsertTroubleshootingFeedback = typeof troubleshootingFeedback.$inferInsert;
+
+
+/**
+ * Partner inquiries - Companies interested in partnering with TradeHook
+ */
+export const partnerInquiries = mysqlTable("partner_inquiries", {
+  id: int("id").autoincrement().primaryKey(),
+  companyName: varchar("companyName", { length: 200 }).notNull(),
+  contactName: varchar("contactName", { length: 200 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 50 }),
+  website: varchar("website", { length: 500 }),
+  companySize: varchar("companySize", { length: 50 }),
+  partnershipType: varchar("partnershipType", { length: 100 }).notNull(),
+  message: text("message").notNull(),
+  status: mysqlEnum("status", ["pending", "contacted", "in_progress", "approved", "rejected"]).default("pending").notNull(),
+  userId: int("userId").references(() => users.id), // nullable for anonymous submissions
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type PartnerInquiry = typeof partnerInquiries.$inferSelect;
+export type InsertPartnerInquiry = typeof partnerInquiries.$inferInsert;
