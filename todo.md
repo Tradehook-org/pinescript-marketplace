@@ -362,7 +362,15 @@
 
 
 ## Indicator Pricing & Subscription Fixes
-- [ ] Remove price display from Indicators listing page
-- [ ] Remove price display from Indicator detail pages
-- [ ] Fix free subscription button that is failing
+- [x] Remove price display from Indicators listing page
+- [x] Remove price display from Indicator detail pages
+- [ ] Fix free subscription button database error
 - [ ] Test subscription flow for indicators
+
+
+## TradingView Username Form
+- [ ] Create database table for username submissions
+- [ ] Create tRPC endpoint to handle submissions and send email to mtmgbs@tradehook.tech
+- [ ] Create React form component
+- [ ] Add form to subscription/account pages
+- [ ] Test email delivery

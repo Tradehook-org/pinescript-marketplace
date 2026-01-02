@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 interface SEOProps {
   title?: string;
   description?: string;
+  keywords?: string;
   image?: string;
   url?: string;
   type?: 'website' | 'product' | 'article';
@@ -29,6 +30,7 @@ const DEFAULT_IMAGE = '/og-image.png';
 export function SEO({ 
   title, 
   description = DEFAULT_DESCRIPTION, 
+  keywords,
   image = DEFAULT_IMAGE,
   url,
   type = 'website',
@@ -67,6 +69,9 @@ export function SEO({
 
     // Basic meta tags
     setMetaTag('description', description);
+    if (keywords) {
+      setMetaTag('keywords', keywords);
+    }
     setLinkTag('canonical', fullUrl);
 
     // Open Graph tags
@@ -160,12 +165,14 @@ export function SEO({
 export const SEOConfigs = {
   home: {
     title: 'Professional TradingView Indicators & Algorithms',
-    description: 'Access 28+ professional Pine Script algorithms for TradingView. Scalping, swing trading, and trend-following strategies with proven backtested performance.',
+    description: 'Access 28+ professional Pine Script trading algorithms for TradingView with proven backtested performance metrics.',
+    keywords: 'Pine Script, TradingView, trading algorithms, automated trading, scalping, swing trading, trend following, technical indicators, backtesting, trading strategies',
     url: '/',
   },
   products: {
     title: 'Trading Algorithms',
     description: 'Browse our collection of 28 professional Pine Script algorithms. Filter by trading style, complexity, and performance metrics to find your perfect strategy.',
+    keywords: 'Pine Script, TradingView, trading algorithms, automated trading, scalping, swing trading, trend following, technical indicators, backtesting, trading strategies, forex algorithms, stock trading, crypto trading',
     url: '/products',
   },
   pricing: {

@@ -300,7 +300,7 @@ export const userSubscriptions = mysqlTable("user_subscriptions", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
   planId: int("planId").notNull(),
-  tier: mysqlEnum("tier", ["tier1", "tier2", "tier3", "tier4"]).notNull(),
+  tier: mysqlEnum("tier", ["free", "tier1", "tier2", "tier3", "tier4"]).notNull(),
   billingCycle: mysqlEnum("billingCycle", ["monthly", "yearly"]).default("monthly").notNull(),
   stripeSubscriptionId: varchar("stripeSubscriptionId", { length: 255 }),
   stripeCustomerId: varchar("stripeCustomerId", { length: 255 }),
@@ -392,3 +392,19 @@ export const indicatorWishlists = mysqlTable("indicator_wishlists", {
 
 export type IndicatorWishlist = typeof indicatorWishlists.$inferSelect;
 export type InsertIndicatorWishlist = typeof indicatorWishlists.$inferInsert;
+
+
+/**
+ * TradingView username submissions - Collect usernames from subscribers
+ */
+export const tradingViewSubmissions = mysqlTable("trading_view_submissions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id),
+  tradingViewUsername: varchar("tradingViewUsername", { length: 100 }).notNull(),
+  subscriptionId: int("subscriptionId").notNull().references(() => userSubscriptions.id),
+  email: varchar("email", { length: 320 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type TradingViewSubmission = typeof tradingViewSubmissions.$inferSelect;
+export type InsertTradingViewSubmission = typeof tradingViewSubmissions.$inferInsert;

@@ -670,6 +670,9 @@ export const appRouter = router({
         }
 
         // Create free subscription
+        // Use a far-future date (year 2037) for free tier - MySQL timestamp max is 2038
+        const farFuture = new Date('2037-12-31T23:59:59Z');
+        
         await db.createUserSubscription({
           userId: ctx.user.id,
           planId: freePlan.id,
@@ -677,7 +680,7 @@ export const appRouter = router({
           status: 'active',
           billingCycle: 'monthly',
           currentPeriodStart: new Date(),
-          currentPeriodEnd: null, // Free tier doesn't expire
+          currentPeriodEnd: farFuture, // Free tier effectively never expires
         });
 
         return { success: true };
@@ -888,7 +891,37 @@ export const appRouter = router({
     updateTradingViewUsername: protectedProcedure
       .input(z.object({ tradingViewUsername: z.string().min(1).max(100) }))
       .mutation(async ({ ctx, input }) => {
+        // Get old username to check if this is a new entry or update
+        const oldUsername = await db.getUserTradingViewUsername(ctx.user.id);
+        
         await db.updateTradingViewUsername(ctx.user.id, input.tradingViewUsername);
+        
+        // Notify admin when user sets their TradingView username
+        const subscription = await db.getUserSubscription(ctx.user.id);
+        if (subscription && subscription.status === 'active') {
+          const { notifyOwner } = await import("./_core/notification");
+          const tierName = {
+            free: 'Free',
+            tier1: 'Pattern-Based',
+            tier2: 'Technical Indicator',
+            tier3: 'Advanced Scalping',
+            tier4: 'Specialty Suite',
+          }[subscription.tier] || subscription.tier;
+          
+          await notifyOwner({
+            title: oldUsername 
+              ? `📝 TradingView Username Updated: ${input.tradingViewUsername}`
+              : `🆕 TradingView Username Set: ${input.tradingViewUsername}`,
+            content: `A subscriber has ${oldUsername ? 'updated' : 'set'} their TradingView username.\n\n` +
+              `**User:** ${ctx.user.name || ctx.user.email}\n` +
+              `**Email:** ${ctx.user.email}\n` +
+              `**Plan:** ${tierName} (${subscription.billingCycle})\n` +
+              `**TradingView Username:** ${input.tradingViewUsername}\n` +
+              (oldUsername ? `**Previous Username:** ${oldUsername}\n` : '') +
+              `\nPlease grant TradingView access to this user.`
+          });
+        }
+        
         return { success: true };
       }),
     

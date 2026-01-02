@@ -1,0 +1,30 @@
+{
+  "query": "SHOW CREATE TABLE user_subscriptions;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SHOW CREATE TABLE user_subscriptions;",
+  "rows": [
+    {
+      "Table": "user_subscriptions",
+      "Create Table": "CREATE TABLE `user_subscriptions` ("
+    }
+  ],
+  "messages": [
+    "  `id` int(11) NOT NULL AUTO_INCREMENT,",
+    "  `userId` int(11) NOT NULL,",
+    "  `planId` int(11) NOT NULL,",
+    "  `tier` enum('tier1','tier2','tier3','tier4') NOT NULL,",
+    "  `billingCycle` enum('monthly','yearly') NOT NULL DEFAULT 'monthly',",
+    "  `stripeSubscriptionId` varchar(255) DEFAULT NULL,",
+    "  `stripeCustomerId` varchar(255) DEFAULT NULL,",
+    "  `status` enum('active','cancelled','past_due','paused','trialing') NOT NULL DEFAULT 'active',",
+    "  `currentPeriodStart` timestamp NULL DEFAULT NULL,",
+    "  `currentPeriodEnd` timestamp NULL DEFAULT NULL,",
+    "  `cancelAtPeriodEnd` tinyint(1) NOT NULL DEFAULT '0',",
+    "  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,",
+    "  `updatedAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,",
+    "  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */",
+    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin"
+  ],
+  "stdout": "Table\tCreate Table\nuser_subscriptions\tCREATE TABLE `user_subscriptions` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `userId` int(11) NOT NULL,\n  `planId` int(11) NOT NULL,\n  `tier` enum('tier1','tier2','tier3','tier4') NOT NULL,\n  `billingCycle` enum('monthly','yearly') NOT NULL DEFAULT 'monthly',\n  `stripeSubscriptionId` varchar(255) DEFAULT NULL,\n  `stripeCustomerId` varchar(255) DEFAULT NULL,\n  `status` enum('active','cancelled','past_due','paused','trialing') NOT NULL DEFAULT 'active',\n  `currentPeriodStart` timestamp NULL DEFAULT NULL,\n  `currentPeriodEnd` timestamp NULL DEFAULT NULL,\n  `cancelAtPeriodEnd` tinyint(1) NOT NULL DEFAULT '0',\n  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  `updatedAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,\n  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin\n",
+  "stderr": "",
+  "execution_time_ms": 58
+}
