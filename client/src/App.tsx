@@ -146,6 +146,7 @@ function Navigation() {
               href="https://pinetest.manus.space" 
               target="_blank" 
               rel="noopener noreferrer"
+              title="A powerful Pine Script strategy testing tool"
               className="inline-flex items-center gap-1.5 bg-blue-500 hover:bg-blue-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
             >
               PineTest
