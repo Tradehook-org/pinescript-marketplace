@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, createContext, useContext, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Cookie, X, Settings, Shield } from "lucide-react";
@@ -18,9 +18,43 @@ const defaultPreferences: CookiePreferences = {
   marketing: false,
 };
 
+// Context for cookie consent
+interface CookieConsentContextType {
+  hasConsented: boolean | null;
+  preferences: CookiePreferences;
+  acceptAll: () => void;
+  rejectNonEssential: () => void;
+  savePreferences: (prefs: CookiePreferences) => void;
+  openPreferences: () => void;
+  isPreferencesOpen: boolean;
+}
+
+const CookieConsentContext = createContext<CookieConsentContextType | null>(null);
+
 export function useCookieConsent() {
+  const context = useContext(CookieConsentContext);
+  if (!context) {
+    // Return a fallback for when used outside provider (e.g., in footer)
+    return {
+      hasConsented: null,
+      preferences: defaultPreferences,
+      acceptAll: () => {},
+      rejectNonEssential: () => {},
+      savePreferences: () => {},
+      openPreferences: () => {
+        // Dispatch custom event to open preferences
+        window.dispatchEvent(new CustomEvent('openCookiePreferences'));
+      },
+      isPreferencesOpen: false,
+    };
+  }
+  return context;
+}
+
+export function CookieConsentProvider({ children }: { children: React.ReactNode }) {
   const [hasConsented, setHasConsented] = useState<boolean | null>(null);
   const [preferences, setPreferences] = useState<CookiePreferences>(defaultPreferences);
+  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
 
   useEffect(() => {
     const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
@@ -30,7 +64,12 @@ export function useCookieConsent() {
       setHasConsented(true);
       if (savedPreferences) {
         try {
-          setPreferences(JSON.parse(savedPreferences));
+          const prefs = JSON.parse(savedPreferences);
+          setPreferences(prefs);
+          // Initialize analytics if consented
+          if (prefs.analytics) {
+            initializeAnalytics();
+          }
         } catch {
           setPreferences(defaultPreferences);
         }
@@ -40,9 +79,14 @@ export function useCookieConsent() {
     } else {
       setHasConsented(null);
     }
+
+    // Listen for open preferences event
+    const handleOpenPreferences = () => setIsPreferencesOpen(true);
+    window.addEventListener('openCookiePreferences', handleOpenPreferences);
+    return () => window.removeEventListener('openCookiePreferences', handleOpenPreferences);
   }, []);
 
-  const acceptAll = () => {
+  const acceptAll = useCallback(() => {
     const allAccepted: CookiePreferences = {
       essential: true,
       analytics: true,
@@ -52,9 +96,11 @@ export function useCookieConsent() {
     localStorage.setItem(COOKIE_PREFERENCES_KEY, JSON.stringify(allAccepted));
     setHasConsented(true);
     setPreferences(allAccepted);
-  };
+    setIsPreferencesOpen(false);
+    initializeAnalytics();
+  }, []);
 
-  const rejectNonEssential = () => {
+  const rejectNonEssential = useCallback(() => {
     const essentialOnly: CookiePreferences = {
       essential: true,
       analytics: false,
@@ -64,31 +110,110 @@ export function useCookieConsent() {
     localStorage.setItem(COOKIE_PREFERENCES_KEY, JSON.stringify(essentialOnly));
     setHasConsented(true);
     setPreferences(essentialOnly);
-  };
+    setIsPreferencesOpen(false);
+    disableAnalytics();
+  }, []);
 
-  const savePreferences = (prefs: CookiePreferences) => {
+  const savePreferences = useCallback((prefs: CookiePreferences) => {
     localStorage.setItem(COOKIE_CONSENT_KEY, "true");
     localStorage.setItem(COOKIE_PREFERENCES_KEY, JSON.stringify(prefs));
     setHasConsented(true);
     setPreferences(prefs);
-  };
+    setIsPreferencesOpen(false);
+    
+    if (prefs.analytics) {
+      initializeAnalytics();
+    } else {
+      disableAnalytics();
+    }
+  }, []);
 
-  return {
-    hasConsented,
-    preferences,
-    acceptAll,
-    rejectNonEssential,
-    savePreferences,
-  };
+  const openPreferences = useCallback(() => {
+    setIsPreferencesOpen(true);
+  }, []);
+
+  return (
+    <CookieConsentContext.Provider value={{
+      hasConsented,
+      preferences,
+      acceptAll,
+      rejectNonEssential,
+      savePreferences,
+      openPreferences,
+      isPreferencesOpen,
+    }}>
+      {children}
+    </CookieConsentContext.Provider>
+  );
+}
+
+// Analytics integration functions
+function initializeAnalytics() {
+  // Check if analytics script is already loaded
+  if (document.getElementById('manus-analytics-script')) {
+    return;
+  }
+
+  // Get analytics config from environment
+  const websiteId = import.meta.env.VITE_ANALYTICS_WEBSITE_ID;
+  const analyticsEndpoint = import.meta.env.VITE_ANALYTICS_ENDPOINT;
+
+  if (!websiteId || !analyticsEndpoint) {
+    console.log('Analytics: Configuration not found, skipping initialization');
+    return;
+  }
+
+  // Create and inject analytics script (using Umami-style analytics)
+  const script = document.createElement('script');
+  script.id = 'manus-analytics-script';
+  script.async = true;
+  script.defer = true;
+  script.setAttribute('data-website-id', websiteId);
+  script.src = analyticsEndpoint;
+  
+  document.head.appendChild(script);
+  console.log('Analytics: Initialized with consent');
+}
+
+function disableAnalytics() {
+  // Remove analytics script if it exists
+  const script = document.getElementById('manus-analytics-script');
+  if (script) {
+    script.remove();
+    console.log('Analytics: Disabled per user preference');
+  }
+  
+  // Clear any analytics cookies
+  document.cookie.split(';').forEach(cookie => {
+    const name = cookie.split('=')[0].trim();
+    if (name.startsWith('_ga') || name.startsWith('_gid') || name.startsWith('umami')) {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+    }
+  });
 }
 
 export function CookieConsentBanner() {
-  const { hasConsented, preferences, acceptAll, rejectNonEssential, savePreferences } = useCookieConsent();
+  const { 
+    hasConsented, 
+    preferences, 
+    acceptAll, 
+    rejectNonEssential, 
+    savePreferences,
+    isPreferencesOpen 
+  } = useCookieConsent();
+  
   const [showCustomize, setShowCustomize] = useState(false);
   const [customPrefs, setCustomPrefs] = useState<CookiePreferences>(preferences);
 
-  // Don't render if user has already consented
-  if (hasConsented !== null) {
+  // Update customPrefs when preferences change
+  useEffect(() => {
+    setCustomPrefs(preferences);
+  }, [preferences]);
+
+  // Show banner if user hasn't consented OR if preferences dialog is explicitly opened
+  const shouldShow = hasConsented === null || isPreferencesOpen;
+
+  if (!shouldShow) {
     return null;
   }
 
@@ -97,11 +222,18 @@ export function CookieConsentBanner() {
     setShowCustomize(false);
   };
 
+  const handleClose = () => {
+    if (hasConsented !== null) {
+      // If already consented, just close without changing preferences
+      window.dispatchEvent(new CustomEvent('closeCookiePreferences'));
+    }
+  };
+
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 p-4 bg-gray-900/95 backdrop-blur-sm border-t border-gray-700 shadow-lg">
       <div className="max-w-6xl mx-auto">
-        {!showCustomize ? (
-          // Main Banner
+        {!showCustomize && !isPreferencesOpen ? (
+          // Main Banner (first time only)
           <div className="flex flex-col lg:flex-row items-start lg:items-center gap-4">
             <div className="flex items-start gap-3 flex-1">
               <div className="p-2 bg-emerald-500/10 rounded-lg flex-shrink-0">
@@ -147,21 +279,35 @@ export function CookieConsentBanner() {
             </div>
           </div>
         ) : (
-          // Customize Panel
+          // Customize Panel (shown for customization or when reopening preferences)
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Shield className="h-5 w-5 text-emerald-500" />
-                <h3 className="font-semibold text-foreground">Cookie Preferences</h3>
+                <h3 className="font-semibold text-foreground">
+                  {isPreferencesOpen ? "Manage Cookie Preferences" : "Cookie Preferences"}
+                </h3>
               </div>
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setShowCustomize(false)}
+                onClick={() => {
+                  setShowCustomize(false);
+                  if (isPreferencesOpen && hasConsented !== null) {
+                    // Close the preferences dialog without saving
+                    window.dispatchEvent(new CustomEvent('closeCookiePreferences'));
+                  }
+                }}
               >
                 <X className="h-4 w-4" />
               </Button>
             </div>
+
+            {isPreferencesOpen && hasConsented !== null && (
+              <p className="text-sm text-muted-foreground">
+                You can update your cookie preferences at any time. Changes will take effect immediately.
+              </p>
+            )}
             
             <div className="grid gap-4 md:grid-cols-3">
               {/* Essential Cookies */}
@@ -234,6 +380,22 @@ export function CookieConsentBanner() {
         )}
       </div>
     </div>
+  );
+}
+
+// Standalone button component for footer
+export function ManageCookiesButton() {
+  const handleClick = () => {
+    window.dispatchEvent(new CustomEvent('openCookiePreferences'));
+  };
+
+  return (
+    <button
+      onClick={handleClick}
+      className="text-gray-400 hover:text-emerald-400 transition-colors text-sm"
+    >
+      Manage Cookies
+    </button>
   );
 }
 
