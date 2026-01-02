@@ -105,8 +105,8 @@ export function Footer() {
         {/* Partner Section */}
         <div className="border-t border-gray-800 mt-8 pt-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
-            <div className="flex items-center gap-4">
-              <span className="text-gray-400 text-sm">Proud Member of</span>
+            <div className="flex items-center gap-6">
+              <span className="text-gray-400 text-sm">Proud Partners</span>
               <a 
                 href="/ninjatrader" 
                 className="hover:opacity-80 transition-opacity"
@@ -117,9 +117,19 @@ export function Footer() {
                   className="h-8"
                 />
               </a>
+              <a 
+                href="/kinetick" 
+                className="hover:opacity-80 transition-opacity"
+              >
+                <img 
+                  src="/partners/kinetick-logo.png" 
+                  alt="Kinetick" 
+                  className="h-8"
+                />
+              </a>
             </div>
             <a 
-              href="https://ninjatraderus.pxf.io/MA4jPM" 
+              href="https://ninjatraderus.pxf.io/MA4jPM?utm_source=pinescript-market&utm_medium=footer&utm_campaign=ninjatrader-partner" 
               target="_blank" 
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-[#ff5500] hover:bg-[#e64d00] text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"

@@ -549,3 +549,11 @@
 - [x] Ensure all required disclaimers are in footer (already done)
 - [x] Add "Get Started for FREE" CTA with proper affiliate link
 - [x] Test all NinjaTrader links work correctly
+
+
+## Affiliate Tracking & Kinetick Partner (Jan 2, 2026)
+- [x] Add UTM parameters to NinjaTrader affiliate links for conversion tracking
+- [x] Create Kinetick partner page at /kinetick
+- [x] Copy Kinetick logos to public assets folder
+- [x] Add Kinetick to footer partners section
+- [x] Test all affiliate links work correctly
