@@ -21,6 +21,7 @@ import Orders from "./pages/Orders";
 import AdminProducts from "./pages/AdminProducts";
 import AdminCoupons from "./pages/AdminCoupons";
 import AdminSubscriptions from "./pages/AdminSubscriptions";
+import AdminPartnerInquiries from "./pages/AdminPartnerInquiries";
 import Referrals from "./pages/Referrals";
 import FAQ from "./pages/FAQ";
 import Wishlist from "./pages/Wishlist";
@@ -154,6 +155,7 @@ function Navigation() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
             >
+              <img src="/partners/tradehook-logo.png" alt="" className="w-4 h-4" />
               Tradehook.org
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -164,6 +166,7 @@ function Navigation() {
               title="A powerful Pine Script strategy testing tool"
               className="inline-flex items-center gap-1.5 bg-blue-500 hover:bg-blue-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
             >
+              <img src="/partners/pinetest-logo.png" alt="" className="w-4 h-4" />
               PineTest
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -174,6 +177,7 @@ function Navigation() {
               title="Professional trading platform - Get NinjaTrader FREE"
               className="inline-flex items-center gap-1.5 bg-orange-500 hover:bg-orange-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
             >
+              <img src="/partners/ninjatrader-logo.png" alt="" className="w-4 h-4" />
               NinjaTrader
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -184,6 +188,7 @@ function Navigation() {
               title="Advanced charting platform - Get TradingView"
               className="inline-flex items-center gap-1.5 bg-[#2962FF] hover:bg-[#1E88E5] text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
             >
+              <img src="/partners/tradingview-logo.png" alt="" className="w-4 h-4" />
               TradingView
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -294,6 +299,7 @@ function Router() {
         <Route path="/admin/products" component={AdminProducts} />
         <Route path="/admin/coupons" component={AdminCoupons} />
         <Route path="/admin/subscriptions" component={AdminSubscriptions} />
+        <Route path="/admin/partners" component={AdminPartnerInquiries} />
         <Route path="/profile" component={Profile} />
         <Route path="/terms" component={Terms} />
         <Route path="/privacy" component={Privacy} />
