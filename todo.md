@@ -639,3 +639,4 @@
 ## Navigation Improvements (Jan 2, 2026)
 - [x] Add Code Converter link next to Compare button
 - [x] Add NinjaTrader orange button to top banner (next to Tradehook and PineTest)
+- [x] Add TradingView button to top banner in signature blue color

@@ -176,6 +176,16 @@ function Navigation() {
               NinjaTrader
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
+            <a 
+              href="https://www.tradingview.com/?aff_id=160052&aff_sub=MTMGBS&source=Tradehook" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              title="Advanced charting platform - Get TradingView"
+              className="inline-flex items-center gap-1.5 bg-[#2962FF] hover:bg-[#1E88E5] text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
+            >
+              TradingView
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
       </div>
