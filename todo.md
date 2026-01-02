@@ -485,3 +485,13 @@
 - [x] Create tRPC endpoint for contact form submission
 - [x] Send email notifications to mtmgbs@tradehook.tech
 - [x] Send Manus owner notifications for contact submissions
+
+
+## Footer Legal Disclaimers (Jan 2, 2026)
+- [x] Add complete legal disclaimer to footer
+- [x] Include Risk Disclosure
+- [x] Include Hypothetical Performance Disclosure
+- [x] Include Live Trade Room Disclosure
+- [x] Include Testimonial Disclosure
+- [x] Include NinjaTrader trademark notice
+- [x] Update copyright to TradeHook by MTM Global Solutions LLC
