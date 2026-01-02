@@ -134,6 +134,13 @@
       "when": 1767358311587,
       "tag": "0018_futuristic_justin_hammer",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "5",
+      "when": 1767361790906,
+      "tag": "0019_nostalgic_dark_beast",
+      "breakpoints": true
     }
   ]
 }

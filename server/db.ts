@@ -1,7 +1,7 @@
 import { eq, desc, asc, sql, gte, lte, inArray, ne, or, and, gt } from "drizzle-orm";
 import { calculateTier, getTierConfig, TierName } from "../shared/tiers";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward, wishlists, Wishlist, InsertWishlist, subscriptionPlans, SubscriptionPlan, InsertSubscriptionPlan, userSubscriptions, UserSubscription, InsertUserSubscription, indicators, Indicator, InsertIndicator, userIndicatorPurchases, InsertUserIndicatorPurchase, indicatorReviews, InsertIndicatorReview, indicatorWishlists, InsertIndicatorWishlist, tradingViewSubmissions, TradingViewSubmission, InsertTradingViewSubmission, troubleshootingFeedback, TroubleshootingFeedback, InsertTroubleshootingFeedback } from "../drizzle/schema";
+import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, InsertOrderItem, userPurchases, InsertUserPurchase, coupons, Coupon, InsertCoupon, reviews, Review, InsertReview, bundles, Bundle, InsertBundle, bundleProducts, BundleProduct, InsertBundleProduct, userBundlePurchases, InsertUserBundlePurchase, referrals, Referral, InsertReferral, referralUsage, ReferralUsage, InsertReferralUsage, referralRewards, ReferralReward, InsertReferralReward, wishlists, Wishlist, InsertWishlist, subscriptionPlans, SubscriptionPlan, InsertSubscriptionPlan, userSubscriptions, UserSubscription, InsertUserSubscription, indicators, Indicator, InsertIndicator, userIndicatorPurchases, InsertUserIndicatorPurchase, indicatorReviews, InsertIndicatorReview, indicatorWishlists, InsertIndicatorWishlist, tradingViewSubmissions, TradingViewSubmission, InsertTradingViewSubmission, troubleshootingFeedback, TroubleshootingFeedback, InsertTroubleshootingFeedback, partnerInquiries, PartnerInquiry, InsertPartnerInquiry } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -1434,4 +1434,67 @@ export async function getTroubleshootingFeedbackStats() {
       ? Math.round((Number(s.helpfulCount) / Number(s.totalCount)) * 100) 
       : 0,
   }));
+}
+
+
+// ============================================
+// PARTNER INQUIRY HELPERS
+// ============================================
+
+export async function createPartnerInquiry(data: {
+  companyName: string;
+  contactName: string;
+  email: string;
+  phone?: string | null;
+  website?: string | null;
+  companySize?: string | null;
+  partnershipType: string;
+  message: string;
+  userId?: number | null;
+}) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create partner inquiry: database not available");
+    return null;
+  }
+  
+  const result = await db.insert(partnerInquiries).values({
+    companyName: data.companyName,
+    contactName: data.contactName,
+    email: data.email,
+    phone: data.phone || null,
+    website: data.website || null,
+    companySize: data.companySize || null,
+    partnershipType: data.partnershipType,
+    message: data.message,
+    userId: data.userId || null,
+  });
+  
+  return result;
+}
+
+export async function getAllPartnerInquiries() {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get partner inquiries: database not available");
+    return [];
+  }
+  
+  return db
+    .select()
+    .from(partnerInquiries)
+    .orderBy(desc(partnerInquiries.createdAt));
+}
+
+export async function updatePartnerInquiryStatus(id: number, status: 'pending' | 'contacted' | 'in_progress' | 'approved' | 'rejected') {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update partner inquiry status: database not available");
+    return null;
+  }
+  
+  return db
+    .update(partnerInquiries)
+    .set({ status })
+    .where(eq(partnerInquiries.id, id));
 }

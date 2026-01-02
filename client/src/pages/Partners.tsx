@@ -1,8 +1,15 @@
-import { ExternalLink, Zap, BarChart3, LineChart, Database, Shield, Award, Users, ArrowRight } from "lucide-react";
+import { ExternalLink, Zap, BarChart3, LineChart, Database, Shield, Award, Users, ArrowRight, Handshake, Building2, Mail, Phone, Globe, Send, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import SEO from "@/components/SEO";
+import { useState } from "react";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
 
 interface Partner {
   name: string;
@@ -21,7 +28,7 @@ interface Partner {
 const partners: Partner[] = [
   {
     name: "TradingView",
-    logo: "📊",
+    logo: "/partners/tradingview-logo.png",
     tagline: "Advanced Charting Platform",
     description: "TradingView is the world's most popular charting platform, used by over 50 million traders worldwide. Our Pine Script algorithms are designed specifically for TradingView, giving you access to professional-grade trading tools with an intuitive interface.",
     features: [
@@ -46,7 +53,7 @@ const partners: Partner[] = [
   },
   {
     name: "NinjaTrader",
-    logo: "🥷",
+    logo: "/partners/ninjatrader-logo.png",
     tagline: "Professional Trading Platform",
     description: "NinjaTrader is an award-winning trading platform trusted by over 1.8 million traders. With advanced charting, market analysis, and automated trading capabilities, it's the platform of choice for serious futures and forex traders.",
     features: [
@@ -71,7 +78,7 @@ const partners: Partner[] = [
   },
   {
     name: "Kinetick",
-    logo: "📡",
+    logo: "/partners/kinetick-logo.png",
     tagline: "Premium Market Data Feed",
     description: "Kinetick delivers fast, unfiltered, real-time quotes for stocks, futures, and forex. As NinjaTrader's preferred data provider, Kinetick offers institutional-quality data at retail prices, ensuring you never miss a trading opportunity.",
     features: [
@@ -96,7 +103,7 @@ const partners: Partner[] = [
   },
   {
     name: "Tradehook.org",
-    logo: "🪝",
+    logo: "/logo.png",
     tagline: "Trading Automation Service",
     description: "Tradehook.org is our flagship trading automation platform that bridges the gap between TradingView signals and broker execution. Automate your trading strategies with webhook-based order execution across multiple brokers.",
     features: [
@@ -120,7 +127,7 @@ const partners: Partner[] = [
   },
   {
     name: "PineTest",
-    logo: "🧪",
+    logo: "/logo.png",
     tagline: "Pine Script Strategy Tester",
     description: "PineTest is our powerful Pine Script strategy testing tool that helps you validate and optimize your trading algorithms before going live. Test multiple parameter combinations and find the optimal settings for your strategies.",
     features: [
@@ -143,6 +150,257 @@ const partners: Partner[] = [
     bgGradient: "from-blue-500 to-indigo-600"
   }
 ];
+
+// Become a Partner Form Component
+function BecomePartnerSection() {
+  const [formData, setFormData] = useState({
+    companyName: '',
+    contactName: '',
+    email: '',
+    phone: '',
+    website: '',
+    companySize: '',
+    partnershipType: '',
+    message: ''
+  });
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const partnerInquiryMutation = trpc.partner.submitInquiry.useMutation({
+    onSuccess: () => {
+      setIsSubmitted(true);
+      toast.success('Partnership inquiry submitted successfully!');
+    },
+    onError: (error) => {
+      toast.error('Failed to submit inquiry. Please try again.');
+    }
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validate required fields
+    if (!formData.companyName || !formData.contactName || !formData.email || !formData.partnershipType || !formData.message) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await partnerInquiryMutation.mutateAsync(formData);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  if (isSubmitted) {
+    return (
+      <section className="py-20 border-t border-border">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Card className="border-emerald-500/50 bg-emerald-500/5">
+            <CardContent className="pt-8 pb-8 text-center">
+              <CheckCircle className="w-16 h-16 text-emerald-500 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold text-foreground mb-2">Thank You!</h3>
+              <p className="text-muted-foreground mb-4">
+                Your partnership inquiry has been submitted successfully. Our team will review your application and get back to you within 2-3 business days.
+              </p>
+              <Button onClick={() => setIsSubmitted(false)} variant="outline">
+                Submit Another Inquiry
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="py-20 border-t border-border" id="become-partner">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <Badge variant="secondary" className="mb-4">
+            <Handshake className="w-4 h-4 mr-1" />
+            Partnership Opportunities
+          </Badge>
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+            Become a <span className="text-emerald-500">Partner</span>
+          </h2>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            Interested in partnering with TradeHook? We're always looking for innovative companies 
+            to collaborate with. Fill out the form below and our partnership team will be in touch.
+          </p>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-emerald-500" />
+              Partnership Inquiry Form
+            </CardTitle>
+            <CardDescription>
+              Fields marked with <span className="text-red-500">*</span> are required
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Company & Contact Info */}
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="companyName">
+                    Company Name <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="companyName"
+                    placeholder="Your company name"
+                    value={formData.companyName}
+                    onChange={(e) => handleChange('companyName', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="contactName">
+                    Contact Name <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="contactName"
+                    placeholder="Your full name"
+                    value={formData.contactName}
+                    onChange={(e) => handleChange('contactName', e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Email & Phone */}
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="email">
+                    <Mail className="w-4 h-4 inline mr-1" />
+                    Email Address <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="you@company.com"
+                    value={formData.email}
+                    onChange={(e) => handleChange('email', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="phone">
+                    <Phone className="w-4 h-4 inline mr-1" />
+                    Phone Number <span className="text-muted-foreground text-sm">(optional)</span>
+                  </Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="+1 (555) 000-0000"
+                    value={formData.phone}
+                    onChange={(e) => handleChange('phone', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Website & Company Size */}
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="website">
+                    <Globe className="w-4 h-4 inline mr-1" />
+                    Website URL <span className="text-muted-foreground text-sm">(optional)</span>
+                  </Label>
+                  <Input
+                    id="website"
+                    type="url"
+                    placeholder="https://yourcompany.com"
+                    value={formData.website}
+                    onChange={(e) => handleChange('website', e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="companySize">
+                    Company Size <span className="text-muted-foreground text-sm">(optional)</span>
+                  </Label>
+                  <Select value={formData.companySize} onValueChange={(value) => handleChange('companySize', value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select company size" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1-10">1-10 employees</SelectItem>
+                      <SelectItem value="11-50">11-50 employees</SelectItem>
+                      <SelectItem value="51-200">51-200 employees</SelectItem>
+                      <SelectItem value="201-500">201-500 employees</SelectItem>
+                      <SelectItem value="500+">500+ employees</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Partnership Type */}
+              <div className="space-y-2">
+                <Label htmlFor="partnershipType">
+                  Partnership Type <span className="text-red-500">*</span>
+                </Label>
+                <Select value={formData.partnershipType} onValueChange={(value) => handleChange('partnershipType', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select partnership type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="affiliate">Affiliate Partner - Earn commissions by referring customers</SelectItem>
+                    <SelectItem value="technology">Technology Partner - Integrate with our platform</SelectItem>
+                    <SelectItem value="data-provider">Data Provider - Provide market data or analytics</SelectItem>
+                    <SelectItem value="broker">Broker Partner - Connect your brokerage services</SelectItem>
+                    <SelectItem value="education">Education Partner - Collaborate on trading education</SelectItem>
+                    <SelectItem value="reseller">Reseller Partner - Resell our products</SelectItem>
+                    <SelectItem value="other">Other - Describe in message below</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Message */}
+              <div className="space-y-2">
+                <Label htmlFor="message">
+                  Message / Partnership Description <span className="text-red-500">*</span>
+                </Label>
+                <Textarea
+                  id="message"
+                  placeholder="Tell us about your company and how you'd like to partner with TradeHook. What value can we create together?"
+                  rows={5}
+                  value={formData.message}
+                  onChange={(e) => handleChange('message', e.target.value)}
+                  required
+                />
+              </div>
+
+              {/* Submit Button */}
+              <div className="flex justify-end">
+                <Button 
+                  type="submit" 
+                  size="lg" 
+                  className="bg-emerald-500 hover:bg-emerald-600"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <>Submitting...</>
+                  ) : (
+                    <>
+                      Submit Partnership Inquiry
+                      <Send className="w-4 h-4 ml-2" />
+                    </>
+                  )}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </section>
+  );
+}
 
 export default function Partners() {
   return (
@@ -198,10 +456,14 @@ export default function Partners() {
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                       <div className="flex items-center gap-4">
                         <div 
-                          className="w-16 h-16 rounded-xl flex items-center justify-center text-3xl"
+                          className="w-16 h-16 rounded-xl flex items-center justify-center overflow-hidden p-2"
                           style={{ backgroundColor: `${partner.color}20` }}
                         >
-                          {partner.logo}
+                          <img 
+                            src={partner.logo} 
+                            alt={`${partner.name} logo`}
+                            className="w-full h-full object-contain"
+                          />
                         </div>
                         <div>
                           <CardTitle className="text-2xl">{partner.name}</CardTitle>
@@ -274,6 +536,9 @@ export default function Partners() {
             </div>
           </div>
         </section>
+
+        {/* Become a Partner Section */}
+        <BecomePartnerSection />
 
         {/* CTA Section */}
         <section className="py-20 bg-gradient-to-br from-emerald-900/20 via-background to-blue-900/20">

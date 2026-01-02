@@ -642,3 +642,6 @@
 - [x] Add TradingView button to top banner in signature blue color
 - [x] Create dedicated Partners page with all partner integrations
 - [x] Add route and navigation link for Partners page
+- [x] Add 'Become a Partner' section with contact form to Partners page
+- [x] Create backend endpoint for partner inquiry email notifications
+- [x] Replace emoji icons with actual partner logos on Partners page
