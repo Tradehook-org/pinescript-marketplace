@@ -409,3 +409,6 @@
 ## Navigation Updates (Jan 2, 2026)
 - [x] Add Tradehook.org link to navigation header
 - [x] Add Tradehook.org button to navigation header
+
+- [x] Update Tradehook.org banner to dark theme
+- [x] Specify Tradehook is an automation service
