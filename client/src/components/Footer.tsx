@@ -84,6 +84,11 @@ export function Footer() {
                   Contact Us
                 </Link>
               </li>
+              <li>
+                <Link href="/disclosures" className="text-gray-400 hover:text-emerald-400 transition-colors text-sm">
+                  Legal Disclosures
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
