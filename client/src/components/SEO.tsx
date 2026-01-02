@@ -7,6 +7,7 @@ interface SEOProps {
   image?: string;
   url?: string;
   type?: 'website' | 'product' | 'article';
+  lang?: string; // Current language code
   // Product-specific props
   product?: {
     name: string;
@@ -38,6 +39,9 @@ const ORGANIZATION = {
   logo: 'https://pinemarket-hrt8jhu7.manus.space/logo.png',
 };
 
+// Supported languages for hreflang
+const SUPPORTED_LANGUAGES = ['en', 'es', 'fr', 'de', 'it', 'ko', 'pt', 'ru'];
+
 export function SEO({ 
   title, 
   description = DEFAULT_DESCRIPTION, 
@@ -45,7 +49,8 @@ export function SEO({
   image = DEFAULT_IMAGE,
   url,
   type = 'website',
-  product
+  product,
+  lang = 'en'
 }: SEOProps) {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
   const fullUrl = url ? `${BASE_URL}${url}` : (typeof window !== 'undefined' ? window.location.href : '');
@@ -84,6 +89,30 @@ export function SEO({
       setMetaTag('keywords', keywords);
     }
     setLinkTag('canonical', fullUrl);
+    
+    // Set html lang attribute
+    document.documentElement.lang = lang;
+    
+    // Add hreflang tags for all supported languages
+    // Remove existing hreflang links first
+    document.querySelectorAll('link[hreflang]').forEach(el => el.remove());
+    
+    // Add hreflang for each supported language
+    SUPPORTED_LANGUAGES.forEach(langCode => {
+      const hreflangLink = document.createElement('link');
+      hreflangLink.rel = 'alternate';
+      hreflangLink.hreflang = langCode;
+      // URL stays the same, language is handled client-side
+      hreflangLink.href = fullUrl;
+      document.head.appendChild(hreflangLink);
+    });
+    
+    // Add x-default hreflang
+    const defaultLink = document.createElement('link');
+    defaultLink.rel = 'alternate';
+    defaultLink.hreflang = 'x-default';
+    defaultLink.href = fullUrl;
+    document.head.appendChild(defaultLink);
 
     // Open Graph tags
     setMetaTag('og:title', fullTitle, true);

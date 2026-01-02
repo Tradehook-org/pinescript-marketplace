@@ -166,6 +166,16 @@ function Navigation() {
               PineTest
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
+            <a 
+              href="https://ninjatraderus.pxf.io/MA4jPM?utm_source=pinescript-market&utm_medium=banner&utm_campaign=ninjatrader-partner" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              title="Professional trading platform - Get NinjaTrader FREE"
+              className="inline-flex items-center gap-1.5 bg-orange-500 hover:bg-orange-400 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-sm"
+            >
+              NinjaTrader
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
       </div>
@@ -186,6 +196,7 @@ function Navigation() {
               </Link>
               <Link href="/faq" className="text-gray-300 hover:text-white">Help</Link>
               <Link href="/compare" className="text-gray-300 hover:text-white">Compare</Link>
+              <Link href="/converter" className="text-gray-300 hover:text-white">Converter</Link>
             </div>
           </div>
           <div className="flex items-center space-x-4">

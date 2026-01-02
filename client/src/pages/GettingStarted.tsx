@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SEO } from "@/components/SEO";
 import { Link } from "wouter";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { 
   ExternalLink, 
   UserPlus, 
@@ -27,9 +28,9 @@ const TRADINGVIEW_AFFILIATE_LINK = "https://www.tradingview.com/?aff_id=160052&a
 
 // TradingView official tutorial videos
 const TUTORIAL_VIDEOS = {
-  gettingStarted: "jgMyUjMDNbM", // TradingView for Beginners (20 Minute Setup Guide)
-  indicators: "cNlAiTpvDSQ", // How to use indicators on TradingView
-  fullTutorial: "rJj4ZbnzEGs", // How To Use TradingView For BEGINNERS [Full 2025 Tutorial]
+  gettingStarted: "jgMyUjMDNbM",
+  indicators: "cNlAiTpvDSQ",
+  fullTutorial: "rJj4ZbnzEGs",
 };
 
 function YouTubeEmbed({ videoId, title }: { videoId: string; title: string }) {
@@ -47,11 +48,13 @@ function YouTubeEmbed({ videoId, title }: { videoId: string; title: string }) {
 }
 
 export default function GettingStarted() {
+  const { t } = useLanguage();
+  
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title="Getting Started with TradingView | Pine Script Algorithm Marketplace"
-        description="Step-by-step guide to setting up TradingView, adding our Pine Script indicators, and configuring alerts for automated trading signals."
+        title={`${t('gettingStarted.title')} | Pine Script Algorithm Marketplace`}
+        description={t('gettingStarted.metaDescription')}
       />
       
       {/* Hero Section */}
@@ -60,33 +63,32 @@ export default function GettingStarted() {
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 text-emerald-400 mb-4">
               <BookOpen className="h-5 w-5" />
-              <span className="text-sm font-medium uppercase tracking-wider">Tutorial Guide</span>
+              <span className="text-sm font-medium uppercase tracking-wider">{t('gettingStarted.tutorialGuide')}</span>
             </div>
             <h1 className="text-4xl md:text-5xl font-bold mb-6">
-              Getting Started with
+              {t('gettingStarted.heroTitle')}
               <span className="text-emerald-400 block mt-2">TradingView</span>
             </h1>
             <p className="text-xl text-muted-foreground mb-8">
-              Follow this step-by-step guide to set up your TradingView account, add our Pine Script indicators, 
-              and start receiving trading signals in minutes.
+              {t('gettingStarted.heroSubtitle')}
             </p>
             <div className="flex flex-wrap gap-4">
               <a href={TRADINGVIEW_AFFILIATE_LINK} target="_blank" rel="noopener noreferrer">
                 <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 gap-2">
-                  Create Free Account
+                  {t('gettingStarted.createFreeAccount')}
                   <ExternalLink className="h-4 w-4" />
                 </Button>
               </a>
               <Link href="/pricing">
                 <Button size="lg" variant="outline" className="gap-2">
-                  View Our Indicators
+                  {t('gettingStarted.viewIndicators')}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
               <Link href="/troubleshooting">
                 <Button size="lg" variant="outline" className="gap-2">
                   <AlertTriangle className="h-4 w-4" />
-                  Troubleshooting
+                  {t('troubleshooting.title')}
                 </Button>
               </Link>
             </div>
@@ -98,20 +100,20 @@ export default function GettingStarted() {
       <section className="py-8 bg-muted/30 border-b border-border sticky top-0 z-40">
         <div className="container">
           <div className="flex flex-wrap items-center gap-4 text-sm">
-            <span className="text-muted-foreground font-medium">Jump to:</span>
+            <span className="text-muted-foreground font-medium">{t('gettingStarted.jumpTo')}:</span>
             <a href="#video-overview" className="text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
-              <Youtube className="h-3 w-3" /> Video Overview
+              <Youtube className="h-3 w-3" /> {t('gettingStarted.videoOverview')}
             </a>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
-            <a href="#step-1" className="text-emerald-400 hover:text-emerald-300 transition-colors">1. Create Account</a>
+            <a href="#step-1" className="text-emerald-400 hover:text-emerald-300 transition-colors">1. {t('gettingStarted.step1Short')}</a>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
-            <a href="#step-2" className="text-emerald-400 hover:text-emerald-300 transition-colors">2. Navigate Platform</a>
+            <a href="#step-2" className="text-emerald-400 hover:text-emerald-300 transition-colors">2. {t('gettingStarted.step2Short')}</a>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
-            <a href="#step-3" className="text-emerald-400 hover:text-emerald-300 transition-colors">3. Add Indicators</a>
+            <a href="#step-3" className="text-emerald-400 hover:text-emerald-300 transition-colors">3. {t('gettingStarted.step3Short')}</a>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
-            <a href="#step-4" className="text-emerald-400 hover:text-emerald-300 transition-colors">4. Configure Settings</a>
+            <a href="#step-4" className="text-emerald-400 hover:text-emerald-300 transition-colors">4. {t('gettingStarted.step4Short')}</a>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
-            <a href="#step-5" className="text-emerald-400 hover:text-emerald-300 transition-colors">5. Set Up Alerts</a>
+            <a href="#step-5" className="text-emerald-400 hover:text-emerald-300 transition-colors">5. {t('gettingStarted.step5Short')}</a>
           </div>
         </div>
       </section>
@@ -122,28 +124,25 @@ export default function GettingStarted() {
           <div className="text-center mb-12">
             <div className="flex items-center justify-center gap-2 text-red-500 mb-4">
               <Youtube className="h-6 w-6" />
-              <span className="text-sm font-medium uppercase tracking-wider">Video Tutorials</span>
+              <span className="text-sm font-medium uppercase tracking-wider">{t('gettingStarted.videoTutorials')}</span>
             </div>
-            <h2 className="text-3xl font-bold mb-4">Watch & Learn</h2>
+            <h2 className="text-3xl font-bold mb-4">{t('gettingStarted.watchAndLearn')}</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Prefer video tutorials? Watch these official TradingView guides to get started quickly. 
-              These videos cover everything from account setup to advanced features.
+              {t('gettingStarted.videoDescription')}
             </p>
           </div>
           
           <div className="grid lg:grid-cols-2 gap-8 mb-8">
-            {/* Main Tutorial Video */}
             <div className="lg:col-span-2">
               <Card className="bg-card border-border overflow-hidden">
                 <CardHeader className="pb-4">
                   <div className="flex items-center gap-2 text-red-500 mb-2">
                     <Play className="h-5 w-5" />
-                    <span className="text-sm font-medium">Featured Tutorial</span>
+                    <span className="text-sm font-medium">{t('gettingStarted.featuredTutorial')}</span>
                   </div>
-                  <CardTitle className="text-xl">Complete TradingView Beginner's Guide (2025)</CardTitle>
+                  <CardTitle className="text-xl">{t('gettingStarted.completeBeginnersGuide')}</CardTitle>
                   <p className="text-sm text-muted-foreground">
-                    A comprehensive 20-minute walkthrough covering account setup, chart customization, 
-                    and essential features for new traders.
+                    {t('gettingStarted.completeBeginnersGuideDesc')}
                   </p>
                 </CardHeader>
                 <CardContent>
@@ -155,16 +154,15 @@ export default function GettingStarted() {
               </Card>
             </div>
             
-            {/* Secondary Videos */}
             <Card className="bg-card border-border overflow-hidden">
               <CardHeader className="pb-4">
                 <div className="flex items-center gap-2 text-purple-500 mb-2">
                   <Plus className="h-5 w-5" />
-                  <span className="text-sm font-medium">Indicators Tutorial</span>
+                  <span className="text-sm font-medium">{t('gettingStarted.indicatorsTutorial')}</span>
                 </div>
-                <CardTitle className="text-lg">How to Use Indicators</CardTitle>
+                <CardTitle className="text-lg">{t('gettingStarted.howToUseIndicators')}</CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  Learn how to add, configure, and use indicators on TradingView charts.
+                  {t('gettingStarted.howToUseIndicatorsDesc')}
                 </p>
               </CardHeader>
               <CardContent>
@@ -179,11 +177,11 @@ export default function GettingStarted() {
               <CardHeader className="pb-4">
                 <div className="flex items-center gap-2 text-blue-500 mb-2">
                   <BookOpen className="h-5 w-5" />
-                  <span className="text-sm font-medium">Full Course</span>
+                  <span className="text-sm font-medium">{t('gettingStarted.fullCourse')}</span>
                 </div>
-                <CardTitle className="text-lg">Advanced TradingView Tutorial</CardTitle>
+                <CardTitle className="text-lg">{t('gettingStarted.advancedTutorial')}</CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  Deep dive into all TradingView features including alerts, watchlists, and more.
+                  {t('gettingStarted.advancedTutorialDesc')}
                 </p>
               </CardHeader>
               <CardContent>
@@ -203,7 +201,7 @@ export default function GettingStarted() {
             >
               <Button variant="outline" className="gap-2">
                 <Youtube className="h-4 w-4 text-red-500" />
-                View More TradingView Tutorials
+                {t('gettingStarted.viewMoreTutorials')}
                 <ExternalLink className="h-4 w-4" />
               </Button>
             </a>
@@ -221,23 +219,23 @@ export default function GettingStarted() {
                   <Lightbulb className="h-5 w-5 text-amber-400" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-amber-400 mb-2">Before You Begin</h3>
+                  <h3 className="text-lg font-semibold text-amber-400 mb-2">{t('gettingStarted.beforeYouBegin')}</h3>
                   <ul className="space-y-2 text-muted-foreground">
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                      An active subscription to our indicator service (or source code purchase)
+                      {t('gettingStarted.prereq1')}
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                      Your TradingView username submitted in your profile settings
+                      {t('gettingStarted.prereq2')}
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                      A web browser (Chrome, Firefox, Safari, or Edge recommended)
+                      {t('gettingStarted.prereq3')}
                     </li>
                   </ul>
                   <p className="mt-4 text-sm">
-                    Don't have a subscription yet? <Link href="/pricing" className="text-emerald-400 hover:underline">View our pricing plans</Link>
+                    {t('gettingStarted.noSubscription')} <Link href="/pricing" className="text-emerald-400 hover:underline">{t('gettingStarted.viewPricingPlans')}</Link>
                   </p>
                 </div>
               </div>
@@ -255,11 +253,10 @@ export default function GettingStarted() {
                 <div className="w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
                   1
                 </div>
-                <h2 className="text-3xl font-bold">Create Your TradingView Account</h2>
+                <h2 className="text-3xl font-bold">{t('gettingStarted.step1Title')}</h2>
               </div>
               <p className="text-muted-foreground mb-6">
-                TradingView offers a free account that gives you access to charts, indicators, and our Pine Script algorithms. 
-                Follow these steps to get started:
+                {t('gettingStarted.step1Desc')}
               </p>
               
               <div className="space-y-4">
@@ -268,9 +265,9 @@ export default function GettingStarted() {
                     A
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Visit TradingView</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.step1a')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Click the button below to open TradingView in a new tab. You'll be taken to their homepage.
+                      {t('gettingStarted.step1aDesc')}
                     </p>
                   </div>
                 </div>
@@ -280,9 +277,9 @@ export default function GettingStarted() {
                     B
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Click "Get Started" or "Sign Up"</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.step1b')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Look for the sign-up button in the top-right corner of the page.
+                      {t('gettingStarted.step1bDesc')}
                     </p>
                   </div>
                 </div>
@@ -292,10 +289,9 @@ export default function GettingStarted() {
                     C
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Choose Your Sign-Up Method</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.step1c')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      You can sign up with email, Google, Facebook, Apple, or other social accounts. 
-                      Email signup is recommended for easier account recovery.
+                      {t('gettingStarted.step1cDesc')}
                     </p>
                   </div>
                 </div>
@@ -305,10 +301,9 @@ export default function GettingStarted() {
                     D
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Complete Your Profile</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.step1d')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Choose a username (this is what you'll provide us for indicator access), 
-                      verify your email, and complete any required profile information.
+                      {t('gettingStarted.step1dDesc')}
                     </p>
                   </div>
                 </div>
@@ -318,7 +313,7 @@ export default function GettingStarted() {
                 <a href={TRADINGVIEW_AFFILIATE_LINK} target="_blank" rel="noopener noreferrer">
                   <Button size="lg" className="bg-[#2962ff] hover:bg-[#1e4bd8] gap-2">
                     <UserPlus className="h-5 w-5" />
-                    Create Free TradingView Account
+                    {t('gettingStarted.createFreeAccount')}
                     <ExternalLink className="h-4 w-4" />
                   </Button>
                 </a>
@@ -328,24 +323,24 @@ export default function GettingStarted() {
             <div className="bg-muted/30 rounded-xl p-8 border border-border">
               <h4 className="font-semibold mb-4 flex items-center gap-2">
                 <Monitor className="h-5 w-5 text-emerald-400" />
-                Available Platforms
+                {t('gettingStarted.availablePlatforms')}
               </h4>
               <div className="grid grid-cols-3 gap-4">
                 <div className="text-center p-4 bg-background rounded-lg">
                   <Globe className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                  <span className="text-sm">Web Browser</span>
+                  <span className="text-sm">{t('gettingStarted.webBrowser')}</span>
                 </div>
                 <div className="text-center p-4 bg-background rounded-lg">
                   <Monitor className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                  <span className="text-sm">Desktop App</span>
+                  <span className="text-sm">{t('gettingStarted.desktopApp')}</span>
                 </div>
                 <div className="text-center p-4 bg-background rounded-lg">
                   <Smartphone className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                  <span className="text-sm">Mobile App</span>
+                  <span className="text-sm">{t('gettingStarted.mobileApp')}</span>
                 </div>
               </div>
               <p className="text-sm text-muted-foreground mt-4">
-                TradingView works on all devices. Your charts, indicators, and settings sync automatically across platforms.
+                {t('gettingStarted.platformsDesc')}
               </p>
             </div>
           </div>
@@ -359,11 +354,11 @@ export default function GettingStarted() {
             <div className="w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
               2
             </div>
-            <h2 className="text-3xl font-bold">Navigate the TradingView Platform</h2>
+            <h2 className="text-3xl font-bold">{t('gettingStarted.step2Title')}</h2>
           </div>
           
           <p className="text-muted-foreground mb-8 max-w-3xl">
-            Once logged in, you'll see the TradingView dashboard. Here's a quick overview of the key areas you'll use:
+            {t('gettingStarted.step2Desc')}
           </p>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -372,11 +367,11 @@ export default function GettingStarted() {
                 <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center mb-2">
                   <Search className="h-5 w-5 text-blue-400" />
                 </div>
-                <CardTitle className="text-lg">Symbol Search</CardTitle>
+                <CardTitle className="text-lg">{t('gettingStarted.symbolSearch')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Top-left corner. Search for any stock, forex pair, crypto, or futures contract to chart.
+                  {t('gettingStarted.symbolSearchDesc')}
                 </p>
               </CardContent>
             </Card>
@@ -386,11 +381,11 @@ export default function GettingStarted() {
                 <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center mb-2">
                   <Plus className="h-5 w-5 text-purple-400" />
                 </div>
-                <CardTitle className="text-lg">Indicators Menu</CardTitle>
+                <CardTitle className="text-lg">{t('gettingStarted.indicatorsMenu')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Click "Indicators" at the top toolbar or press "/" to open the indicator search panel.
+                  {t('gettingStarted.indicatorsMenuDesc')}
                 </p>
               </CardContent>
             </Card>
@@ -400,11 +395,11 @@ export default function GettingStarted() {
                 <div className="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center mb-2">
                   <Settings className="h-5 w-5 text-amber-400" />
                 </div>
-                <CardTitle className="text-lg">Chart Settings</CardTitle>
+                <CardTitle className="text-lg">{t('gettingStarted.chartSettings')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Right-click on the chart or use the gear icon to customize timeframes, colors, and display options.
+                  {t('gettingStarted.chartSettingsDesc')}
                 </p>
               </CardContent>
             </Card>
@@ -414,11 +409,11 @@ export default function GettingStarted() {
                 <div className="w-10 h-10 bg-red-500/20 rounded-lg flex items-center justify-center mb-2">
                   <Bell className="h-5 w-5 text-red-400" />
                 </div>
-                <CardTitle className="text-lg">Alerts Panel</CardTitle>
+                <CardTitle className="text-lg">{t('gettingStarted.alertsPanel')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Click the alarm clock icon on the right sidebar to manage your trading alerts.
+                  {t('gettingStarted.alertsPanelDesc')}
                 </p>
               </CardContent>
             </Card>
@@ -435,11 +430,10 @@ export default function GettingStarted() {
                 <div className="w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
                   3
                 </div>
-                <h2 className="text-3xl font-bold">Add Our Indicators to Your Chart</h2>
+                <h2 className="text-3xl font-bold">{t('gettingStarted.step3Title')}</h2>
               </div>
               <p className="text-muted-foreground mb-6">
-                Once we've granted you access to our indicators (after you submit your TradingView username), 
-                follow these steps to add them to your charts:
+                {t('gettingStarted.step3Desc')}
               </p>
               
               <div className="space-y-4">
@@ -448,9 +442,9 @@ export default function GettingStarted() {
                     1
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Open the Indicators Panel</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.step3a')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Click "Indicators" in the top toolbar, or press the <kbd className="px-2 py-1 bg-muted rounded text-xs">/</kbd> key on your keyboard.
+                      {t('gettingStarted.step3aDesc')}
                     </p>
                   </div>
                 </div>
@@ -460,10 +454,9 @@ export default function GettingStarted() {
                     2
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Go to "Invite-Only Scripts"</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.step3b')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      In the indicator panel, click on the "Invite-only scripts" tab on the left sidebar. 
-                      This is where our indicators will appear after we grant you access.
+                      {t('gettingStarted.step3bDesc')}
                     </p>
                   </div>
                 </div>
@@ -473,10 +466,9 @@ export default function GettingStarted() {
                     3
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Find Our Indicators</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.step3c')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Look for indicators starting with "Tradehook.tech-MTMGBS-" in the list. 
-                      Click on any indicator to add it to your chart.
+                      {t('gettingStarted.step3cDesc')}
                     </p>
                   </div>
                 </div>
@@ -486,9 +478,9 @@ export default function GettingStarted() {
                     4
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Add to Favorites</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.step3d')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Click the star icon next to any indicator to add it to your favorites for quick access later.
+                      {t('gettingStarted.step3dDesc')}
                     </p>
                   </div>
                 </div>
@@ -500,35 +492,35 @@ export default function GettingStarted() {
                 <CardContent className="pt-6">
                   <h4 className="font-semibold text-emerald-400 mb-3 flex items-center gap-2">
                     <HelpCircle className="h-5 w-5" />
-                    Don't See Our Indicators?
+                    {t('gettingStarted.dontSeeIndicators')}
                   </h4>
                   <p className="text-sm text-muted-foreground mb-4">
-                    If you don't see our indicators in the "Invite-only scripts" section, please check:
+                    {t('gettingStarted.dontSeeIndicatorsDesc')}
                   </p>
                   <ul className="space-y-2 text-sm text-muted-foreground">
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                      You have an active subscription
+                      {t('gettingStarted.checkActiveSubscription')}
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                      You've submitted your TradingView username in your profile
+                      {t('gettingStarted.checkUsernameSubmitted')}
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                      You've waited 24-48 hours for access to be granted
+                      {t('gettingStarted.checkWaitTime')}
                     </li>
                   </ul>
                   <div className="mt-4 flex gap-2">
                     <Link href="/troubleshooting">
                       <Button variant="outline" size="sm" className="gap-2">
                         <AlertTriangle className="h-4 w-4" />
-                        Troubleshooting
+                        {t('troubleshooting.title')}
                       </Button>
                     </Link>
                     <Link href="/contact">
                       <Button variant="outline" size="sm" className="gap-2">
-                        Contact Support
+                        {t('troubleshooting.contactSupport')}
                         <ArrowRight className="h-4 w-4" />
                       </Button>
                     </Link>
@@ -540,25 +532,25 @@ export default function GettingStarted() {
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Play className="h-5 w-5 text-emerald-400" />
-                    Pro Tip: Keyboard Shortcuts
+                    {t('gettingStarted.proTipKeyboard')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between items-center p-2 bg-muted/30 rounded">
-                      <span className="text-muted-foreground">Open Indicators</span>
+                      <span className="text-muted-foreground">{t('gettingStarted.openIndicators')}</span>
                       <kbd className="px-2 py-1 bg-background rounded text-xs">/</kbd>
                     </div>
                     <div className="flex justify-between items-center p-2 bg-muted/30 rounded">
-                      <span className="text-muted-foreground">Search Symbol</span>
+                      <span className="text-muted-foreground">{t('gettingStarted.searchSymbol')}</span>
                       <kbd className="px-2 py-1 bg-background rounded text-xs">Enter</kbd>
                     </div>
                     <div className="flex justify-between items-center p-2 bg-muted/30 rounded">
-                      <span className="text-muted-foreground">Toggle Fullscreen</span>
+                      <span className="text-muted-foreground">{t('gettingStarted.toggleFullscreen')}</span>
                       <kbd className="px-2 py-1 bg-background rounded text-xs">F</kbd>
                     </div>
                     <div className="flex justify-between items-center p-2 bg-muted/30 rounded">
-                      <span className="text-muted-foreground">Create Alert</span>
+                      <span className="text-muted-foreground">{t('gettingStarted.createAlert')}</span>
                       <kbd className="px-2 py-1 bg-background rounded text-xs">Alt + A</kbd>
                     </div>
                   </div>
@@ -576,11 +568,11 @@ export default function GettingStarted() {
             <div className="w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
               4
             </div>
-            <h2 className="text-3xl font-bold">Configure Indicator Settings</h2>
+            <h2 className="text-3xl font-bold">{t('gettingStarted.step4Title')}</h2>
           </div>
           
           <p className="text-muted-foreground mb-8 max-w-3xl">
-            Each indicator has customizable settings to match your trading style. Here's how to access and modify them:
+            {t('gettingStarted.step4Desc')}
           </p>
           
           <div className="grid md:grid-cols-2 gap-8">
@@ -588,25 +580,25 @@ export default function GettingStarted() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Settings className="h-5 w-5 text-emerald-400" />
-                  Accessing Settings
+                  {t('gettingStarted.accessingSettings')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  To open indicator settings:
+                  {t('gettingStarted.toOpenSettings')}
                 </p>
                 <ol className="space-y-3 text-sm">
                   <li className="flex items-start gap-2">
                     <span className="w-6 h-6 bg-emerald-600/20 rounded-full flex items-center justify-center flex-shrink-0 text-emerald-400 font-semibold text-xs">1</span>
-                    <span>Hover over the indicator name in the top-left of the chart</span>
+                    <span>{t('gettingStarted.settingsStep1')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="w-6 h-6 bg-emerald-600/20 rounded-full flex items-center justify-center flex-shrink-0 text-emerald-400 font-semibold text-xs">2</span>
-                    <span>Click the gear icon (⚙️) that appears</span>
+                    <span>{t('gettingStarted.settingsStep2')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="w-6 h-6 bg-emerald-600/20 rounded-full flex items-center justify-center flex-shrink-0 text-emerald-400 font-semibold text-xs">3</span>
-                    <span>Or double-click directly on the indicator on the chart</span>
+                    <span>{t('gettingStarted.settingsStep3')}</span>
                   </li>
                 </ol>
               </CardContent>
@@ -616,22 +608,22 @@ export default function GettingStarted() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Lightbulb className="h-5 w-5 text-amber-400" />
-                  Common Settings
+                  {t('gettingStarted.commonSettings')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-3 text-sm">
                   <div className="p-3 bg-muted/30 rounded-lg">
-                    <h5 className="font-semibold mb-1">Inputs Tab</h5>
-                    <p className="text-muted-foreground">Adjust parameters like period lengths, sensitivity, and thresholds.</p>
+                    <h5 className="font-semibold mb-1">{t('gettingStarted.inputsTab')}</h5>
+                    <p className="text-muted-foreground">{t('gettingStarted.inputsTabDesc')}</p>
                   </div>
                   <div className="p-3 bg-muted/30 rounded-lg">
-                    <h5 className="font-semibold mb-1">Style Tab</h5>
-                    <p className="text-muted-foreground">Change colors, line thickness, and visual appearance.</p>
+                    <h5 className="font-semibold mb-1">{t('gettingStarted.styleTab')}</h5>
+                    <p className="text-muted-foreground">{t('gettingStarted.styleTabDesc')}</p>
                   </div>
                   <div className="p-3 bg-muted/30 rounded-lg">
-                    <h5 className="font-semibold mb-1">Visibility Tab</h5>
-                    <p className="text-muted-foreground">Control which timeframes the indicator appears on.</p>
+                    <h5 className="font-semibold mb-1">{t('gettingStarted.visibilityTab')}</h5>
+                    <p className="text-muted-foreground">{t('gettingStarted.visibilityTabDesc')}</p>
                   </div>
                 </div>
               </CardContent>
@@ -649,11 +641,10 @@ export default function GettingStarted() {
                 <div className="w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
                   5
                 </div>
-                <h2 className="text-3xl font-bold">Set Up Trading Alerts</h2>
+                <h2 className="text-3xl font-bold">{t('gettingStarted.step5Title')}</h2>
               </div>
               <p className="text-muted-foreground mb-6">
-                Never miss a trading signal! Set up alerts to get notified via email, push notification, 
-                or webhook when our indicators generate signals.
+                {t('gettingStarted.step5Desc')}
               </p>
               
               <div className="space-y-4">
@@ -662,9 +653,9 @@ export default function GettingStarted() {
                     <Bell className="h-4 w-4 text-red-400" />
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Create an Alert</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.createAnAlert')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Right-click on the chart and select "Add Alert", or press <kbd className="px-2 py-1 bg-muted rounded text-xs">Alt + A</kbd>.
+                      {t('gettingStarted.createAnAlertDesc')}
                     </p>
                   </div>
                 </div>
@@ -674,10 +665,9 @@ export default function GettingStarted() {
                     <Settings className="h-4 w-4 text-purple-400" />
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Configure Condition</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.configureCondition')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Select the indicator from the dropdown, then choose the alert condition 
-                      (e.g., "Buy Signal", "Sell Signal", "Crossing Above/Below").
+                      {t('gettingStarted.configureConditionDesc')}
                     </p>
                   </div>
                 </div>
@@ -687,10 +677,9 @@ export default function GettingStarted() {
                     <Globe className="h-4 w-4 text-blue-400" />
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Choose Notification Method</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.chooseNotification')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Select how you want to be notified: app notification, email, SMS (paid plans), 
-                      or webhook for automation.
+                      {t('gettingStarted.chooseNotificationDesc')}
                     </p>
                   </div>
                 </div>
@@ -700,10 +689,9 @@ export default function GettingStarted() {
                     <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">Save and Activate</h4>
+                    <h4 className="font-semibold mb-1">{t('gettingStarted.saveAndActivate')}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Click "Create" to save your alert. It will now run 24/7 on TradingView's servers, 
-                      even when you're not logged in.
+                      {t('gettingStarted.saveAndActivateDesc')}
                     </p>
                   </div>
                 </div>
@@ -715,34 +703,34 @@ export default function GettingStarted() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Lightbulb className="h-5 w-5 text-emerald-400" />
-                    Alert Limits by Plan
+                    {t('gettingStarted.alertLimitsByPlan')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
                     <div className="flex justify-between items-center p-3 bg-background/50 rounded-lg">
-                      <span>Free Plan</span>
-                      <span className="text-emerald-400 font-semibold">1 Alert</span>
+                      <span>{t('gettingStarted.freePlan')}</span>
+                      <span className="text-emerald-400 font-semibold">{t('gettingStarted.oneAlert')}</span>
                     </div>
                     <div className="flex justify-between items-center p-3 bg-background/50 rounded-lg">
                       <span>Essential</span>
-                      <span className="text-emerald-400 font-semibold">20 Alerts</span>
+                      <span className="text-emerald-400 font-semibold">{t('gettingStarted.twentyAlerts')}</span>
                     </div>
                     <div className="flex justify-between items-center p-3 bg-background/50 rounded-lg">
                       <span>Plus</span>
-                      <span className="text-emerald-400 font-semibold">100 Alerts</span>
+                      <span className="text-emerald-400 font-semibold">{t('gettingStarted.hundredAlerts')}</span>
                     </div>
                     <div className="flex justify-between items-center p-3 bg-background/50 rounded-lg">
                       <span>Premium</span>
-                      <span className="text-emerald-400 font-semibold">400 Alerts</span>
+                      <span className="text-emerald-400 font-semibold">{t('gettingStarted.fourHundredAlerts')}</span>
                     </div>
                     <div className="flex justify-between items-center p-3 bg-background/50 rounded-lg">
                       <span>Ultimate</span>
-                      <span className="text-emerald-400 font-semibold">Unlimited</span>
+                      <span className="text-emerald-400 font-semibold">{t('gettingStarted.unlimitedAlerts')}</span>
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground mt-4">
-                    * TradingView plan limits. Our indicators work with any plan.
+                    {t('gettingStarted.alertLimitsNote')}
                   </p>
                 </CardContent>
               </Card>
@@ -758,27 +746,26 @@ export default function GettingStarted() {
             <div className="w-20 h-20 bg-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
               <CheckCircle2 className="h-10 w-10 text-white" />
             </div>
-            <h2 className="text-3xl font-bold mb-4">You're All Set!</h2>
+            <h2 className="text-3xl font-bold mb-4">{t('gettingStarted.youreAllSet')}</h2>
             <p className="text-xl text-muted-foreground mb-8">
-              Congratulations! You now have everything you need to start using our Pine Script indicators on TradingView. 
-              If you have any questions, our support team is here to help.
+              {t('gettingStarted.youreAllSetDesc')}
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <Link href="/indicators">
                 <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 gap-2">
-                  Browse Indicators
+                  {t('gettingStarted.browseIndicators')}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
               <Link href="/troubleshooting">
                 <Button size="lg" variant="outline" className="gap-2">
                   <AlertTriangle className="h-4 w-4" />
-                  Troubleshooting
+                  {t('troubleshooting.title')}
                 </Button>
               </Link>
               <Link href="/contact">
                 <Button size="lg" variant="outline" className="gap-2">
-                  Contact Support
+                  {t('troubleshooting.contactSupport')}
                 </Button>
               </Link>
             </div>
@@ -789,14 +776,14 @@ export default function GettingStarted() {
       {/* Related Resources */}
       <section className="py-12 bg-background border-t border-border">
         <div className="container">
-          <h3 className="text-xl font-semibold mb-6">Related Resources</h3>
+          <h3 className="text-xl font-semibold mb-6">{t('gettingStarted.relatedResources')}</h3>
           <div className="grid md:grid-cols-4 gap-6">
             <Link href="/tradingview">
               <Card className="bg-card border-border hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
                 <CardContent className="pt-6">
-                  <h4 className="font-semibold mb-2">TradingView Partner Page</h4>
+                  <h4 className="font-semibold mb-2">{t('gettingStarted.tradingViewPartnerPage')}</h4>
                   <p className="text-sm text-muted-foreground">
-                    Learn more about TradingView features and create your free account.
+                    {t('gettingStarted.tradingViewPartnerPageDesc')}
                   </p>
                 </CardContent>
               </Card>
@@ -804,9 +791,9 @@ export default function GettingStarted() {
             <Link href="/troubleshooting">
               <Card className="bg-card border-border hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
                 <CardContent className="pt-6">
-                  <h4 className="font-semibold mb-2">Troubleshooting Guide</h4>
+                  <h4 className="font-semibold mb-2">{t('troubleshooting.title')}</h4>
                   <p className="text-sm text-muted-foreground">
-                    Solutions for common issues like indicators not showing or alerts not firing.
+                    {t('gettingStarted.troubleshootingDesc')}
                   </p>
                 </CardContent>
               </Card>
@@ -814,9 +801,9 @@ export default function GettingStarted() {
             <Link href="/faq">
               <Card className="bg-card border-border hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
                 <CardContent className="pt-6">
-                  <h4 className="font-semibold mb-2">Frequently Asked Questions</h4>
+                  <h4 className="font-semibold mb-2">{t('gettingStarted.faq')}</h4>
                   <p className="text-sm text-muted-foreground">
-                    Find answers to common questions about our indicators and services.
+                    {t('gettingStarted.faqDesc')}
                   </p>
                 </CardContent>
               </Card>
@@ -824,9 +811,9 @@ export default function GettingStarted() {
             <Link href="/pricing">
               <Card className="bg-card border-border hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
                 <CardContent className="pt-6">
-                  <h4 className="font-semibold mb-2">Subscription Plans</h4>
+                  <h4 className="font-semibold mb-2">{t('gettingStarted.subscriptionPlans')}</h4>
                   <p className="text-sm text-muted-foreground">
-                    Compare our subscription tiers and find the right plan for you.
+                    {t('gettingStarted.subscriptionPlansDesc')}
                   </p>
                 </CardContent>
               </Card>
