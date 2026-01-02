@@ -222,7 +222,7 @@ describe("Checkout API", () => {
       expect(result).toHaveProperty("checkoutUrl");
       expect(result.checkoutUrl).toContain("checkout.stripe.com");
     }
-  });
+  }, 15000);
 });
 
 describe("Database Operations", () => {
