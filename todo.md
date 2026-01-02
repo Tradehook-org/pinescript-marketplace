@@ -1,0 +1,368 @@
+# Pine Script Marketplace TODO
+
+## Database & Schema
+- [x] Design database schema for products, orders, and purchases
+- [x] Add Stripe integration feature
+- [x] Seed initial product data for 4 algorithms
+
+## Product Catalog
+- [x] Create product listing page with grid layout
+- [x] Build individual product detail pages
+- [x] Display algorithm information and parameters
+- [ ] Show Pine Script code preview
+
+## Shopping Cart
+- [x] Implement cart state management
+- [x] Create cart UI with add/remove functionality
+- [x] Build checkout page
+
+## Payment Integration
+- [x] Integrate Stripe payment processing
+- [x] Handle payment success/failure webhooks
+- [x] Implement secure checkout flow
+
+## Admin Dashboard
+- [x] Create admin-only product management interface
+- [x] Build forms for editing product pricing and descriptions
+- [x] Add role-based access control
+
+## Order Management
+- [x] Create order history page for customers
+- [x] Implement file download system
+- [x] Store purchased algorithms per user
+- [x] Generate download links for purchased files
+
+## Email & Delivery
+- [ ] Set up automated email delivery system
+- [ ] Send purchase confirmation emails
+- [ ] Include download links in emails
+
+## Testing & Polish
+- [x] Test complete purchase flow
+- [x] Verify file delivery system
+- [x] Test admin dashboard functionality
+
+## Bug Fixes
+- [x] Fix webhook to return valid JSON response for verification
+
+- [x] Fix nested anchor tags in navigation
+
+## Algorithm Conversion
+- [x] Extract and analyze all algorithm source files
+- [x] Convert Batch 1: NRBOAlgo, MegaBarAlgo, CloseFlipAlgo, IBOBAlgo, SpringboardAlgo
+- [x] Convert Batch 2: FractalBreakoutAlgo, ATTraderAlgo, VBandsAlgo, BOSFibAlgo, RSGAlgo, DivAlgo, ThrustBreakoutAlgo, AutoFibAlgo
+- [x] Convert Batch 3: Remaining 11 complex algorithms
+- [x] Upload converted algorithms to S3
+- [x] Add new products to database
+- [x] Update marketplace with new algorithms
+
+## Coupon Code System
+- [x] Add coupons table to database schema
+- [x] Create Stripe coupon management API
+- [x] Build admin UI for creating/managing coupons
+- [x] Add coupon code input to checkout page
+- [x] Integrate coupon validation and discount application
+- [x] Test coupon code functionality
+
+## Performance Metrics & Filtering System
+- [x] Add performance metrics fields to products table (winRate, profitFactor, maxDrawdown, avgTrade)
+- [x] Create reviews table for user ratings and feedback
+- [x] Seed performance data for all algorithms
+- [x] Build rating/review API endpoints
+- [x] Create filter UI component (price range, complexity, performance)
+- [x] Implement sort functionality (price, rating, performance)
+- [x] Add review submission form on product detail pages
+- [x] Display average ratings and review count on product cards
+- [x] Test filtering and sorting functionality
+
+## Bundle Packages System
+- [x] Create bundles table and bundle_products junction table
+- [x] Add bundle database helpers
+- [x] Create bundle tRPC router with CRUD operations
+- [x] Build admin bundle management page
+- [x] Create bundle listing page on storefront
+- [x] Add bundle detail page with included products
+- [x] Integrate bundles into checkout flow
+- [x] Handle bundle purchases and ownership tracking
+- [x] Display bundle savings and discount percentage
+- [x] Test bundle creation and purchase flow
+
+
+## Pre-Built Bundle Templates
+- [x] Create Scalper Bundle with fast-moving algorithms
+- [x] Create Swing Trader Bundle with trend-following algorithms
+- [x] Create Complete Suite Bundle with all algorithms
+- [x] Seed bundle templates to database
+- [x] Test bundle templates and pricing
+
+
+## Referral Program
+- [x] Create referrals table to track referral codes and usage
+- [x] Create referral_rewards table for tracking earned rewards
+- [x] Build referral API endpoints (generate code, track usage, claim rewards)
+- [x] Integrate referral discounts into checkout flow
+- [x] Create referral dashboard for users to view stats and earnings
+- [x] Add share buttons for bundles with referral links
+- [x] Test referral tracking and reward distribution
+
+## Tiered Rewards System
+- [x] Define tier structure (Bronze, Silver, Gold, Platinum)
+- [x] Add tier field to referrals table
+- [x] Update referral API to calculate tier based on successful referrals
+- [x] Implement dynamic reward percentages based on tier
+- [x] Update referral dashboard to show tier progress
+- [x] Display tier benefits and next tier requirements
+- [x] Test tiered rewards calculations
+
+## Search & Discovery
+- [x] Add search bar to products page
+- [x] Implement real-time search filtering
+- [x] Add category filter option (already exists via complexity filter)
+
+## Product Images
+- [ ] Generate/add thumbnail images for each algorithm
+- [ ] Display images on product cards
+- [ ] Add image gallery to product detail pages
+
+## FAQ & Documentation
+- [x] Create FAQ page with common questions
+- [x] Add TradingView installation guide
+- [x] Include Pine Script usage documentation
+
+## Wishlist
+- [x] Add wishlist table to database
+- [x] Create wishlist API endpoints
+- [x] Add heart icon to product cards
+- [x] Create wishlist pagef## Algorithm Comparison
+- [x] Create comparison selection UI
+- [x] Build side-by-side comparison table
+- [x] Highlight best values for each metric, features, pricing
+
+## Bulk Purchase Discounts
+- [x] Implement tiered cart discounts (3 items = 10%, 5 items = 20%)
+- [x] Display discount badges in cart
+- [ ] Apply discounts at checkout
+
+## Referral Leaderboard
+- [ ] Create leaderboard API endpoint
+- [ ] Build public leaderboard page
+- [ ] Display top referrers with tier badges
+
+
+## Subscription-Based Model
+- [x] Create subscriptions table in database
+- [x] Define 4 pricing tiers (Pattern-Based, Technical Indicator, Advanced Scalping, Specialty)
+- [x] Update products with tier assignments
+- [x] Implement Stripe recurring billing
+- [x] Create subscription management UI (Pricing page + Subscription page)
+- [x] Update checkout flow for subscriptions
+- [x] Implement subscription access control
+- [x] Add subscription status to user dashboard
+- [x] Add subscription tests (29 tests passing)
+
+## Referral Leaderboard
+- [x] Add getReferralLeaderboard database function
+- [x] Create leaderboard page UI
+- [x] Display top referrers with tier badges
+
+
+## Cleanup Tasks
+- [x] Remove support/community features from pricing tiers (24/7 support, Discord, custom requests, consultation)
+- [x] Remove Bundles navigation link
+- [x] Remove Bundles page
+- [x] Remove Manage Bundles admin page
+- [x] Clean up bundle-related routes from App.tsx
+
+
+## TradingView Access Management
+- [x] Add TradingView username field to user profile
+- [x] Create UI for users to enter their TradingView username
+- [x] Remove download buttons from product detail pages
+- [x] Remove download functionality from backend
+- [x] Create admin subscription dashboard showing all subscribers
+- [x] Display active vs expired/cancelled subscriptions
+- [x] Show TradingView usernames for each subscriber
+- [x] Add notification system for subscription status changes
+- [x] Notify admin when new subscription is created
+- [x] Notify admin when subscription is cancelled or expires
+
+
+## Pricing & Feature Updates
+- [x] Update Tier 1 algorithms to $750 one-time price
+- [x] Update Tier 2 algorithms to $1500 one-time price
+- [x] Update Tier 3 algorithms to $2250 one-time price
+- [x] Update Tier 4 algorithms to $3000 one-time price
+- [x] Add tier filter dropdown on Algorithms page
+- [x] Add bulk copy button for active TradingView usernames in admin dashboard
+- [x] Create email notification system for subscription status
+- [x] Send email when subscription is created (TradingView access pending)
+- [x] Send email when TradingView access is granted
+- [x] Send email when subscription is cancelled
+- [x] Send email when payment fails
+
+
+## Bug Fixes
+- [ ] Fix "Product not found" error on /products page
+
+
+## Subscription Enhancements
+- [x] Implement subscription upgrade/downgrade with Stripe prorated billing
+- [x] Add upgrade/downgrade endpoints (previewChange, changeTier)
+- [x] Clarify one-time purchase grants source code access
+- [x] Clarify subscription grants TradingView invite-only access
+- [x] Update product detail page with clear access type explanations
+- [x] Add subscription renewal reminder emails (3-7 days before renewal)
+- [x] Create renewal reminder job (7, 3, 1 day reminders)
+- [x] Add admin endpoint to trigger renewal reminders manually
+
+
+## Subscription Management UI & Automation
+- [x] Set up daily scheduled task for renewal reminder emails (9 AM daily)
+- [x] Create subscription management page
+- [x] Add upgrade/downgrade tier selection UI
+- [x] Show prorated pricing preview before confirming changes
+- [x] Add billing cycle change option (monthly/yearly tabs)
+- [x] Display current subscription details and history
+
+- [x] Fix missing key prop error in Cart component
+
+
+## Homepage Improvements
+- [x] Design testimonials section with user quotes and ratings
+- [x] Add social proof elements (user count, reviews, etc.)
+- [x] Implement responsive testimonial cards
+
+
+## Free Tier
+- [x] Add free subscription plan to database
+- [x] Create free tier signup flow (no payment required)
+- [x] Update pricing page to show free tier option
+
+- [x] Fix missing key prop error in Checkout component
+
+
+## Bug Fixes - Payment
+- [x] Fix NaN$ price display issue in payment processing (prices showing correctly)
+- [x] Verify prices are showing correctly across all pages
+- [x] Fix Stripe error: allow_promotion_codes and discounts conflict
+
+
+## User Experience Enhancements
+- [x] Add saved payment information feature (Stripe Customer Portal)
+- [x] Allow users to save cards for future purchases
+- [x] Enhance wishlist/favorites functionality
+- [x] Add wishlist button to product cards (already implemented)
+- [x] Persist wishlist in database for logged-in users (already implemented)
+- [x] Add complete order history to user profile
+- [x] Display payment history with transaction details
+- [x] Show subscription billing history
+
+
+## Algorithm Verification
+- [x] Check all 28 Pine Script algorithms are in database
+- [x] Add 4 missing algorithms (EngulfingAlgo, PinBarAlgo, TrendStepper, VMAlgo)
+- [x] Verify all 28 algorithms now in database
+
+
+## File Upload & Webhook Setup
+- [x] Read and parse algorithm descriptions from provided file
+- [x] Update all 28 algorithm descriptions in database
+- [x] Upload all 28 Pine Script files to S3
+- [x] Update database with correct S3 file keys
+- [x] Provide Stripe webhook setup instructions
+
+
+## Algorithm Screenshots
+- [x] Upload 27 TradingView chart screenshots to S3
+- [x] Update database with image URLs for each algorithm
+- [x] Add TradingView Preview section to product detail pages
+- [x] CloseFlipAlgo screenshot uploaded and displayed
+
+
+## Performance Metrics Update
+- [x] Update APSAlgo metrics to match screenshot (78.3% win rate, 3.36 profit factor, 1.7% drawdown, $151 avg trade, 695 trades)
+- [x] Update all 28 algorithm metrics to match their TradingView screenshots
+- [x] Verify metrics display correctly on all product detail pages
+
+## Product Card Thumbnails
+- [x] Add thumbnail images to algorithm listing cards
+- [x] Display smaller preview images on Products page
+
+## Homepage Improvements
+- [x] Add featured algorithm carousel with top performers
+- [x] Highlight algorithms with their chart previews
+
+
+## Tier Adjustments
+- [x] Update VMAlgo to Tier 1 (Pattern-Based) with $750 price
+
+- [x] Add 'Featured' tag to VMAlgo
+- [x] Place VMAlgo at top of Tier 1 list
+
+
+## Bug Fixes - Descriptions
+- [x] Investigate missing detailed algorithm descriptions
+- [x] Restore full descriptions for all 28 algorithms
+- [x] Implement Streamdown markdown rendering for descriptions
+
+
+## Category Landing Pages
+- [x] Add tradingStyle field to products schema
+- [x] Categorize all 28 algorithms by trading style
+- [x] Create CategoryPage component with hero section
+- [x] Build category-specific content (descriptions, benefits)
+- [x] Add routes for /category/scalping, /category/swing-trading, etc.
+- [x] Add category navigation badges to Products page
+- [x] Test all category pages display correct algorithms
+
+
+## SEO Audit
+- [x] Analyze HTML structure, meta tags, and page titles
+- [x] Review content optimization and keyword usage
+- [x] Evaluate technical SEO factors (sitemap, robots, structured data)
+- [x] Check accessibility and mobile responsiveness
+- [x] Compile SEO audit report with recommendations
+
+
+## SEO Implementation
+- [x] Create SEO component for dynamic meta tags
+- [x] Add Open Graph tags for social sharing
+- [x] Add Twitter Card meta tags
+- [x] Create robots.txt file
+- [x] Generate dynamic sitemap.xml
+- [x] Add Product schema markup (JSON-LD) to product pages
+- [x] Add Organization schema to homepage
+- [x] Implement SEO component on all pages
+- [x] Test meta tags render correctly
+
+
+## Indicators Page
+- [x] Create indicators table in database schema
+- [x] Add indicator database helpers and tRPC endpoints
+- [x] Create Indicators listing page matching Algorithms style
+- [x] Create Indicator detail page
+- [x] Add Tradehook.tech-MTMGBS-ICT Full Suite indicator to database
+- [x] Add navigation and routes for Indicators
+- [x] Test and verify all changes
+
+
+## Tradehook.tech-MTMGBS Indicator Suite
+- [x] Parse complete indicator documentation (1034 lines)
+- [x] Add all 22 indicators to database with full descriptions (23 total)
+- [x] Categorize indicators (Trend & Momentum, Volume Analysis, Market Structure, Patterns, Cycles & Waves, Utilities)
+- [x] Assign pricing ($99-$299 based on complexity)
+- [x] Update Indicators page to display all 23 indicators
+- [x] Test all indicator detail pages
+
+
+## Indicator Naming Convention
+- [x] Update all indicator names to use "Tradehook.tech-MTMGBS-" prefix
+
+- [x] Replace all remaining TH_MTMGBS references with Tradehook.tech-MTMGBS in codebase and database
+
+
+## Indicator Pricing & Subscription Fixes
+- [ ] Remove price display from Indicators listing page
+- [ ] Remove price display from Indicator detail pages
+- [ ] Fix free subscription button that is failing
+- [ ] Test subscription flow for indicators

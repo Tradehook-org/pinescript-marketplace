@@ -1,0 +1,3 @@
+Name: DivAlgo
+Description: A Pine Script v5 strategy that detects regular and hidden divergences between price and a user-selected oscillator (RSI or MACD) using pivot points. It generates trading signals and manages risk with ATR-based stop loss and take profit levels.
+Features: RSI/MACD Oscillator Selection,Robust Pivot-Based Divergence Detection,Regular and Hidden Divergence Signals,ATR-Based Stop Loss and Take Profit,Visual Signals and Alerts

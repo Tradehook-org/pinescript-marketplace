@@ -1,0 +1,3 @@
+Name: HybridAlgo
+Description: This multi-indicator composite system combines signals from MA Crossover, RSI, MACD, and Bollinger Bands, requiring a user-defined confluence of signals for trade entry. It includes an ATR-based risk management system to calculate dynamic Stop Loss and Take Profit levels.
+Features: Multi-indicator confluence, ATR-based Stop Loss/Take Profit, Customizable MA/RSI/MACD/BB parameters, Visual signals and alerts, Pine Script v5

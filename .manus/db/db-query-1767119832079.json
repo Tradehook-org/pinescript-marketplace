@@ -1,0 +1,25 @@
+{
+  "query": "SELECT name FROM indicators LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT name FROM indicators LIMIT 5;",
+  "rows": [
+    {
+      "name": "Tradehook.tech-MTMGBS-ICT Full Suite"
+    },
+    {
+      "name": "Tradehook.tech-MTMGBS-TrendStepper"
+    },
+    {
+      "name": "TH_MTMGBS_TriSmoothStepper"
+    },
+    {
+      "name": "TH_MTMGBS_VolMoAlgo (VMAlgo)"
+    },
+    {
+      "name": "TH_MTMGBS_ATR_Suite"
+    }
+  ],
+  "messages": [],
+  "stdout": "name\nTradehook.tech-MTMGBS-ICT Full Suite\nTradehook.tech-MTMGBS-TrendStepper\nTH_MTMGBS_TriSmoothStepper\nTH_MTMGBS_VolMoAlgo (VMAlgo)\nTH_MTMGBS_ATR_Suite\n",
+  "stderr": "",
+  "execution_time_ms": 61
+}

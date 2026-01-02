@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE indicators SET longDescription = REPLACE(longDescription, 'TH_MTMGBS', 'Tradehook.tech-MTMGBS') WHERE longDescription LIKE '%TH_MTMGBS%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute UPDATE indicators SET longDescription = REPLACE(longDescription, 'TH_MTMGBS', 'Tradehook.tech-MTMGBS') WHERE longDescription LIKE '%TH_MTMGBS%';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 67
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `referrals` ADD `tier` enum('bronze','silver','gold','platinum') DEFAULT 'bronze' NOT NULL;

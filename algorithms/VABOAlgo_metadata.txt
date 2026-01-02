@@ -1,0 +1,3 @@
+Name: VABOAlgo
+Description: This strategy trades breakouts from a dynamically calculated Value Area (VA), which is proxied using VWAP for the Point of Control and ATR for the VA width. Entries are confirmed by volume expansion and managed with ATR-based stop-loss and take-profit levels.
+Features: Dynamic Value Area Proxy (VWAP/ATR), Volume Confirmation Filter, ATR-based Stop Loss and Take Profit, Breakout from Consolidation, Pine Script v5 Strategy

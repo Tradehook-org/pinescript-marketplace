@@ -1,0 +1,130 @@
+{
+  "query": "SELECT id, name, subscriptionTier FROM products ORDER BY name;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute SELECT id, name, subscriptionTier FROM products ORDER BY name;",
+  "rows": [
+    {
+      "id": "30001",
+      "name": "APSAlgo",
+      "subscriptionTier": "tier3"
+    },
+    {
+      "id": "30002",
+      "name": "ATTraderAlgo",
+      "subscriptionTier": "tier2"
+    },
+    {
+      "id": "30003",
+      "name": "AutoFibAlgo",
+      "subscriptionTier": "tier3"
+    },
+    {
+      "id": "30004",
+      "name": "BOSFibAlgo",
+      "subscriptionTier": "tier2"
+    },
+    {
+      "id": "30005",
+      "name": "CWAPAlgo",
+      "subscriptionTier": "tier4"
+    },
+    {
+      "id": "30006",
+      "name": "CloseFlipAlgo",
+      "subscriptionTier": "tier2"
+    },
+    {
+      "id": "30007",
+      "name": "DivAlgo",
+      "subscriptionTier": "tier2"
+    },
+    {
+      "id": "30008",
+      "name": "FractalBreakoutAlgo",
+      "subscriptionTier": "tier2"
+    },
+    {
+      "id": "30009",
+      "name": "HFTAlgo",
+      "subscriptionTier": "tier3"
+    },
+    {
+      "id": "30010",
+      "name": "HybridAlgo",
+      "subscriptionTier": "tier3"
+    },
+    {
+      "id": "30011",
+      "name": "IBOBAlgo",
+      "subscriptionTier": "tier2"
+    },
+    {
+      "id": "30012",
+      "name": "MatrixScalperAlgo",
+      "subscriptionTier": "tier3"
+    },
+    {
+      "id": "30013",
+      "name": "MegaBarAlgo",
+      "subscriptionTier": "tier1"
+    },
+    {
+      "id": "30014",
+      "name": "NRBOAlgo",
+      "subscriptionTier": "tier1"
+    },
+    {
+      "id": "30015",
+      "name": "RSGAlgo",
+      "subscriptionTier": "tier2"
+    },
+    {
+      "id": "30016",
+      "name": "SpringboardAlgo",
+      "subscriptionTier": "tier2"
+    },
+    {
+      "id": "30017",
+      "name": "TSScalperAlgo (TrendStepper Scalper)",
+      "subscriptionTier": "tier3"
+    },
+    {
+      "id": "30018",
+      "name": "ThrustBreakoutAlgo",
+      "subscriptionTier": "tier3"
+    },
+    {
+      "id": "30019",
+      "name": "UnizonesAlgo",
+      "subscriptionTier": "tier4"
+    },
+    {
+      "id": "30020",
+      "name": "VABOAlgo",
+      "subscriptionTier": "tier3"
+    },
+    {
+      "id": "30021",
+      "name": "VBandsAlgo",
+      "subscriptionTier": "tier2"
+    },
+    {
+      "id": "30022",
+      "name": "VP_ScalperAlgo",
+      "subscriptionTier": "tier3"
+    },
+    {
+      "id": "30023",
+      "name": "VWapperAlgo",
+      "subscriptionTier": "tier4"
+    },
+    {
+      "id": "30024",
+      "name": "VolDivAlgo",
+      "subscriptionTier": "tier4"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tsubscriptionTier\n30001\tAPSAlgo\ttier3\n30002\tATTraderAlgo\ttier2\n30003\tAutoFibAlgo\ttier3\n30004\tBOSFibAlgo\ttier2\n30005\tCWAPAlgo\ttier4\n30006\tCloseFlipAlgo\ttier2\n30007\tDivAlgo\ttier2\n30008\tFractalBreakoutAlgo\ttier2\n30009\tHFTAlgo\ttier3\n30010\tHybridAlgo\ttier3\n30011\tIBOBAlgo\ttier2\n30012\tMatrixScalperAlgo\ttier3\n30013\tMegaBarAlgo\ttier1\n30014\tNRBOAlgo\ttier1\n30015\tRSGAlgo\ttier2\n30016\tSpringboardAlgo\ttier2\n30017\tTSScalperAlgo (TrendStepper Scalper)\ttier3\n30018\tThrustBreakoutAlgo\ttier3\n30019\tUnizonesAlgo\ttier4\n30020\tVABOAlgo\ttier3\n30021\tVBandsAlgo\ttier2\n30022\tVP_ScalperAlgo\ttier3\n30023\tVWapperAlgo\ttier4\n30024\tVolDivAlgo\ttier4\n",
+  "stderr": "",
+  "execution_time_ms": 62
+}

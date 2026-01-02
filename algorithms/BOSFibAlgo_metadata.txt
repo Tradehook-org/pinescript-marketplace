@@ -1,0 +1,3 @@
+Name: BOSFibAlgo
+Description: This algorithm detects a Break of Structure (BOS) using swing points and generates trade signals when the price retraces to key Fibonacci levels (38.2%, 50%, 61.8%). It includes ATR-based Stop Loss and Take Profit levels for risk management.
+Features: Swing Point Detection, Break of Structure (BOS) Logic, Fibonacci Retracement Levels, ATR-based Stop Loss/Take Profit, Visual Signals and Alerts

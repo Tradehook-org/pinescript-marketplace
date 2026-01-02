@@ -1,0 +1,8 @@
+{
+  "query": "UPDATE products SET subscription_tier = 'tier1', price = '750.00' WHERE slug = 'vmalgo';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute UPDATE products SET subscription_tier = 'tier1', price = '750.00' WHERE slug = 'vmalgo';",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'subscription_tier' in 'field list'"
+  ]
+}

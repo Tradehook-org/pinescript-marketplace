@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE products SET imageUrl = 'https://d2xsxph8kpxj0f.cloudfront.net/310519663060880338/HRT8JHu7fVo5u2fEboyNeg/products/closeflipalgo/CloseFlipAlgo.png' WHERE slug = 'closeflipalgo';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PhvyNF73TRdmEs.root --database HRT8JHu7fVo5u2fEboyNeg --execute UPDATE products SET imageUrl = 'https://d2xsxph8kpxj0f.cloudfront.net/310519663060880338/HRT8JHu7fVo5u2fEboyNeg/products/closeflipalgo/CloseFlipAlgo.png' WHERE slug = 'closeflipalgo';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 66
+}
