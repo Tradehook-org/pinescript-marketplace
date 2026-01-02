@@ -39,7 +39,7 @@ export default function NinjaTrader() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                   <a 
-                    href="https://ninjatraderus.pxf.io/MA4jPM" 
+                    href="https://ninjatraderus.pxf.io/MA4jPM?utm_source=pinescript-market&utm_medium=website&utm_campaign=ninjatrader-partner" 
                     target="_blank" 
                     rel="noopener noreferrer"
                   >
@@ -49,7 +49,7 @@ export default function NinjaTrader() {
                     </Button>
                   </a>
                   <a 
-                    href="https://ninjatraderus.pxf.io/MA4jPM" 
+                    href="https://ninjatraderus.pxf.io/MA4jPM?utm_source=pinescript-market&utm_medium=website&utm_campaign=ninjatrader-partner" 
                     target="_blank" 
                     rel="noopener noreferrer"
                   >
@@ -174,7 +174,7 @@ export default function NinjaTrader() {
                   Start preparing for the live markets with a free trading simulator featuring real-time market data.
                 </p>
                 <a 
-                  href="https://ninjatraderus.pxf.io/MA4jPM" 
+                  href="https://ninjatraderus.pxf.io/MA4jPM?utm_source=pinescript-market&utm_medium=website&utm_campaign=ninjatrader-partner" 
                   target="_blank" 
                   rel="noopener noreferrer"
                 >
@@ -205,7 +205,7 @@ export default function NinjaTrader() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a 
-                href="https://ninjatraderus.pxf.io/MA4jPM" 
+                href="https://ninjatraderus.pxf.io/MA4jPM?utm_source=pinescript-market&utm_medium=website&utm_campaign=ninjatrader-partner" 
                 target="_blank" 
                 rel="noopener noreferrer"
               >
@@ -215,7 +215,7 @@ export default function NinjaTrader() {
                 </Button>
               </a>
               <a 
-                href="https://ninjatraderus.pxf.io/MA4jPM" 
+                href="https://ninjatraderus.pxf.io/MA4jPM?utm_source=pinescript-market&utm_medium=website&utm_campaign=ninjatrader-partner" 
                 target="_blank" 
                 rel="noopener noreferrer"
               >
