@@ -168,7 +168,7 @@ export default function Cart() {
   const handleCheckout = () => {
     if (!isAuthenticated) {
       toast.error("Please log in to continue");
-      window.location.href = getLoginUrl();
+      window.dispatchEvent(new CustomEvent("openLoginDialog"));
       return;
     }
     
