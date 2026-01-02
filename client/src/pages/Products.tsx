@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Link } from "wouter";
-import { Loader2, TrendingUp, BarChart3, Star, TrendingDown, DollarSign, Filter, ShoppingCart, Search, Heart } from "lucide-react";
+import { Loader2, TrendingUp, BarChart3, Star, TrendingDown, DollarSign, Filter, ShoppingCart, Search, Heart, ExternalLink, Zap, Shield } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { toast } from "sonner";
@@ -744,6 +744,94 @@ export default function Products() {
                 Start Your Trading Journey
               </Button>
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Partners & Ecosystem Section */}
+      <section className="py-16 bg-muted/30 border-y border-border">
+        <div className="container">
+          <h2 className="text-3xl font-bold text-center mb-4">Our Partners & Ecosystem</h2>
+          <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
+            We're proud to partner with industry leaders and offer a complete ecosystem of trading tools and resources.
+          </p>
+          
+          {/* Trading Partners */}
+          <div className="mb-12">
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider text-center mb-6">Trading Partners</h3>
+            <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12">
+              <a 
+                href="/ninjatrader" 
+                className="group flex flex-col items-center gap-2 hover:opacity-80 transition-opacity"
+              >
+                <img 
+                  src="/partners/ninjatrader-ecosystem-white.png" 
+                  alt="NinjaTrader Ecosystem" 
+                  className="h-10 md:h-12"
+                />
+                <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors">Trading Platform</span>
+              </a>
+              <a 
+                href="/kinetick" 
+                className="group flex flex-col items-center gap-2 hover:opacity-80 transition-opacity"
+              >
+                <img 
+                  src="/partners/kinetick-logo.png" 
+                  alt="Kinetick" 
+                  className="h-10 md:h-12"
+                />
+                <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors">Market Data</span>
+              </a>
+            </div>
+          </div>
+          
+          {/* Our Ecosystem */}
+          <div>
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider text-center mb-6">Our Ecosystem</h3>
+            <div className="flex flex-wrap justify-center items-center gap-6 md:gap-10">
+              <a 
+                href="https://tradehook.org" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="group flex flex-col items-center gap-2 p-4 rounded-lg hover:bg-muted/50 transition-colors"
+              >
+                <div className="w-12 h-12 bg-emerald-500/20 rounded-full flex items-center justify-center">
+                  <TrendingUp className="h-6 w-6 text-emerald-500" />
+                </div>
+                <span className="font-medium text-foreground">Tradehook.org</span>
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                  Trading Automation <ExternalLink className="h-3 w-3" />
+                </span>
+              </a>
+              <a 
+                href="https://pinetest.manus.space" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="group flex flex-col items-center gap-2 p-4 rounded-lg hover:bg-muted/50 transition-colors"
+              >
+                <div className="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center">
+                  <Zap className="h-6 w-6 text-blue-500" />
+                </div>
+                <span className="font-medium text-foreground">PineTest</span>
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                  Strategy Testing <ExternalLink className="h-3 w-3" />
+                </span>
+              </a>
+              <a 
+                href="https://makingtradesmatter.carrd.co" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="group flex flex-col items-center gap-2 p-4 rounded-lg hover:bg-muted/50 transition-colors"
+              >
+                <div className="w-12 h-12 bg-purple-500/20 rounded-full flex items-center justify-center">
+                  <Shield className="h-6 w-6 text-purple-500" />
+                </div>
+                <span className="font-medium text-foreground">Making Trades Matter</span>
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                  Education & Community <ExternalLink className="h-3 w-3" />
+                </span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
