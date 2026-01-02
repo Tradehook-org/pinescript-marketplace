@@ -69,6 +69,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/troubleshooting" className="text-gray-400 hover:text-emerald-400 transition-colors text-sm">
+                  Troubleshooting
+                </Link>
+              </li>
+              <li>
                 <Link href="/converter" className="text-gray-400 hover:text-emerald-400 transition-colors text-sm">
                   Code Converter
                 </Link>
