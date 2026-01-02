@@ -18,10 +18,33 @@ import {
   Play,
   BookOpen,
   HelpCircle,
-  Lightbulb
+  Lightbulb,
+  Youtube,
+  AlertTriangle
 } from "lucide-react";
 
 const TRADINGVIEW_AFFILIATE_LINK = "https://www.tradingview.com/?aff_id=160052&aff_sub=MTMGBS&source=Tradehook";
+
+// TradingView official tutorial videos
+const TUTORIAL_VIDEOS = {
+  gettingStarted: "jgMyUjMDNbM", // TradingView for Beginners (20 Minute Setup Guide)
+  indicators: "cNlAiTpvDSQ", // How to use indicators on TradingView
+  fullTutorial: "rJj4ZbnzEGs", // How To Use TradingView For BEGINNERS [Full 2025 Tutorial]
+};
+
+function YouTubeEmbed({ videoId, title }: { videoId: string; title: string }) {
+  return (
+    <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-border bg-black/50">
+      <iframe
+        src={`https://www.youtube.com/embed/${videoId}?rel=0`}
+        title={title}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        className="absolute inset-0 w-full h-full"
+      />
+    </div>
+  );
+}
 
 export default function GettingStarted() {
   return (
@@ -60,6 +83,12 @@ export default function GettingStarted() {
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
+              <Link href="/troubleshooting">
+                <Button size="lg" variant="outline" className="gap-2">
+                  <AlertTriangle className="h-4 w-4" />
+                  Troubleshooting
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
@@ -70,6 +99,10 @@ export default function GettingStarted() {
         <div className="container">
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <span className="text-muted-foreground font-medium">Jump to:</span>
+            <a href="#video-overview" className="text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+              <Youtube className="h-3 w-3" /> Video Overview
+            </a>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
             <a href="#step-1" className="text-emerald-400 hover:text-emerald-300 transition-colors">1. Create Account</a>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
             <a href="#step-2" className="text-emerald-400 hover:text-emerald-300 transition-colors">2. Navigate Platform</a>
@@ -79,6 +112,101 @@ export default function GettingStarted() {
             <a href="#step-4" className="text-emerald-400 hover:text-emerald-300 transition-colors">4. Configure Settings</a>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
             <a href="#step-5" className="text-emerald-400 hover:text-emerald-300 transition-colors">5. Set Up Alerts</a>
+          </div>
+        </div>
+      </section>
+
+      {/* Video Overview Section */}
+      <section id="video-overview" className="py-16 bg-gradient-to-b from-background to-muted/20 scroll-mt-20">
+        <div className="container">
+          <div className="text-center mb-12">
+            <div className="flex items-center justify-center gap-2 text-red-500 mb-4">
+              <Youtube className="h-6 w-6" />
+              <span className="text-sm font-medium uppercase tracking-wider">Video Tutorials</span>
+            </div>
+            <h2 className="text-3xl font-bold mb-4">Watch & Learn</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Prefer video tutorials? Watch these official TradingView guides to get started quickly. 
+              These videos cover everything from account setup to advanced features.
+            </p>
+          </div>
+          
+          <div className="grid lg:grid-cols-2 gap-8 mb-8">
+            {/* Main Tutorial Video */}
+            <div className="lg:col-span-2">
+              <Card className="bg-card border-border overflow-hidden">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2 text-red-500 mb-2">
+                    <Play className="h-5 w-5" />
+                    <span className="text-sm font-medium">Featured Tutorial</span>
+                  </div>
+                  <CardTitle className="text-xl">Complete TradingView Beginner's Guide (2025)</CardTitle>
+                  <p className="text-sm text-muted-foreground">
+                    A comprehensive 20-minute walkthrough covering account setup, chart customization, 
+                    and essential features for new traders.
+                  </p>
+                </CardHeader>
+                <CardContent>
+                  <YouTubeEmbed 
+                    videoId={TUTORIAL_VIDEOS.gettingStarted} 
+                    title="TradingView for Beginners - Complete Setup Guide"
+                  />
+                </CardContent>
+              </Card>
+            </div>
+            
+            {/* Secondary Videos */}
+            <Card className="bg-card border-border overflow-hidden">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-2 text-purple-500 mb-2">
+                  <Plus className="h-5 w-5" />
+                  <span className="text-sm font-medium">Indicators Tutorial</span>
+                </div>
+                <CardTitle className="text-lg">How to Use Indicators</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Learn how to add, configure, and use indicators on TradingView charts.
+                </p>
+              </CardHeader>
+              <CardContent>
+                <YouTubeEmbed 
+                  videoId={TUTORIAL_VIDEOS.indicators} 
+                  title="How to use indicators on TradingView"
+                />
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-card border-border overflow-hidden">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-2 text-blue-500 mb-2">
+                  <BookOpen className="h-5 w-5" />
+                  <span className="text-sm font-medium">Full Course</span>
+                </div>
+                <CardTitle className="text-lg">Advanced TradingView Tutorial</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Deep dive into all TradingView features including alerts, watchlists, and more.
+                </p>
+              </CardHeader>
+              <CardContent>
+                <YouTubeEmbed 
+                  videoId={TUTORIAL_VIDEOS.fullTutorial} 
+                  title="How To Use TradingView For BEGINNERS - Full Tutorial"
+                />
+              </CardContent>
+            </Card>
+          </div>
+          
+          <div className="text-center">
+            <a 
+              href="https://www.youtube.com/playlist?list=PLo4O5L04aNGDAKqevdlR-j1JPZonUvNNP" 
+              target="_blank" 
+              rel="noopener noreferrer"
+            >
+              <Button variant="outline" className="gap-2">
+                <Youtube className="h-4 w-4 text-red-500" />
+                View More TradingView Tutorials
+                <ExternalLink className="h-4 w-4" />
+              </Button>
+            </a>
           </div>
         </div>
       </section>
@@ -391,7 +519,13 @@ export default function GettingStarted() {
                       You've waited 24-48 hours for access to be granted
                     </li>
                   </ul>
-                  <div className="mt-4">
+                  <div className="mt-4 flex gap-2">
+                    <Link href="/troubleshooting">
+                      <Button variant="outline" size="sm" className="gap-2">
+                        <AlertTriangle className="h-4 w-4" />
+                        Troubleshooting
+                      </Button>
+                    </Link>
                     <Link href="/contact">
                       <Button variant="outline" size="sm" className="gap-2">
                         Contact Support
@@ -636,10 +770,10 @@ export default function GettingStarted() {
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/faq">
+              <Link href="/troubleshooting">
                 <Button size="lg" variant="outline" className="gap-2">
-                  <HelpCircle className="h-4 w-4" />
-                  View FAQ
+                  <AlertTriangle className="h-4 w-4" />
+                  Troubleshooting
                 </Button>
               </Link>
               <Link href="/contact">
@@ -656,13 +790,23 @@ export default function GettingStarted() {
       <section className="py-12 bg-background border-t border-border">
         <div className="container">
           <h3 className="text-xl font-semibold mb-6">Related Resources</h3>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-4 gap-6">
             <Link href="/tradingview">
               <Card className="bg-card border-border hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
                 <CardContent className="pt-6">
                   <h4 className="font-semibold mb-2">TradingView Partner Page</h4>
                   <p className="text-sm text-muted-foreground">
                     Learn more about TradingView features and create your free account.
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href="/troubleshooting">
+              <Card className="bg-card border-border hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
+                <CardContent className="pt-6">
+                  <h4 className="font-semibold mb-2">Troubleshooting Guide</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Solutions for common issues like indicators not showing or alerts not firing.
                   </p>
                 </CardContent>
               </Card>

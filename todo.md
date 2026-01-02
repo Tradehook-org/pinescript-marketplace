@@ -580,3 +580,15 @@
 - [x] Include alert configuration guide
 - [x] Add route and navigation links
 - [x] Link from TradingView partner page and footer
+
+
+## Tutorial Videos & Troubleshooting (Jan 2, 2026)
+- [x] Embed TradingView official tutorial videos in Getting Started page
+- [x] Create Troubleshooting page for common issues
+- [x] Add "indicator not showing" troubleshooting section
+- [x] Add "alerts not firing" troubleshooting section
+- [x] Add "access denied" troubleshooting section
+- [x] Add "indicator showing wrong values" troubleshooting section
+- [x] Add "indicator loading slowly" troubleshooting section
+- [x] Add "can't find indicator" troubleshooting section
+- [x] Add route and navigation links
