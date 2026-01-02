@@ -404,3 +404,8 @@
 - [x] Explain subscription-based indicator service model
 - [x] Mention optional source code purchase availability
 - [x] Add clear CTA button to pricing page
+
+
+## Navigation Updates (Jan 2, 2026)
+- [x] Add Tradehook.org link to navigation header
+- [x] Add Tradehook.org button to navigation header
