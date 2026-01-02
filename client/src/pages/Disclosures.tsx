@@ -1,6 +1,7 @@
 import { SEO } from "@/components/SEO";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertTriangle, BarChart3, Users, MessageSquare, Shield } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AlertTriangle, BarChart3, Users, MessageSquare, Shield, Printer } from "lucide-react";
 
 export default function Disclosures() {
   const currentYear = new Date().getFullYear();
@@ -28,9 +29,17 @@ export default function Disclosures() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           {/* Copyright Notice */}
           <div className="text-center mb-12 p-6 bg-card rounded-lg border border-border">
-            <p className="text-lg text-foreground font-semibold">
+            <p className="text-lg text-foreground font-semibold mb-4">
               © {currentYear} TradeHook by MTM Global Solutions LLC. All rights reserved.
             </p>
+            <Button 
+              variant="outline" 
+              onClick={() => window.print()}
+              className="no-print"
+            >
+              <Printer className="h-4 w-4 mr-2" />
+              Print This Page
+            </Button>
           </div>
 
           <div className="space-y-8">

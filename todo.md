@@ -502,3 +502,11 @@
 - [x] Add route for /disclosures page
 - [x] Link to disclosures page from footer
 - [x] Test page displays correctly
+
+
+## Checkout & Legal Improvements (Jan 2, 2026)
+- [x] Add disclosure acknowledgment checkbox to checkout page
+- [x] Require acknowledgment before completing purchase
+- [x] Update Terms of Service with disclosure references
+- [x] Add print-friendly styling to disclosures page
+- [x] Add print button to disclosures page

@@ -175,3 +175,109 @@
     }
   }
 }
+
+/* Print-friendly styles for Legal Disclosures page */
+@media print {
+  /* Hide navigation, footer, and non-essential elements */
+  nav,
+  header,
+  footer,
+  .no-print,
+  button,
+  [role="button"] {
+    display: none !important;
+  }
+
+  /* Reset background and colors for printing */
+  body {
+    background: white !important;
+    color: black !important;
+    font-size: 12pt !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Ensure content is visible */
+  .bg-background,
+  .bg-card,
+  .bg-gray-900,
+  .bg-gray-800,
+  .bg-gray-800\/50,
+  [class*="bg-"] {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Make text dark for printing */
+  .text-foreground,
+  .text-muted-foreground,
+  .text-gray-400,
+  .text-gray-500,
+  .text-amber-200,
+  [class*="text-"] {
+    color: black !important;
+  }
+
+  /* Style headings for print */
+  h1, h2, h3, h4 {
+    color: black !important;
+    page-break-after: avoid;
+  }
+
+  /* Card styling for print */
+  .card,
+  [class*="Card"],
+  .rounded-lg {
+    border: 1px solid #ccc !important;
+    background: white !important;
+    box-shadow: none !important;
+    margin-bottom: 1rem !important;
+    page-break-inside: avoid;
+  }
+
+  /* Remove decorative borders */
+  .border-border,
+  .border-gray-800,
+  [class*="border-"] {
+    border-color: #ccc !important;
+  }
+
+  /* Icon colors for print */
+  svg {
+    color: #333 !important;
+  }
+
+  /* Links should show URL */
+  a[href]:after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #666;
+  }
+
+  /* Don't show URL for internal links */
+  a[href^="/"]:after,
+  a[href^="#"]:after {
+    content: "";
+  }
+
+  /* Page margins */
+  @page {
+    margin: 1in;
+  }
+
+  /* Ensure full width */
+  .max-w-4xl,
+  .max-w-7xl,
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  /* Print header */
+  .print-header {
+    display: block !important;
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #333;
+  }
+}
