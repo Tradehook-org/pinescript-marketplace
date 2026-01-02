@@ -1358,7 +1358,33 @@ Convert the provided PineScript code to NinjaScript, ensuring it compiles and fu
         status: z.enum(['pending', 'contacted', 'in_progress', 'approved', 'rejected']),
       }))
       .mutation(async ({ input }) => {
+        // Get the inquiry details before updating
+        const inquiry = await db.getPartnerInquiryById(input.id);
+        if (!inquiry) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Inquiry not found' });
+        }
+        
+        const oldStatus = inquiry.status;
         await db.updatePartnerInquiryStatus(input.id, input.status);
+        
+        // Send notification to owner about status change
+        try {
+          const { notifyOwner } = await import('./_core/notification');
+          const statusLabels: Record<string, string> = {
+            pending: 'Pending',
+            contacted: 'Contacted',
+            in_progress: 'In Progress',
+            approved: 'Approved',
+            rejected: 'Rejected',
+          };
+          await notifyOwner({
+            title: `Partner Inquiry Status Updated: ${inquiry.companyName}`,
+            content: `**Company:** ${inquiry.companyName}\n**Contact:** ${inquiry.contactName}\n**Email:** ${inquiry.email}\n\n**Status Change:** ${statusLabels[oldStatus]} → ${statusLabels[input.status]}`,
+          });
+        } catch (e) {
+          console.error('Failed to send status change notification:', e);
+        }
+        
         return { success: true };
       }),
   }),
