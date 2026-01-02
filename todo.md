@@ -645,3 +645,6 @@
 - [x] Add 'Become a Partner' section with contact form to Partners page
 - [x] Create backend endpoint for partner inquiry email notifications
 - [x] Replace emoji icons with actual partner logos on Partners page
+- [x] Design unique logo for Tradehook.org
+- [x] Design unique logo for PineTest
+- [x] Update Partners page with new logos

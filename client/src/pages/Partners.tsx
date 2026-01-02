@@ -103,7 +103,7 @@ const partners: Partner[] = [
   },
   {
     name: "Tradehook.org",
-    logo: "/logo.png",
+    logo: "/partners/tradehook-logo.png",
     tagline: "Trading Automation Service",
     description: "Tradehook.org is our flagship trading automation platform that bridges the gap between TradingView signals and broker execution. Automate your trading strategies with webhook-based order execution across multiple brokers.",
     features: [
@@ -127,7 +127,7 @@ const partners: Partner[] = [
   },
   {
     name: "PineTest",
-    logo: "/logo.png",
+    logo: "/partners/pinetest-logo.png",
     tagline: "Pine Script Strategy Tester",
     description: "PineTest is our powerful Pine Script strategy testing tool that helps you validate and optimize your trading algorithms before going live. Test multiple parameter combinations and find the optimal settings for your strategies.",
     features: [
