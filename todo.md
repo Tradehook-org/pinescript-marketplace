@@ -510,3 +510,12 @@
 - [x] Update Terms of Service with disclosure references
 - [x] Add print-friendly styling to disclosures page
 - [x] Add print button to disclosures page
+
+
+## Cookie Consent Banner (Jan 2, 2026)
+- [x] Create cookie consent banner component
+- [x] Add cookie preference persistence (localStorage)
+- [x] Include Accept All, Reject Non-Essential, and Customize options
+- [x] Link to Privacy Policy from banner
+- [x] Integrate banner into app layout
+- [x] Test banner displays on first visit and respects user choice
