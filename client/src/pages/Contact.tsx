@@ -7,9 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Mail, MessageSquare, Clock, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 
 export default function Contact() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -17,16 +17,19 @@ export default function Contact() {
     message: ""
   });
 
+  const submitMutation = trpc.contact.submit.useMutation({
+    onSuccess: () => {
+      toast.success("Message sent! We'll get back to you within 24-48 hours.");
+      setFormData({ name: "", email: "", subject: "", message: "" });
+    },
+    onError: (error: { message?: string }) => {
+      toast.error(error.message || "Failed to send message. Please try again.");
+    },
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    toast.success("Message sent! We'll get back to you within 24-48 hours.");
-    setFormData({ name: "", email: "", subject: "", message: "" });
-    setIsSubmitting(false);
+    submitMutation.mutate(formData);
   };
 
   return (
@@ -61,10 +64,10 @@ export default function Contact() {
                     For general inquiries and support requests
                   </CardDescription>
                   <a 
-                    href="mailto:support@tradehook.org" 
+                    href="mailto:mtmgbs@tradehook.tech" 
                     className="text-emerald-500 hover:text-emerald-400 text-sm mt-2 inline-block"
                   >
-                    support@tradehook.org
+                    mtmgbs@tradehook.tech
                   </a>
                 </CardContent>
               </Card>
@@ -159,20 +162,21 @@ export default function Contact() {
                     <Label htmlFor="message">Message</Label>
                     <Textarea
                       id="message"
-                      placeholder="Tell us more about your inquiry..."
+                      placeholder="Tell us more about your inquiry... (minimum 10 characters)"
                       rows={6}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       required
+                      minLength={10}
                     />
                   </div>
                   
                   <Button 
                     type="submit" 
                     className="w-full bg-emerald-600 hover:bg-emerald-700"
-                    disabled={isSubmitting}
+                    disabled={submitMutation.isPending}
                   >
-                    {isSubmitting ? "Sending..." : "Send Message"}
+                    {submitMutation.isPending ? "Sending..." : "Send Message"}
                   </Button>
                 </form>
               </CardContent>

@@ -453,3 +453,35 @@
 - [x] Add Privacy Policy link
 - [x] Add Contact Us link
 - [x] Create placeholder pages for legal content
+
+
+## Email & Delivery System (Jan 2, 2026)
+- [x] Set up automated email delivery system
+- [x] Send TradingView username submission emails to mtmgbs@tradehook.tech
+- [x] Send contact form emails to mtmgbs@tradehook.tech
+- [x] Email templates with professional styling
+
+## Product Images (Jan 2, 2026)
+- [ ] Generate/add thumbnail images for each algorithm
+- [ ] Display images on product cards
+- [ ] Add image gallery to product detail pages
+
+## Indicator Pricing & Subscription Fixes (Jan 2, 2026)
+- [x] Remove price display from Indicators listing page
+- [x] Remove price display from Indicator detail pages
+- [x] Free subscription button working (database tier enum fixed)
+- [x] Subscription flow for indicators verified
+
+## TradingView Username Form (Jan 2, 2026)
+- [x] Create database table for username submissions
+- [x] Create tRPC endpoint to handle submissions and send email to mtmgbs@tradehook.tech
+- [x] React form component already exists on Profile page
+- [x] Form accessible from subscription/account pages
+- [x] Email delivery to mtmgbs@tradehook.tech implemented
+
+
+## Contact Form (Jan 2, 2026)
+- [x] Wire up Contact Us form to send emails
+- [x] Create tRPC endpoint for contact form submission
+- [x] Send email notifications to mtmgbs@tradehook.tech
+- [x] Send Manus owner notifications for contact submissions
