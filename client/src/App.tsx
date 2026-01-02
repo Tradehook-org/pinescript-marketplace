@@ -142,26 +142,26 @@ function Navigation() {
           </a>
         </div>
       </div>
-      <nav className="bg-white border-b sticky top-0 z-50">
+      <nav className="bg-gray-900 border-b border-gray-800 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-8">
-              <Link href="/" className="text-xl font-bold text-gray-900 hover:text-gray-700">
+              <Link href="/" className="text-xl font-bold text-white hover:text-gray-300">
                 PineScript Market
               </Link>
             <div className="hidden md:flex space-x-6">
-              <Link href="/products" className="text-gray-600 hover:text-gray-900">Algorithms</Link>
-              <Link href="/indicators" className="text-gray-600 hover:text-gray-900">Indicators</Link>
-              <Link href="/pricing" className="flex items-center text-gray-600 hover:text-gray-900">
+              <Link href="/products" className="text-gray-300 hover:text-white">Algorithms</Link>
+              <Link href="/indicators" className="text-gray-300 hover:text-white">Indicators</Link>
+              <Link href="/pricing" className="flex items-center text-gray-300 hover:text-white">
                 <CreditCard className="w-4 h-4 mr-1" />
                 Pricing
               </Link>
-              <Link href="/faq" className="text-gray-600 hover:text-gray-900">Help</Link>
-              <Link href="/compare" className="text-gray-600 hover:text-gray-900">Compare</Link>
+              <Link href="/faq" className="text-gray-300 hover:text-white">Help</Link>
+              <Link href="/compare" className="text-gray-300 hover:text-white">Compare</Link>
             </div>
           </div>
           <div className="flex items-center space-x-4">
-            <Link href="/cart" className="relative p-2 text-gray-600 hover:text-gray-900">
+            <Link href="/cart" className="relative p-2 text-gray-300 hover:text-white">
               <ShoppingCart className="w-5 h-5" />
               {cartCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
@@ -285,7 +285,7 @@ function GlobalLoginDialogProvider({ children }: { children: ReactNode }) {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="light">
+      <ThemeProvider defaultTheme="dark">
         <TooltipProvider>
           <GlobalLoginDialogProvider>
             <Toaster />

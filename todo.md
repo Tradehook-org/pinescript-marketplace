@@ -412,3 +412,14 @@
 
 - [x] Update Tradehook.org banner to dark theme
 - [x] Specify Tradehook is an automation service
+
+
+## Dark Theme Conversion (Jan 2, 2026)
+- [x] Update global CSS variables for dark theme
+- [x] Set dark as default theme in ThemeProvider
+- [x] Update navigation to dark theme
+- [x] Update homepage/Products page to dark theme
+- [x] Update product detail pages to dark theme
+- [x] Update pricing page to dark theme
+- [x] Update all other pages to dark theme
+- [x] Update cards and UI components for dark theme
