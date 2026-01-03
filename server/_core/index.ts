@@ -8,6 +8,11 @@ import { registerEmailAuthRoutes } from "./emailAuth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { registerHealthRoutes } from "./healthCheck";
+import { initErrorTracking } from "./errorTracking";
+
+// Initialize error tracking at startup
+initErrorTracking();
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -31,6 +36,9 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 async function startServer() {
   const app = express();
   const server = createServer(app);
+  
+  // Health check endpoints (before body parsers for fastest response)
+  registerHealthRoutes(app);
   
   // Stripe webhook must be registered BEFORE express.json() to get raw body
   const { handleStripeWebhook } = await import("../webhookHandler");
