@@ -1,7 +1,7 @@
 export const ENV = {
   // App identification
   appId: process.env.VITE_APP_ID ?? "pinemart",
-  appUrl: process.env.APP_URL ?? "https://pinemart.io",
+  appUrl: process.env.APP_URL ?? "https://pinemart.tradehook.org",
   
   // Authentication secrets
   cookieSecret: process.env.JWT_SECRET ?? "",
