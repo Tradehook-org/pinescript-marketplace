@@ -1514,3 +1514,41 @@ export async function updatePartnerInquiryStatus(id: number, status: 'pending' |
     .set({ status })
     .where(eq(partnerInquiries.id, id));
 }
+
+// ==================== Password Hash Operations ====================
+
+export async function setUserPasswordHash(openId: string, passwordHash: string): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot set password hash: database not available");
+    return;
+  }
+
+  try {
+    await db
+      .update(users)
+      .set({ passwordHash })
+      .where(eq(users.openId, openId));
+  } catch (error) {
+    console.error("[Database] Failed to set password hash:", error);
+    throw error;
+  }
+}
+
+export async function getUserPasswordHash(openId: string): Promise<string | null> {
+  const db = await getDb();
+  if (!db) return null;
+
+  try {
+    const results = await db
+      .select({ passwordHash: users.passwordHash })
+      .from(users)
+      .where(eq(users.openId, openId))
+      .limit(1);
+    
+    return results[0]?.passwordHash || null;
+  } catch (error) {
+    console.error("[Database] Failed to get password hash:", error);
+    return null;
+  }
+}
