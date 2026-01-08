@@ -25,10 +25,9 @@ export default defineConfig({
   server: {
     host: true,
     allowedHosts: [
+      "pinemart.tradehook.org",
       ".railway.app",
       ".up.railway.app",
-      "pinemart.io",
-      "www.pinemart.io",
       "localhost",
       "127.0.0.1",
     ],
