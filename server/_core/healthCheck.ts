@@ -3,7 +3,7 @@
  * Provides endpoints for monitoring and Kubernetes probes
  */
 
-import { db } from '../db';
+import { getDb } from '../db';
 import { sql } from 'drizzle-orm';
 import type { Express, Request, Response } from 'express';
 
@@ -42,6 +42,14 @@ const EVENT_LOOP_THRESHOLD = 100; // 100ms
 async function checkDatabase(): Promise<HealthCheckResult['checks']['database']> {
   const start = Date.now();
   try {
+    const db = await getDb();
+    if (!db) {
+      return {
+        status: 'unhealthy',
+        latency_ms: Date.now() - start,
+        details: { connected: false },
+      };
+    }
     await db.execute(sql`SELECT 1`);
     return {
       status: 'healthy',
