@@ -53,8 +53,8 @@ export function serveStatic(app: Express) {
       ? path.resolve(import.meta.dirname, "../..", "dist", "public")
       : path.resolve(import.meta.dirname, "public");
   
-  // Also serve from root public folder for uploaded images
-  const rootPublicPath = path.resolve(import.meta.dirname, "../..", "public");
+  // Root public folder for product images (use process.cwd() for repo root)
+  const rootPublicPath = path.resolve(process.cwd(), "public");
   
   if (!fs.existsSync(distPath)) {
     console.error(
@@ -67,7 +67,10 @@ export function serveStatic(app: Express) {
   
   // Also serve from root public folder (for product images)
   if (fs.existsSync(rootPublicPath)) {
+    console.log(`[Static] Serving images from: ${rootPublicPath}`);
     app.use(express.static(rootPublicPath));
+  } else {
+    console.warn(`[Static] Root public folder not found: ${rootPublicPath}`);
   }
 
   // fall through to index.html if the file doesn't exist
