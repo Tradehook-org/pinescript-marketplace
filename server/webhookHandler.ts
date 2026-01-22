@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { stripe } from "./stripe";
 import { ENV } from "./_core/env";
 import { handleCheckoutComplete } from "./stripe";
+import { handleSubscriptionWebhook } from "./subscriptionStripe";
 
 export async function handleStripeWebhook(req: Request, res: Response) {
   const sig = req.headers["stripe-signature"];
@@ -35,21 +36,46 @@ export async function handleStripeWebhook(req: Request, res: Response) {
   console.log(`[Webhook] Received event: ${event.type}`);
 
   try {
-    switch (event.type) {
-      case "checkout.session.completed":
-        await handleCheckoutComplete(event.data.object);
-        break;
+    // Subscription-related events
+    const subscriptionEvents = [
+      'checkout.session.completed',
+      'customer.subscription.updated',
+      'customer.subscription.deleted',
+      'invoice.payment_failed',
+    ];
 
-      case "payment_intent.succeeded":
-        console.log(`[Webhook] Payment succeeded: ${event.data.object.id}`);
-        break;
+    if (subscriptionEvents.includes(event.type)) {
+      // Check if this is a subscription checkout or product checkout
+      if (event.type === 'checkout.session.completed') {
+        const session = event.data.object;
+        
+        if (session.mode === 'subscription') {
+          // Handle subscription checkout
+          console.log(`[Webhook] Processing subscription checkout: ${session.id}`);
+          await handleSubscriptionWebhook(event);
+        } else if (session.mode === 'payment') {
+          // Handle product/bundle checkout
+          console.log(`[Webhook] Processing product checkout: ${session.id}`);
+          await handleCheckoutComplete(session);
+        }
+      } else {
+        // Other subscription events
+        console.log(`[Webhook] Processing subscription event: ${event.type}`);
+        await handleSubscriptionWebhook(event);
+      }
+    } else {
+      switch (event.type) {
+        case "payment_intent.succeeded":
+          console.log(`[Webhook] Payment succeeded: ${event.data.object.id}`);
+          break;
 
-      case "payment_intent.payment_failed":
-        console.log(`[Webhook] Payment failed: ${event.data.object.id}`);
-        break;
+        case "payment_intent.payment_failed":
+          console.log(`[Webhook] Payment failed: ${event.data.object.id}`);
+          break;
 
-      default:
-        console.log(`[Webhook] Unhandled event type: ${event.type}`);
+        default:
+          console.log(`[Webhook] Unhandled event type: ${event.type}`);
+      }
     }
 
     return res.status(200).json({ received: true });
