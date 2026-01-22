@@ -52,13 +52,23 @@ export function serveStatic(app: Express) {
     process.env.NODE_ENV === "development"
       ? path.resolve(import.meta.dirname, "../..", "dist", "public")
       : path.resolve(import.meta.dirname, "public");
+  
+  // Also serve from root public folder for uploaded images
+  const rootPublicPath = path.resolve(import.meta.dirname, "../..", "public");
+  
   if (!fs.existsSync(distPath)) {
     console.error(
       `Could not find the build directory: ${distPath}, make sure to build the client first`
     );
   }
 
+  // Serve static files from dist/public (built client assets)
   app.use(express.static(distPath));
+  
+  // Also serve from root public folder (for product images)
+  if (fs.existsSync(rootPublicPath)) {
+    app.use(express.static(rootPublicPath));
+  }
 
   // fall through to index.html if the file doesn't exist
   app.use("*", (_req, res) => {
