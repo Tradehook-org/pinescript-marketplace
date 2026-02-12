@@ -628,7 +628,7 @@ export const appRouter = router({
         ...plan,
         monthlyPrice: parseFloat(plan.monthlyPrice),
         yearlyPrice: parseFloat(plan.yearlyPrice),
-        features: plan.features ? JSON.parse(plan.features) : [],
+        features: (() => { try { return plan.features ? JSON.parse(plan.features) : []; } catch { return plan.features ? plan.features.split(",").map((s: string) => s.trim()) : []; } })(),
       }));
     }),
 
@@ -648,7 +648,7 @@ export const appRouter = router({
           ...subscription.plan,
           monthlyPrice: parseFloat(subscription.plan.monthlyPrice),
           yearlyPrice: parseFloat(subscription.plan.yearlyPrice),
-          features: subscription.plan.features ? JSON.parse(subscription.plan.features) : [],
+          features: (() => { try { return subscription.plan.features ? JSON.parse(subscription.plan.features) : []; } catch { return subscription.plan.features ? subscription.plan.features.split(",").map((s: string) => s.trim()) : []; } })(),
         }
       };
     }),
